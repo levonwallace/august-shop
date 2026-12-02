@@ -114,6 +114,12 @@
         "info": "One per line, mix number = track id (078=1982757851). Used when an AUX article has no august.soundcloud_track_id metafield."
       },
       {
+        "type": "text",
+        "id": "soundcloud_feed_url",
+        "label": "SoundCloud feed URL",
+        "info": "Auto-pickup: URL of the feed Worker (…/soundcloud.js, see cloudflare/soundcloud-feed/). New SoundCloud releases merge into the AUX card/archive on their own; feed-only mixes link to SoundCloud until an article is created for them. Leave empty to disable."
+      },
+      {
         "type": "header",
         "content": "Product cards"
       },

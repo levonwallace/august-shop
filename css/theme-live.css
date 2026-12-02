@@ -74,17 +74,8 @@ a.account-head__settings {
   color: var(--color-madder, #b4322a);
 }
 
-/* Story pages */
-.story-embed {
-  margin-top: 18px;
-  border-radius: var(--radius-card, 12px);
-  overflow: hidden;
-}
-.story-embed iframe {
-  display: block;
-  width: 100%;
-  border: 0;
-}
+/* Story pages — mixes use the custom .story-player (pages.css);
+   SoundCloud runs in a hidden Widget iframe, see js/sc-player.js. */
 .inn-gallery figcaption {
   font-size: 12px;
   color: var(--color-muted);

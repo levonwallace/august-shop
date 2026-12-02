@@ -2276,6 +2276,19 @@
   white-space: nowrap;
 }
 
+/* Hidden SoundCloud Widget iframe — the audio engine behind the
+   custom player (js/sc-player.js). Never shown; no SC branding. */
+.august-sc-frame {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+}
+
 .page--story .aux-event {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr) 88px;

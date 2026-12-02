@@ -19,6 +19,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import storefront  # noqa: E402  (reads .env; optional)
+import soundcloud  # noqa: E402  (SoundCloud RSS → mixes; no credentials)
 
 
 SHOP = "https://august-shop.com"
@@ -288,6 +289,29 @@ def merge_results(primary, extra, limit):
 
 
 FULL_CATALOG_LOADED = False
+SC_MIXES = []
+SC_FETCHED_AT = 0.0
+SC_TTL = int(os.environ.get("SOUNDCLOUD_CACHE_SECONDS") or 900)
+
+
+def soundcloud_mixes():
+    """Latest SoundCloud releases, cached. New tracks appear on their own;
+    a failed poll serves the last good fetch (or an empty list)."""
+    global SC_FETCHED_AT
+    if SC_MIXES and time.time() - SC_FETCHED_AT < SC_TTL:
+        return SC_MIXES
+    try:
+        fresh = soundcloud.fetch_mixes()
+        SC_MIXES[:] = fresh
+        SC_FETCHED_AT = time.time()
+        sys.stderr.write("soundcloud: %s mixes from the account feed\n" % len(fresh))
+    except Exception as exc:
+        sys.stderr.write("soundcloud feed failed (%s) — serving %s cached\n" % (exc, len(SC_MIXES)))
+        if not SC_MIXES:
+            return []
+    return SC_MIXES
+
+
 MENU = None  # live main-menu (Storefront) → /api/menu.js
 MENU_EVENT = threading.Event()
 
@@ -439,6 +463,15 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
                 return
             self._js("window.AugustLiveMenu = %s;\n" % json.dumps(MENU, ensure_ascii=False))
             return
+        if parsed.path in ("/api/soundcloud.js", "/api/soundcloud.json"):
+            # Loaded before js/auxdata.js: new SoundCloud releases merge
+            # into the mix archive automatically (see auxdata.js).
+            mixes = soundcloud_mixes()
+            if parsed.path.endswith(".json"):
+                self._json({"mixes": mixes, "source": soundcloud.FEED_URL})
+            else:
+                self._js("window.AugustSoundcloudMixes = %s;\n" % json.dumps(mixes, ensure_ascii=False))
+            return
         if parsed.path == "/api/catalog.js":
             # Loaded before js/catalog.js: swaps the sample catalog for the
             # real shop when the Storefront API is configured.
@@ -582,6 +615,7 @@ if __name__ == "__main__":
     server = ThreadingHTTPServer((host, port), NoCacheHandler)
     print(f"Serving with no-store caching on :{port}")
     print("Shopify proxy: /api/search?q=|brand=|collection=  /api/product?handle=  /api/catalog.js  /api/menu.js")
+    print("SoundCloud feed: /api/soundcloud.js  /api/soundcloud.json (auto new releases, %ss cache)" % SC_TTL)
     if storefront.configured():
         print("Storefront API: %s (API %s) — prototype uses the live catalog" % (storefront.DOMAIN, storefront.VERSION))
     else:

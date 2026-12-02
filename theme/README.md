@@ -165,7 +165,8 @@ Create these in Settings → Custom data. Enable storefront access.
 | Product | `short_description` | multi-line text | buy-box blurb (falls back to truncated description) |
 | Article (AUX blog) | `mix_number`, `mix_title`, `genre` | text | tile + player labels |
 | Article (AUX blog) | `audio_url` | URL | native player source |
-| Article (AUX blog) | `soundcloud_track_id` | text | SoundCloud embed when no `audio_url` |
+| Article (AUX blog) | `soundcloud_track_id` | text | Custom player source — played via hidden SoundCloud Widget iframe (`js/sc-player.js`), no SC branding; `audio_url` is the fallback if the track can't load |
+| Theme setting | `soundcloud_feed_url` | URL (`…/soundcloud.js`) | Auto-pickup: the feed Worker (`cloudflare/soundcloud-feed/`) polls the SoundCloud account RSS; new numbered releases (AUX / AUX Night) merge into the AUX card on load. Feed-only mixes link to SoundCloud until an article exists for them; an article with the same number/track id takes over its slot |
 | Article (events blog) | `event_date` | date | card date / upcoming logic |
 | Article (events blog) | `venue`, `series`, `ticket_url` | text / URL | facts + RSVP |
 | Customer | `member_since` | date | "Member since" on account |

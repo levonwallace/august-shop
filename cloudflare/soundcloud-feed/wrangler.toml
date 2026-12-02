@@ -1,0 +1,8 @@
+# August — SoundCloud auto-pickup feed
+# Deploy:  npx wrangler deploy        (from this folder, once: npx wrangler login)
+# Then set the theme setting "SoundCloud feed URL" to
+# https://august-soundcloud-feed.<your-subdomain>.workers.dev/soundcloud.js
+name = "august-soundcloud-feed"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true

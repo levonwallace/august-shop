@@ -266,6 +266,9 @@
       runs everything before DOMContentLoaded, which every file waits on.
     {% endcomment -%}
     <script src="{{ 'catalog.js' | asset_url }}" defer></script>
+    {%- if settings.soundcloud_feed_url != blank -%}
+      <script src="{{ settings.soundcloud_feed_url }}" defer></script>
+    {%- endif -%}
     <script src="{{ 'auxdata.js' | asset_url }}" defer></script>
     <script src="{{ 'shopify-bridge.js' | asset_url }}" defer></script>
     <script src="{{ 'shopify.js' | asset_url }}" defer></script>
@@ -274,6 +277,7 @@
     <script src="{{ 'sheet.js' | asset_url }}" defer></script>
     <script src="{{ 'segmented.js' | asset_url }}" defer></script>
     <script src="{{ 'profile.js' | asset_url }}" defer></script>
+    <script src="{{ 'sc-player.js' | asset_url }}" defer></script>
     {%- case request.page_type %}
       {%- when 'index' %}
         <script src="{{ 'cardstack.js' | asset_url }}" defer></script>

@@ -55,6 +55,15 @@
     "assets/radio-vol-16.wav",
   ];
 
+  /* SoundCloud track ids — mirrors theme settings `soundcloud_map`
+     (config/settings_data.json). Add a line per mix as ids are known;
+     sc-player.js plays these through the custom player, no SC widget UI. */
+  const SOUNDCLOUD_BY_NO = {
+    "078": "1982757851",
+    "077": "1963030907",
+    "076": "1942371275",
+  };
+
   const artFor = (no, i) => ART_BY_NO[no] || ART_POOL[i % ART_POOL.length];
 
   const MIXES = [];
@@ -72,6 +81,7 @@
       genre,
       art: artFor(no, i),
       src: STAND_INS[i % STAND_INS.length],
+      soundcloud: SOUNDCLOUD_BY_NO[no] || "",
       body,
     });
   }
@@ -325,7 +335,46 @@
     }
   }
 
+  /* SoundCloud auto-pickup: the account feed (window.AugustSoundcloudMixes,
+     served by /api/soundcloud.js in the prototype and by the feed Worker
+     on the theme — scripts/soundcloud.py) merges in here, so a new release
+     shows up with no code or metafield edits. Matches by track id first,
+     then by episode number; brand-new tracks land at the front, newest
+     first. Manual/Shopify entries keep their body copy, the feed wins on
+     artwork/title/genre/date. */
+  const FEED = window.AugustSoundcloudMixes;
+  if (Array.isArray(FEED) && FEED.length) {
+    const fresh = [];
+    for (const f of FEED) {
+      if (!f || !f.soundcloud) continue;
+      const target =
+        MIXES.find((m) => m.soundcloud && String(m.soundcloud) === String(f.soundcloud)) ||
+        (f.no ? MIXES.find((m) => m.no === f.no && !m.soundcloud) : null);
+      if (target) {
+        target.soundcloud = String(f.soundcloud);
+        if (f.art) target.art = f.art;
+        if (f.name) target.name = f.name;
+        if (f.genre) target.genre = f.genre;
+        if (f.date) target.date = f.date;
+        if (f.series) target.series = f.series;
+        if (f.scUrl) target.scUrl = f.scUrl;
+      } else {
+        fresh.push({ ...f, soundcloud: String(f.soundcloud), src: f.src || "", art: f.art || ART_POOL[0] });
+      }
+    }
+    if (fresh.length) {
+      // On the theme a feed-only mix has no article page yet — its tile
+      // opens SoundCloud; in the prototype story.js routes it to mix.html.
+      if (BOOT && BOOT.live) fresh.forEach((m) => { if (!m.url && m.scUrl) m.url = m.scUrl; });
+      MIXES.unshift(...fresh);
+    }
+  }
+  // Stable identity for the players: episode numbers repeat across series
+  // (AUX NIGHT 001 ×2), track ids don't.
+  MIXES.forEach((m) => { m.key = m.soundcloud ? `sc-${m.soundcloud}` : `no-${m.no}`; });
+
   const mixByNo = (no) => MIXES.find((m) => m.no === String(no).padStart(3, "0"));
+  const mixBySoundcloud = (id) => MIXES.find((m) => m.soundcloud && String(m.soundcloud) === String(id));
   const eventById = (id) => EVENTS.find((e) => e.id === id);
 
   const posterFor = (ev) => {
@@ -341,7 +390,9 @@
   };
 
   const relatedMixes = (mix, n = 6) => {
-    const idx = MIXES.findIndex((m) => m.no === mix.no);
+    const idx = MIXES.findIndex(
+      (m) => (mix.soundcloud && m.soundcloud === mix.soundcloud) || m.key === mix.key || m.no === mix.no
+    );
     if (idx === -1) return MIXES.slice(0, n);
     const out = [];
     for (let i = 1; i <= MIXES.length && out.length < n; i++) {
@@ -365,6 +416,7 @@
     EVENTS,
     artFor,
     mixByNo,
+    mixBySoundcloud,
     eventById,
     posterFor,
     relatedMixes,

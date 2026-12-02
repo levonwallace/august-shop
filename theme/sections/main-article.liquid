@@ -112,7 +112,7 @@
   {%- capture genre %}{% render 'mix-meta', article: article, field: 'genre' %}{% endcapture -%}
   {%- assign src = article.metafields.august.audio_url -%}
   {%- capture sc %}{% render 'mix-meta', article: article, field: 'soundcloud' %}{% endcapture -%}
-  <main class="story story--mix" id="main" data-story="mix" data-story-no="{{ no }}" data-story-src="{{ src }}" data-section-id="{{ section.id }}">
+  <main class="story story--mix" id="main" data-story="mix" data-story-no="{{ no }}" data-story-src="{{ src }}" data-story-soundcloud="{{ sc }}" data-section-id="{{ section.id }}">
     <a class="story__back" href="{{ blog.url }}">← {{ s.back_mixes }}</a>
     <article class="story__hero">
       <div class="story__cover">{% if article.image %}<img data-story-art src="{{ article.image | image_url: width: 900 }}" alt="{{ name | escape }}" width="900" height="900">{% endif %}</div>
@@ -121,7 +121,12 @@
         <h1 class="story__title" data-story-title>{{ name }}</h1>
         <p class="story__meta" data-story-meta>{{ no }}{% if genre != blank %} · {{ genre }}{% endif %} · {{ article.published_at | date: '%b %-d, %Y' }}</p>
         {%- if s.mix_context != blank -%}<p class="story__context" data-story-context>{{ s.mix_context | replace: '[address]', street }}</p>{%- endif -%}
-        {%- if src != blank -%}
+        {%- comment %}
+          One custom player for both sources: js/sc-player.js plays a
+          SoundCloud track through a hidden Widget iframe (no SC
+          branding) and falls back to august.audio_url as a direct file.
+        {% endcomment -%}
+        {%- if src != blank or sc != blank -%}
           <div class="story-player" data-story-player>
             <button class="story-player__play" type="button" aria-label="Play" data-story-play>
               <svg class="story-player__play-icon" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="23" stroke="currentColor" stroke-width="1.5"/><path d="M19 15.5L33 24L19 32.5V15.5Z" fill="currentColor"/></svg>
@@ -131,10 +136,6 @@
               <div class="story-player__track"><div class="story-player__fill" data-story-fill></div></div>
             </div>
             <span class="story-player__time" data-story-time>0:00 / 0:00</span>
-          </div>
-        {%- elsif sc != blank -%}
-          <div class="story-embed">
-            <iframe title="{{ name | escape }}" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" loading="lazy" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/{{ sc }}&color=%230f0f0f&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"></iframe>
           </div>
         {%- endif -%}
       </div>
@@ -164,7 +165,7 @@
   "tag": "div",
   "class": "shopify-section-story",
   "settings": [
-    { "type": "paragraph", "content": "Mix pages read article metafields august.mix_number, august.mix_title, august.genre, august.audio_url, august.soundcloud_track_id. Event pages read august.series, august.event_date, august.venue, august.ticket_url." },
+    { "type": "paragraph", "content": "Mix pages read article metafields august.mix_number, august.mix_title, august.genre, august.audio_url, august.soundcloud_track_id — SoundCloud tracks play through the custom player (no SC branding), audio_url is the fallback. Event pages read august.series, august.event_date, august.venue, august.ticket_url." },
     { "type": "checkbox", "id": "show_more", "label": "Show more posts", "default": true },
     { "type": "header", "content": "Mixes" },
     { "type": "text", "id": "back_mixes", "label": "Back link", "default": "All mixes" },

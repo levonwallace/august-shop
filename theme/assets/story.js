@@ -111,17 +111,14 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   /* ── Mix player (detail page only) ───────────────────────── */
-  const bindPlayer = (src) => {
+  const bindPlayer = (src, soundcloud) => {
     const playBtn = document.querySelector("[data-story-play]");
-    if (!playBtn) return;
+    if (!playBtn || !window.AugustPlayer) return;
     const playIcon = playBtn.querySelector(".story-player__play-icon");
     const pauseIcon = playBtn.querySelector(".story-player__pause-icon");
     const seekEl = document.querySelector("[data-story-seek]");
     const fill = document.querySelector("[data-story-fill]");
     const timeEl = document.querySelector("[data-story-time]");
-
-    const audio = new Audio(src);
-    audio.preload = "metadata";
 
     const fmt = (sec) => {
       if (!Number.isFinite(sec)) return "0:00";
@@ -130,79 +127,89 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const sync = () => {
-      const playing = !audio.paused && !audio.ended;
+      const playing = player.playing;
       playIcon?.toggleAttribute("hidden", playing);
       pauseIcon?.toggleAttribute("hidden", !playing);
       playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
     };
 
     const paint = () => {
-      const ratio = audio.duration ? audio.currentTime / audio.duration : 0;
+      const ratio = player.duration ? player.currentTime / player.duration : 0;
       if (fill) fill.style.width = `${ratio * 100}%`;
       seekEl?.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
-      if (timeEl) timeEl.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration || 0)}`;
+      if (timeEl) timeEl.textContent = `${fmt(player.currentTime)} / ${fmt(player.duration || 0)}`;
     };
 
-    playBtn.addEventListener("click", () => {
-      if (audio.paused) audio.play().catch(() => {});
-      else audio.pause();
+    const player = window.AugustPlayer({
+      onPlay: sync,
+      onPause: sync,
+      onEnded: sync,
+      onProgress: paint,
+      onError: sync,
     });
+    player.setSource({ soundcloud, src });
+
+    playBtn.addEventListener("click", () => player.toggle());
 
     if (seekEl) {
       const seekFrom = (e) => {
-        if (!audio.duration) return;
+        if (!player.duration) return;
         const rect = seekEl.getBoundingClientRect();
         const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-        audio.currentTime = ratio * audio.duration;
+        player.seekRatio(ratio);
         paint();
       };
       seekEl.addEventListener("pointerdown", (e) => {
-        seekEl.setPointerCapture(e.pointerId);
+        try { seekEl.setPointerCapture(e.pointerId); } catch { /* synthetic / inactive pointer */ }
         seekFrom(e);
       });
       seekEl.addEventListener("pointermove", (e) => {
         if (seekEl.hasPointerCapture(e.pointerId)) seekFrom(e);
       });
     }
-
-    audio.addEventListener("play", sync);
-    audio.addEventListener("pause", sync);
-    audio.addEventListener("ended", sync);
-    audio.addEventListener("timeupdate", paint);
-    audio.addEventListener("loadedmetadata", paint);
   };
 
   /* Theme: Liquid renders every story page (sections/main-blog.liquid,
      main-article.liquid). Only the audio player needs JS. */
   if (window.AugustBootstrap?.live) {
-    if (kind === "mix" && root.dataset.storySrc) bindPlayer(root.dataset.storySrc);
+    if (kind === "mix" && (root.dataset.storySrc || root.dataset.storySoundcloud)) {
+      bindPlayer(root.dataset.storySrc, root.dataset.storySoundcloud);
+    }
     return;
   }
 
+  /* Feed-only mixes (auto-picked from SoundCloud, no local entry) route
+     by track id — episode numbers repeat across series. */
+  const mixHref = (m) =>
+    m.url || (m.soundcloud ? `mix.html?sc=${m.soundcloud}` : `mix.html?m=${m.no}`);
+
   /* ── Mix detail ──────────────────────────────────────────── */
   if (kind === "mix") {
-    const mix = Aux.mixByNo(params.get("m")) || Aux.MIXES[0];
+    const mix =
+      (params.get("sc") && Aux.mixBySoundcloud ? Aux.mixBySoundcloud(params.get("sc")) : null) ||
+      Aux.mixByNo(params.get("m")) ||
+      Aux.MIXES[0];
     document.title = `${mix.name} — August AUX`;
     const img = document.querySelector("[data-story-art]");
     if (img) {
       img.src = mix.art;
       img.alt = mix.name;
     }
-    setText("[data-story-kicker]", "August AUX");
+    setText("[data-story-kicker]", mix.series ? `August ${mix.series}` : "August AUX");
     setText("[data-story-title]", mix.name);
     setText("[data-story-meta]", `${mix.no} · ${mix.genre}`);
     setText("[data-story-context]", "Play from the archive — recorded for the shop floor at 414 State Street.");
     const body = document.querySelector("[data-story-body]");
     if (body) body.innerHTML = `<p>${escape(mix.body)}</p>`;
 
-    bindPlayer(mix.src);
+    bindPlayer(mix.src, mix.soundcloud);
 
     const more = document.querySelector("[data-story-more]");
     if (more) {
       more.innerHTML = Aux.relatedMixes(mix, 6)
         .map(
           (m) => `
-        <a class="story-tile" href="mix.html?m=${m.no}">
+        <a class="story-tile" href="${mixHref(m)}">
           <div class="story-tile__art"><img src="${m.art}" alt="" loading="lazy" /></div>
           <span class="story-tile__no">${m.no} · ${escape(m.genre)}</span>
           <span class="story-tile__title">${escape(m.name)}</span>
@@ -278,7 +285,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!grid) return;
     grid.innerHTML = Aux.MIXES.map(
       (m) => `
-      <a class="story-tile" href="mix.html?m=${m.no}">
+      <a class="story-tile" href="${mixHref(m)}">
         <div class="story-tile__art"><img src="${m.art}" alt="" loading="lazy" /></div>
         <span class="story-tile__no">${m.no} · ${escape(m.genre)}</span>
         <span class="story-tile__title">${escape(m.name)}</span>

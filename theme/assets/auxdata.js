@@ -325,14 +325,12 @@
      posts without changing their references. */
   const BOOT = window.AugustBootstrap;
   if (BOOT && BOOT.live) {
-    if (Array.isArray(BOOT.mixes) && BOOT.mixes.length) {
-      MIXES.splice(0, MIXES.length, ...BOOT.mixes.map((m) => ({ ...m, art: m.art || ART_POOL[0] })));
-    } else if (Array.isArray(BOOT.mixes)) {
-      MIXES.splice(0, MIXES.length);
-    }
-    if (Array.isArray(BOOT.events)) {
-      EVENTS.splice(0, EVENTS.length, ...BOOT.events);
-    }
+    // The sample is never a fallback on the theme: no AUX / Events blog
+    // chosen (or an empty one) means no mixes / events, not demo ones.
+    const mixes = Array.isArray(BOOT.mixes) ? BOOT.mixes : [];
+    const events = Array.isArray(BOOT.events) ? BOOT.events : [];
+    MIXES.splice(0, MIXES.length, ...mixes.map((m) => ({ ...m, art: m.art || ART_POOL[0] })));
+    EVENTS.splice(0, EVENTS.length, ...events);
   }
 
   /* SoundCloud auto-pickup: the account feed (window.AugustSoundcloudMixes,

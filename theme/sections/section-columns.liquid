@@ -1,0 +1,358 @@
+{% comment %}
+  Text columns with images.
+
+  Kicker · background · text alignment · image scaling + ratio · items per
+  row (desktop / tablet / mobile) · mobile scrollbar · width · padding.
+  Per column: image, title, text, button (label / link / color / style) and
+  an optional video popup (shows a play button on the image).
+{% endcomment %}
+{%- assign s = section.settings -%}
+<div class="sx sx-shelf {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    {%- if s.title != blank -%}
+      <div class="sx-head{% if s.align_text == 'text-center' %} sx-head--center{% endif %}">
+        <h2 class="sx-title sx-shelf__title">{{ s.title }}</h2>
+      </div>
+    {%- endif -%}
+    <div class="sx-row{% if s.grid_mobile != 1 and s.grid_mobile != 2 and s.grid_mobile != 3 %} is-mobile-slider{% endif %}{% if s.progress_bar_mobile %} bar-mobile{% endif %}" style="--cols-d: {{ s.grid_large }}; --cols-t: {{ s.grid_medium }}; --cols-m: {{ s.grid_mobile }}">
+      {%- for block in section.blocks -%}
+        {%- assign bs = block.settings -%}
+        <div class="sx-col {{ s.align_text }}" {{ block.shopify_attributes }}>
+          {%- if bs.enable_image -%}
+            {%- liquid
+              assign media_tag = 'div'
+              if bs.button_link != blank and bs.enable_video == false
+                assign media_tag = 'a'
+              endif
+            -%}
+            <{{ media_tag }} class="sx-col__media{% if s.scale_image %} is-scaled{% endif %}"{% if media_tag == 'a' %} href="{{ bs.button_link }}" aria-label="{{ bs.title | escape }}"{% endif %} style="--sx-ratio: {{ s.wh_ratio }}">
+              {%- if bs.image != blank -%}
+                <img src="{{ bs.image | image_url: width: 800 }}" srcset="{{ bs.image | image_url: width: 400 }} 400w, {{ bs.image | image_url: width: 800 }} 800w, {{ bs.image | image_url: width: 1200 }} 1200w" sizes="(min-width: 901px) 30vw, 80vw" alt="{{ bs.image.alt | default: bs.title | escape }}" width="{{ bs.image.width }}" height="{{ bs.image.height }}" loading="lazy">
+              {%- else -%}
+                {{ 'image' | placeholder_svg_tag: 'sx-col__ph' }}
+              {%- endif -%}
+              {%- if bs.enable_video and bs.video_link != blank -%}
+                <button class="sx-play" type="button" data-video-url="{{ bs.video_link }}" data-video-type="{{ bs.video_link.type }}" data-video-id="{{ bs.video_link.id }}" aria-label="Play video">
+                  <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="23" stroke="currentColor" stroke-width="1.5"/><path d="M19 15.5L33 24L19 32.5V15.5Z" fill="currentColor"/></svg>
+                </button>
+              {%- endif -%}
+            </{{ media_tag }}>
+          {%- endif -%}
+          {%- if bs.title != blank -%}<h3 class="sx-col__title">{{ bs.title }}</h3>{%- endif -%}
+          {%- if bs.text != blank -%}<div class="sx-rte sx-col__text">{{ bs.text }}</div>{%- endif -%}
+          {%- render 'sx-button', label: bs.button_label, url: bs.button_link, color: bs.button_color, style: bs.button_style, size: 'btn--small' -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Text columns with images",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Kicker",
+      "default": "Text columns with images"
+    },
+    {
+      "type": "select",
+      "id": "bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "align_text",
+      "label": "Text alignment",
+      "default": "text-center",
+      "options": [
+        {
+          "value": "text-left",
+          "label": "Left"
+        },
+        {
+          "value": "text-center",
+          "label": "Centered"
+        },
+        {
+          "value": "text-right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "checkbox",
+      "id": "scale_image",
+      "label": "Scale images",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "wh_ratio",
+      "min": 0.5,
+      "max": 5,
+      "step": 0.1,
+      "unit": ":1",
+      "label": "Image scaling ratio",
+      "info": "Tall to wide",
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Items per row"
+    },
+    {
+      "type": "range",
+      "id": "grid_large",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "label": "Desktop",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "grid_medium",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "label": "Tablet",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "grid_mobile",
+      "min": 1,
+      "max": 3,
+      "step": 0.1,
+      "label": "Mobile",
+      "default": 1.2
+    },
+    {
+      "type": "checkbox",
+      "id": "progress_bar_mobile",
+      "label": "Show mobile scrollbar",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text_block",
+      "name": "Column",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "enable_image",
+          "label": "Show image",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Feature images or videos"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Add a video popup link to show a play button.  Share blog posts, products, or promotions with your customers. Use this text to describe products, share details on availability and style, or as a space to display recent reviews or FAQs.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "info": "Leave blank to link from image"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        },
+        {
+          "type": "select",
+          "id": "button_color",
+          "label": "Color",
+          "default": "btn--neutral",
+          "options": [
+            {
+              "value": "btn--primary",
+              "label": "Bright accent"
+            },
+            {
+              "value": "btn--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "btn--neutral",
+              "label": "Text color"
+            },
+            {
+              "value": "btn--black",
+              "label": "Black"
+            },
+            {
+              "value": "btn--white",
+              "label": "White"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "btn--soft",
+          "options": [
+            {
+              "value": "btn-text-thick-line",
+              "label": "Capitalized text"
+            },
+            {
+              "value": "btn",
+              "label": "Solid button"
+            },
+            {
+              "value": "btn--soft",
+              "label": "Soft button"
+            },
+            {
+              "value": "btn--outline",
+              "label": "Outlined button"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Video Popup"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_video",
+          "label": "Show video",
+          "default": false
+        },
+        {
+          "type": "video_url",
+          "id": "video_link",
+          "label": "Video link",
+          "accept": [
+            "youtube",
+            "vimeo"
+          ],
+          "default": "https://www.youtube.com/watch?v=_9VUPq3SxOc",
+          "info": "Video links from YouTube or Vimeo accepted."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Text columns with images",
+      "category": "Text",
+      "blocks": [
+        {
+          "type": "text_block"
+        },
+        {
+          "type": "text_block"
+        },
+        {
+          "type": "text_block"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

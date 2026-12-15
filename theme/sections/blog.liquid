@@ -1,0 +1,456 @@
+{% comment %}
+  Blog.
+
+  Title (override, show / hide, alignment) · tag filter (+ label) · article
+  grid (posts per row × rows, image ratio, author / tags / date / excerpt /
+  read more) · banner image (overlay, overlay behind text, height, text
+  color) · width · padding.
+
+  August: with "Archive design" on Automatic, the AUX blog renders as the mix
+  grid and the Events blog as the events list (both blogs are chosen in Theme
+  settings → August catalog). Every other blog — or any blog with "Article
+  grid" chosen — uses the article grid.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign mode = 'grid'
+  if s.archive_design != 'grid'
+    if blog.handle == settings.events_blog
+      assign mode = 'events'
+    elsif blog.handle == settings.aux_blog
+      assign mode = 'aux'
+    endif
+  endif
+  assign per_page = s.post_grid | times: s.rows
+  assign title = s.heading | default: blog.title
+  assign kicker = s.kicker
+  assign lead = s.lead
+  if mode == 'events'
+    assign kicker = kicker | default: s.events_kicker
+    assign lead = lead | default: s.events_lead
+  elsif mode == 'aux'
+    assign kicker = kicker | default: s.aux_kicker
+    assign lead = lead | default: s.aux_lead
+  endif
+-%}
+{%- paginate blog.articles by per_page -%}
+  <div class="sx" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px" data-section-id="{{ section.id }}">
+    <div class="sx-w {{ s.width }}">
+      {%- if s.image != blank -%}
+        {%- capture content -%}
+          {%- if kicker != blank -%}<p class="sx-kicker">{{ kicker }}</p>{%- endif -%}
+          {%- if s.show_heading -%}<h1 class="sx-banner__title sx-fs sx-fs--tight" style="--fs: 11">{{ title }}</h1>{%- endif -%}
+          {%- if lead != blank -%}<p class="sx-banner__sub">{{ lead }}</p>{%- endif -%}
+        {%- endcapture -%}
+        {%- assign banner_align = 'align--middle-left' -%}
+        {%- if s.text_align == 'text-center' -%}{%- assign banner_align = 'align--middle-center' -%}{%- endif -%}
+        {%- render 'sx-banner', image: s.image, height: s.image_height, text_align: banner_align, text_color: s.text_color, overlay_opacity: s.overlay_opacity, overlay_color: s.overlay_color, overlay_text: s.enable_overlay_text, content: content, preload: true, class: 'sx-blog-banner' -%}
+        {%- unless s.show_heading -%}<h1 class="sr-only">{{ title }}</h1>{%- endunless -%}
+      {%- endif -%}
+
+      <div class="story story--index{% if mode == 'events' %} story--events{% elsif mode == 'aux' %} story--aux{% else %} story--posts{% endif %}" data-story="{% if mode == 'events' %}events-index{% elsif mode == 'aux' %}aux-index{% else %}posts-index{% endif %}">
+        {%- if s.image == blank -%}
+          {%- if s.show_heading or kicker != blank or lead != blank -%}
+            <header class="story__mast {{ s.text_align }}">
+              {%- if kicker != blank -%}<p class="story__kicker">{{ kicker }}</p>{%- endif -%}
+              {%- if s.show_heading -%}<h1 class="story__title">{{ title }}</h1>{%- endif -%}
+              {%- if lead != blank -%}<p class="story__lead">{{ lead }}</p>{%- endif -%}
+            </header>
+          {%- endif -%}
+          {%- unless s.show_heading -%}<h1 class="sr-only">{{ title }}</h1>{%- endunless -%}
+        {%- endif -%}
+
+        {%- if s.tags and blog.all_tags.size > 0 -%}
+          <nav class="sx-tags {{ s.text_align }}" aria-label="{{ s.tag_label | default: 'Tags' | escape }}">
+            {%- if s.tag_label != blank -%}<span>{{ s.tag_label }}</span>{%- endif -%}
+            <a href="{{ blog.url }}"{% unless current_tags %} class="is-active"{% endunless %}>All</a>
+            {%- for tag in blog.all_tags -%}
+              <a href="{{ blog.url }}/tagged/{{ tag | handle }}"{% if current_tags contains tag %} class="is-active" aria-current="page"{% endif %}>{{ tag }}</a>
+            {%- endfor -%}
+          </nav>
+        {%- endif -%}
+
+        {%- case mode -%}
+          {%- when 'events' -%}
+            <div class="story__list story__list--archive" data-story-index>
+              {%- for article in blog.articles -%}
+                {%- if forloop.first and paginate.current_page == 1 -%}
+                  {%- render 'event-card', article: article, variant: 'feature' -%}
+                {%- else -%}
+                  {%- render 'event-card', article: article -%}
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- when 'aux' -%}
+            <div class="story__grid story__grid--archive" data-story-index style="--cols-d: {{ s.post_grid | times: 2 }}">
+              {%- for article in blog.articles -%}
+                {%- assign fallback_no = blog.articles_count | minus: paginate.current_offset | minus: forloop.index0 -%}
+                {%- render 'mix-tile', article: article, fallback_no: fallback_no -%}
+              {%- endfor -%}
+            </div>
+          {%- else -%}
+            <div class="sx-row sx-row--posts" style="--cols-d: {{ s.post_grid }}; --cols-t: {{ s.post_grid | at_most: 2 }}; --cols-m: 1">
+              {%- for article in blog.articles -%}
+                {%- render 'sx-post-card', article: article, ratio: s.wh_ratio, show_author: s.show_author, show_tags: s.show_tags, show_date: s.show_date, show_preview: s.show_preview, show_link: s.show_link -%}
+              {%- else -%}
+                <p class="sx-empty">No posts yet.</p>
+              {%- endfor -%}
+            </div>
+        {%- endcase -%}
+
+        {%- if paginate.pages > 1 -%}
+          <nav class="story__pagination" aria-label="Pagination">{{ paginate | default_pagination: next: 'Next →', previous: '← Previous' }}</nav>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Blog",
+  "settings": [
+    {
+      "type": "select",
+      "id": "archive_design",
+      "label": "Archive design",
+      "default": "auto",
+      "info": "Automatic: the AUX blog shows the mix grid and the Events blog the events list (both chosen in Theme settings → August catalog). Other blogs use the article grid.",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Automatic"
+        },
+        {
+          "value": "grid",
+          "label": "Article grid"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Title",
+      "default": "News"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_heading",
+      "default": true,
+      "label": "Show heading"
+    },
+    {
+      "type": "text",
+      "id": "tag_label",
+      "label": "Tags label"
+    },
+    {
+      "type": "checkbox",
+      "id": "tags",
+      "default": false,
+      "label": "Show tags"
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Title alignment",
+      "default": "text-left",
+      "options": [
+        {
+          "value": "text-left",
+          "label": "Left"
+        },
+        {
+          "value": "text-center",
+          "label": "Center"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Article grid"
+    },
+    {
+      "type": "range",
+      "id": "post_grid",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "label": "Posts per row",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "rows",
+      "label": "Rows",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "wh_ratio",
+      "min": 0.5,
+      "max": 5,
+      "step": 0.1,
+      "unit": ":1",
+      "label": "Image scaling ratio",
+      "info": "Tall to wide",
+      "default": 1.7
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show tags",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_preview",
+      "label": "Show article excerpt",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_link",
+      "label": "Show read more link",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Featured image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Banner image"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "label": "Image overlay opacity",
+      "info": "Increase contrast for legible text.",
+      "default": 30
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#000"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_overlay_text",
+      "label": "Overlay behind text only",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "image_height",
+      "label": "Image height",
+      "default": "use_screen_one_third",
+      "options": [
+        {
+          "value": "use_screen_full",
+          "label": "Full screen height"
+        },
+        {
+          "value": "use_screen_three_quarters",
+          "label": "Three quarters of screen height"
+        },
+        {
+          "value": "use_screen_two_thirds",
+          "label": "Two thirds of screen height"
+        },
+        {
+          "value": "use_screen_one_half",
+          "label": "One half of screen height"
+        },
+        {
+          "value": "use_screen_one_third",
+          "label": "One third of screen height"
+        },
+        {
+          "value": "use_screen_one_fifth",
+          "label": "One fifth of screen height"
+        },
+        {
+          "value": "use_pixels_800",
+          "label": "800px"
+        },
+        {
+          "value": "use_pixels_650",
+          "label": "650px"
+        },
+        {
+          "value": "use_pixels_500",
+          "label": "500px"
+        },
+        {
+          "value": "use_image",
+          "label": "Image height"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "text--white",
+      "options": [
+        {
+          "value": "text--neutral",
+          "label": "Normal text"
+        },
+        {
+          "value": "text--white",
+          "label": "White"
+        },
+        {
+          "value": "text--primary",
+          "label": "Primary accent"
+        },
+        {
+          "value": "text--secondary",
+          "label": "Secondary accent"
+        },
+        {
+          "value": "text--black",
+          "label": "Black"
+        },
+        {
+          "value": "text--invert--primary",
+          "label": "Primary dark accent"
+        },
+        {
+          "value": "text--invert--secondary",
+          "label": "Secondary dark accent"
+        },
+        {
+          "value": "text--invert",
+          "label": "Inverted text color"
+        },
+        {
+          "value": "text--bright--primary",
+          "label": "Primary bright accent"
+        },
+        {
+          "value": "text--bright--secondary",
+          "label": "Secondary bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "August — Masthead"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker override"
+    },
+    {
+      "type": "text",
+      "id": "lead",
+      "label": "Lead override"
+    },
+    {
+      "type": "header",
+      "content": "August — AUX defaults"
+    },
+    {
+      "type": "text",
+      "id": "aux_kicker",
+      "label": "Kicker",
+      "default": "August AUX"
+    },
+    {
+      "type": "text",
+      "id": "aux_lead",
+      "label": "Lead",
+      "default": "Staff and guest sessions from 414 State Street. Play from the archive."
+    },
+    {
+      "type": "header",
+      "content": "August — Events defaults"
+    },
+    {
+      "type": "text",
+      "id": "events_kicker",
+      "label": "Kicker",
+      "default": "414 State St · The Side Door"
+    },
+    {
+      "type": "text",
+      "id": "events_lead",
+      "label": "Lead",
+      "default": "Live sets, art installs, nights at the shop. Madison."
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "class": "shopify-section-story"
+}
+{% endschema %}

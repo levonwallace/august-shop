@@ -1,190 +1,336 @@
 {
   "sections": {
-    "inn": {
-      "type": "page-inn",
+    "section_gallery_Qf4rH7": {
+      "type": "section-gallery",
       "blocks": {
-        "f1": {
-          "type": "fact",
+        "image_XL3CdN": {
+          "type": "image",
           "settings": {
-            "label": "Bedrooms",
-            "value": "4"
+            "image": "shopify://shop_images/Screenshot_2025-05-13_at_3.58.14_PM.png",
+            "link": ""
           }
         },
-        "f2": {
-          "type": "fact",
+        "image_mBxGwP": {
+          "type": "image",
           "settings": {
-            "label": "Beds",
-            "value": "5"
+            "image": "shopify://shop_images/August_Inn_Blank_Logo.png",
+            "link": ""
           }
         },
-        "f3": {
-          "type": "fact",
+        "image_Lc9zY7": {
+          "type": "image",
           "settings": {
-            "label": "Baths",
-            "value": "2.5"
-          }
-        },
-        "f4": {
-          "type": "fact",
-          "settings": {
-            "label": "Sleeps",
-            "value": "8"
-          }
-        },
-        "b1": {
-          "type": "book_link",
-          "settings": {
-            "label": "Book on Airbnb",
-            "url": "https://www.airbnb.com/rooms/1411564861854692476"
-          }
-        },
-        "b2": {
-          "type": "book_link",
-          "settings": {
-            "label": "Book on VRBO",
-            "url": "https://www.vrbo.com/4567368"
-          }
-        },
-        "a1": {
-          "type": "amenity",
-          "settings": {
-            "text": "4 bedrooms with 5 beds — sleeps 8 comfortably"
-          }
-        },
-        "a2": {
-          "type": "amenity",
-          "settings": {
-            "text": "2.5 bathrooms"
-          }
-        },
-        "a3": {
-          "type": "amenity",
-          "settings": {
-            "text": "Across the street from Castle Rock Lake"
-          }
-        },
-        "a4": {
-          "type": "amenity",
-          "settings": {
-            "text": "5 min drive to a public beach and restaurants"
-          }
-        },
-        "a5": {
-          "type": "amenity",
-          "settings": {
-            "text": "Game room — pool table, shuffleboard, foosball, arcade games"
-          }
-        },
-        "a6": {
-          "type": "amenity",
-          "settings": {
-            "text": "BBQ & outdoor dining"
-          }
-        },
-        "a7": {
-          "type": "amenity",
-          "settings": {
-            "text": "Patio & balcony"
-          }
-        },
-        "a8": {
-          "type": "amenity",
-          "settings": {
-            "text": "Hot tub"
-          }
-        },
-        "a9": {
-          "type": "amenity",
-          "settings": {
-            "text": "Full kitchen · fire pit for starlit nights"
-          }
-        },
-        "p1": {
-          "type": "photo",
-          "settings": {
-            "image": "shopify://shop_images/a88ecd11-d88b-4caa-bea3-147e648b80cf.jpg",
-            "alt": "August Inn, Friendship WI"
-          }
-        },
-        "p2": {
-          "type": "photo",
-          "settings": {
-            "image": "shopify://shop_images/ab7162fa-aa17-4679-9169-5a1dfd881fbb.jpg",
-            "alt": "August Inn interior"
-          }
-        },
-        "p3": {
-          "type": "photo",
-          "settings": {
-            "image": "shopify://shop_images/3dc91745-9c46-4ef7-b3d5-cfbe24717cd3.jpg",
-            "alt": "August Inn interior"
-          }
-        },
-        "p4": {
-          "type": "photo",
-          "settings": {
-            "image": "shopify://shop_images/2095_Wigwam_St-12.jpg",
-            "alt": "August Inn"
-          }
-        },
-        "p5": {
-          "type": "photo",
-          "settings": {
-            "image": "shopify://shop_images/2095_Wigwam_St-19.jpg",
-            "alt": "August Inn"
-          }
-        },
-        "p6": {
-          "type": "photo",
-          "settings": {
-            "image": "shopify://shop_images/2095_Wigwam_St-39.jpg",
-            "alt": "August Inn"
-          }
-        },
-        "p7": {
-          "type": "photo",
-          "settings": {
-            "image": "shopify://shop_images/234b6d2b-8e53-4252-82c6-a06b2c49031d.jpg",
-            "alt": "August Inn amenities"
+            "image": "shopify://shop_images/Screenshot_2025-05-13_at_3.58.14_PM.png",
+            "link": ""
           }
         }
       },
       "block_order": [
-        "f1",
-        "f2",
-        "f3",
-        "f4",
-        "b1",
-        "b2",
-        "a1",
-        "a2",
-        "a3",
-        "a4",
-        "a5",
-        "a6",
-        "a7",
-        "a8",
-        "a9",
-        "p1",
-        "p2",
-        "p3",
-        "p4",
-        "p5",
-        "p6",
-        "p7"
+        "image_XL3CdN",
+        "image_mBxGwP",
+        "image_Lc9zY7"
       ],
       "settings": {
-        "kicker": "August Inn",
-        "title": "Friendship, Wisconsin",
-        "lead": "A physical space where you can enjoy the luxury of being surrounded by the signature August curation for your next getaway.",
-        "hero": "shopify://shop_images/2095_Wigwam_St-3.jpg",
-        "body": "<p>Escape to this charming rustic yet modern cabin in Friendship, WI, just minutes from Castle Rock Lake. Enjoy the cozy wood interiors with stylish modern touches, a full kitchen, comfy beds, hot tub, recreation room, and a fire pit for starlit nights.</p><p>Perfect for relaxing getaways or outdoor adventures — boating, fishing, hiking, and more await nearby. Unplug, unwind, and make memories in this serene woodland retreat.</p>",
-        "amenities_title": "Amenities",
-        "gallery_title": "The cabin"
+        "scale_image": false,
+        "wh_ratio": 1,
+        "bg": "palette--light bg--neutral",
+        "add_gutters": true,
+        "progress_bar": "mobile",
+        "grid_large": 3,
+        "grid_medium": 3,
+        "grid_mobile": 3,
+        "width": "wrapper",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "section_one_cDexVH": {
+      "type": "section-one",
+      "settings": {
+        "title": "AUGUST INN",
+        "text_size": 10,
+        "description": "<p><strong>AUGUST INN</strong> is a physical space where you can enjoy the luxury of being surrounded by the signature August curation for your next getaway.<br/><br/>Escape to this charming rustic yet modern cabin in Friendship, WI, just minutes from Castle Rock Lake! Enjoy the cozy wood interiors with stylish modern touches, a full kitchen, comfy beds, hot tub, recreation room, and a fire pit for starlit nights. Perfect for relaxing getaways or outdoor adventures—boating, fishing, hiking, and more await nearby. Unplug, unwind, and make memories in this serene woodland retreat!<br/></p>",
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "section_two_JzzyBJ": {
+      "type": "section-two",
+      "settings": {
+        "image": "shopify://shop_images/2095_Wigwam_St-3.jpg",
+        "description": "<p><strong>“AUGUST INN”</strong> Friendship, Wisconsin</p>",
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36,
+        "image1": "shopify://shop_images/a88ecd11-d88b-4caa-bea3-147e648b80cf.jpg",
+        "image2": "shopify://shop_images/ab7162fa-aa17-4679-9169-5a1dfd881fbb.jpg",
+        "image3": "shopify://shop_images/3dc91745-9c46-4ef7-b3d5-cfbe24717cd3.jpg",
+        "text1": "BOOK NOW",
+        "url1": "https://www.airbnb.co.in/rooms/1411564861854692476?viralityEntryPoint=1&unique_share_id=79156F2C-9FD9-411A-95B2-7AE743DB493D&slcid=d11c55f863e74fcaba484c50371b0ae7&s=76&feature=share&adults=1&channel=native&slug=zA8oXVVT&source_impression_id=p3_1747260201_P3iNek-ghZkyaZAs&locale=en&_set_bev_on_new_domain=1747820143_EANjJlYzRhZDJjZD",
+        "text2": "AIRBNB",
+        "url2": "https://www.airbnb.co.in/rooms/1411564861854692476?viralityEntryPoint=1&unique_share_id=79156F2C-9FD9-411A-95B2-7AE743DB493D&slcid=d11c55f863e74fcaba484c50371b0ae7&s=76&feature=share&adults=1&channel=native&slug=zA8oXVVT&source_impression_id=p3_1747260201_P3iNek-ghZkyaZAs&locale=en&_set_bev_on_new_domain=1747820143_EANjJlYzRhZDJjZD",
+        "text3": "VRBO",
+        "url3": "https://www.vrbo.com/4567368?dateless=true"
+      }
+    },
+    "83ba23b1-28b7-489f-ab47-c93a2c768c6d": {
+      "type": "section-mixtapes-title",
+      "disabled": true,
+      "settings": {
+        "title": "",
+        "text_size": 8,
+        "description": "<p>AUGUST INN<strong> </strong>is a physical space where you can enjoy the luxury of being surrounded by the signature August curation for your next getaway.</p><p>---</p><p>Escape to this charming rustic yet modern cabin in Friendship, WI, just minutes from Castle Rock Lake! Enjoy the cozy wood interiors with stylish modern touches, a full kitchen, comfy beds, hot tub, recreation room, and a fire pit for starlit nights. Perfect for relaxing getaways or outdoor adventures—boating, fishing, hiking, and more await nearby. Unplug, unwind, and make memories in this serene woodland retreat!</p>",
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "section_featured_inns_3Bmnw6": {
+      "type": "section-featured-inns",
+      "blocks": {
+        "image_XzMWEK": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/2095_Wigwam_St-3.jpg",
+            "overlay_opacity": 15,
+            "overlay_color": "#000000",
+            "img_position": "center",
+            "title": "FRIENDSHIP, WI",
+            "text_align": "align--middle-center",
+            "color": "homepage--white",
+            "link": "shopify://blogs/august-inn/august-inn-friendship",
+            "player_id": "",
+            "link_text": "",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "image_6fYwtr": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/2095_Wigwam_St-12.jpg",
+            "overlay_opacity": 15,
+            "overlay_color": "#000000",
+            "img_position": "center",
+            "title": "",
+            "text_align": "align--middle-center",
+            "color": "homepage--white",
+            "link": "",
+            "player_id": "",
+            "link_text": "",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "image_xRdn9e": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/2095_Wigwam_St-19.jpg",
+            "overlay_opacity": 15,
+            "overlay_color": "#000000",
+            "img_position": "center",
+            "title": "",
+            "text_align": "align--middle-center",
+            "color": "homepage--white",
+            "link": "",
+            "player_id": "",
+            "link_text": "",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "image_Xwq9Up": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/2095_Wigwam_St-39.jpg",
+            "overlay_opacity": 15,
+            "overlay_color": "#000000",
+            "img_position": "center",
+            "title": "",
+            "text_align": "align--middle-center",
+            "color": "homepage--white",
+            "link": "",
+            "player_id": "",
+            "link_text": "",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        }
+      },
+      "block_order": [
+        "image_XzMWEK",
+        "image_6fYwtr",
+        "image_xRdn9e",
+        "image_Xwq9Up"
+      ],
+      "disabled": true,
+      "settings": {
+        "height": "use_screen_one_half",
+        "width": "wrapper--none",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "section_gallery_text_ag7b3y": {
+      "type": "section-gallery-text",
+      "blocks": {
+        "text_bqyNB6": {
+          "type": "text",
+          "settings": {
+            "title": "AMENITIES",
+            "title_size": 6,
+            "text": "<p></p><p>4 bedrooms with 5 beds, Sleeps 8 comfortably </p><p>2.5 Bathrooms</p><p>5 min drive to a public beach and restaurants </p><p>Across the street from Castle Rock Lake</p><p>Gameroom with Pool table, shuffleboard, foosball, arcade games</p><p>BBQ & outdoor dining </p><p>Patio & balcony </p><p>Hot tub</p>",
+            "body_size": 4,
+            "text_align": "text-left"
+          }
+        }
+      },
+      "block_order": [
+        "text_bqyNB6"
+      ],
+      "disabled": true,
+      "settings": {
+        "bg": "palette--light bg--neutral",
+        "grid_large": 1,
+        "grid_medium": 1,
+        "grid_mobile": 1,
+        "width": "wrapper",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "section_richtext_7aENnz": {
+      "type": "section-richtext",
+      "blocks": {
+        "kicker_nbAc6z": {
+          "type": "kicker",
+          "settings": {
+            "kicker": "BOOK NOW",
+            "enable_line": false,
+            "text_size": 6
+          }
+        },
+        "button_xPXACe": {
+          "type": "button",
+          "settings": {
+            "link_text_1": "AirBNB",
+            "link_1": "https://www.airbnb.com/rooms/1411564861854692476?viralityEntryPoint=1&unique_share_id=79156F2C-9FD9-411A-95B2-7AE743DB493D&slcid=5ec9b29665354f96abde3e6f7f18b5d4&s=76&feature=share&adults=1&channel=native&slug=zA8oXVVT&source_impression_id=p3_1746727508_P3zc8Y6D0srLrilU",
+            "button_size_1": "btn--long",
+            "button_style_1": "btn--outline",
+            "button_color_1": "btn--neutral",
+            "link_text_2": "vrbo",
+            "link_2": "https://www.vrbo.com/4567368?dateless=true",
+            "button_size_2": "btn--long",
+            "button_style_2": "btn--outline",
+            "button_color_2": "btn--neutral",
+            "link_text_3": "",
+            "link_3": "",
+            "button_size_3": "btn--large",
+            "button_style_3": "btn-text-thick-line",
+            "button_color_3": "btn--white"
+          }
+        }
+      },
+      "block_order": [
+        "kicker_nbAc6z",
+        "button_xPXACe"
+      ],
+      "disabled": true,
+      "settings": {
+        "align_text": "text-left",
+        "text_color": "text--neutral",
+        "bg": "palette--light bg--neutral",
+        "content_width": 2000,
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "main": {
+      "type": "blog",
+      "disabled": true,
+      "settings": {
+        "heading": "",
+        "show_heading": false,
+        "tag_label": "",
+        "tags": false,
+        "text_align": "text-left",
+        "post_grid": 3,
+        "rows": 3,
+        "wh_ratio": 1,
+        "show_author": false,
+        "show_tags": true,
+        "show_date": false,
+        "show_preview": false,
+        "show_link": false,
+        "overlay_opacity": 30,
+        "overlay_color": "#000000",
+        "enable_overlay_text": false,
+        "image_height": "use_screen_one_half",
+        "text_color": "text--white",
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "section_collection_QP3eQg": {
+      "type": "section-collection",
+      "disabled": true,
+      "settings": {
+        "title": "AUGUST INN MERCHANDISE",
+        "collection": "august",
+        "grid": 3,
+        "rows": 1,
+        "grid_mobile": "2",
+        "bg": "palette--light bg--neutral",
+        "show_view_all": false,
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "section_three_V9wEqj": {
+      "type": "section-three",
+      "settings": {
+        "image": "shopify://shop_images/234b6d2b-8e53-4252-82c6-a06b2c49031d.jpg",
+        "heading": "<h4>AMENITIES</h4>",
+        "description": "<ul><li>4 bedrooms</li><li>5 beds</li><li>2.5 Bathrooms</li><li>Sleeps 8 comfortably </li><li>5 min drive to a public beach and<br/>restaurants </li><li>Across the street from Castle<br/>Rock Lake</li><li>Gameroom</li><li>Pool table, shuffleboard, arcade games, fussball</li><li>BBQ & outdoor dining </li><li>Patio & balcony </li><li>Hot tub</li></ul>",
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "section_four_3aqzPn": {
+      "type": "section-four",
+      "disabled": true,
+      "settings": {
+        "home_product": "august-inn-friendship-five-panel-cap-natural-green",
+        "home_product1": "august-inn-friendship-five-panel-cap-real-tree-camo",
+        "home_product2": "august-inn-friendship-5-3oz-midweight-t-shirt-ecru",
+        "image": "shopify://shop_images/image_11.png",
+        "image1": "shopify://shop_images/image_10.png",
+        "image2": "shopify://shop_images/image_12.png",
+        "image3": "shopify://shop_images/image_13.png",
+        "title": "AUGUST INN merch………………………",
+        "text_size": 4,
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
       }
     }
   },
   "order": [
-    "inn"
+    "section_gallery_Qf4rH7",
+    "section_one_cDexVH",
+    "section_two_JzzyBJ",
+    "83ba23b1-28b7-489f-ab47-c93a2c768c6d",
+    "section_featured_inns_3Bmnw6",
+    "section_gallery_text_ag7b3y",
+    "section_richtext_7aENnz",
+    "main",
+    "section_collection_QP3eQg",
+    "section_three_V9wEqj",
+    "section_four_3aqzPn"
   ]
 }

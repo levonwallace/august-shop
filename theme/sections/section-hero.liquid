@@ -1,0 +1,790 @@
+{% comment %}
+  Image banner.
+
+  image / mobile_image, height, overlay (opacity, color, or behind the text
+  only), preload, text width limit, nine-point alignment, text color, text
+  background, width + padding. Blocks: kicker, heading, text, buttons (up to
+  three), image, spacer.
+
+  On the home card stack the banner becomes a full card; everywhere else it
+  is a banner in the page flow (full-bleed banners at the top of a page slide
+  under the glass header).
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign as_card = false
+  if request.page_type == 'index' and settings.home_layout != 'scroll'
+    assign as_card = true
+  endif
+  assign inset = false
+  if s.width != 'wrapper--none' or s.padding_top > 0 or s.padding_bottom > 0
+    assign inset = true
+  endif
+  comment
+    A banner with no image and no text has nothing to show. Shoppers get
+    nothing; the editor still shows the placeholder so it can be filled in.
+  endcomment
+  assign is_empty = false
+  if s.image == blank and section.blocks.size == 0
+    unless request.design_mode
+      assign is_empty = true
+    endunless
+  endif
+  assign heading_block = section.blocks | where: 'type', 'heading' | first
+  assign button_block = section.blocks | where: 'type', 'button' | first
+  assign card_label = heading_block.settings.title | default: button_block.settings.link_text_1 | default: s.image.alt | default: 'Feature'
+-%}
+{%- capture content -%}
+  {%- render 'sx-content-blocks', blocks: section.blocks, title_class: 'sx-banner__title' -%}
+{%- endcapture -%}
+
+{%- if is_empty -%}
+{%- elsif as_card -%}
+  <div class="card-stack__card card-stack__card--brand{% if inset %} card-stack__card--inset{% endif %}" data-card data-card-label="{{ card_label | strip_html | escape }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+    <div class="brand-banner brand-banner--full brand-banner--interactive has-align {{ s.text_align }}" style="--ov: {% if s.enable_overlay_text %}0{% else %}{{ s.overlay_opacity | divided_by: 100.0 }}{% endif %}; --ov-color: {{ s.overlay_color }}; --sx-content-w: {{ s.content_width }}px">
+      {%- if s.image != blank -%}
+        <picture>
+          {%- if s.mobile_image != blank -%}
+            <source media="(max-width: 900px)" srcset="{{ s.mobile_image | image_url: width: 1080 }}" width="{{ s.mobile_image.width }}" height="{{ s.mobile_image.height }}">
+          {%- endif -%}
+          <img class="brand-banner__media" src="{{ s.image | image_url: width: 1600 }}" srcset="{{ s.image | image_url: width: 1000 }} 1000w, {{ s.image | image_url: width: 1600 }} 1600w, {{ s.image | image_url: width: 2400 }} 2400w" sizes="100vw" alt="{{ s.image.alt | escape }}" width="{{ s.image.width }}" height="{{ s.image.height }}"{% if s.preload_image %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+        </picture>
+      {%- endif -%}
+      <span class="brand-banner__overlay is-flat" aria-hidden="true"></span>
+      {%- if content != blank -%}
+        <div class="brand-banner__content {{ s.text_color }}{% if s.enable_overlay_text %} has-scrim{% endif %}{% if s.color_bg != blank and s.color_bg != 'hero__content--transparent' %} {{ s.color_bg }} sx-pal{% endif %}">{{ content }}</div>
+      {%- endif -%}
+    </div>
+  </div>
+{%- else -%}
+  <div class="sx{% if s.width == 'wrapper--none' and s.padding_top == 0 %} sx--bleed{% endif %}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+    <div class="sx-w {{ s.width }}">
+      {%- render 'sx-banner',
+        image: s.image,
+        mobile_image: s.mobile_image,
+        height: s.height,
+        text_align: s.text_align,
+        text_color: s.text_color,
+        overlay_opacity: s.overlay_opacity,
+        overlay_color: s.overlay_color,
+        overlay_text: s.enable_overlay_text,
+        box_class: s.color_bg,
+        content_width: s.content_width,
+        preload: s.preload_image,
+        content: content
+      -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Image banner",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Section height",
+      "default": "use_screen_two_thirds",
+      "options": [
+        {
+          "value": "use_screen_full",
+          "label": "Full screen height"
+        },
+        {
+          "value": "use_screen_three_quarters",
+          "label": "Three quarters of screen height"
+        },
+        {
+          "value": "use_screen_two_thirds",
+          "label": "Two thirds of screen height"
+        },
+        {
+          "value": "use_screen_one_half",
+          "label": "One half of screen height"
+        },
+        {
+          "value": "use_screen_one_third",
+          "label": "One third of screen height"
+        },
+        {
+          "value": "use_screen_one_fifth",
+          "label": "One fifth of screen height"
+        },
+        {
+          "value": "use_pixels_800",
+          "label": "800px"
+        },
+        {
+          "value": "use_pixels_650",
+          "label": "650px"
+        },
+        {
+          "value": "use_pixels_500",
+          "label": "500px"
+        },
+        {
+          "value": "use_image",
+          "label": "Image height"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "label": "Image overlay opacity",
+      "info": "Increase contrast for legible text.",
+      "default": 15
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#000"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_overlay_text",
+      "label": "Overlay behind text only",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "preload_image",
+      "label": "Prioritize image load",
+      "default": false,
+      "info": "Prioritize loading this image before other images. Helpful when this section is first on a page, harmful when this section is below other image sections."
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Width limit",
+      "unit": "px",
+      "min": 100,
+      "max": 2000,
+      "step": 50,
+      "default": 2000
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Alignment",
+      "default": "align--middle-center",
+      "options": [
+        {
+          "value": "align--top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "align--top-center",
+          "label": "Top center"
+        },
+        {
+          "value": "align--top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "align--middle-left",
+          "label": "Middle left"
+        },
+        {
+          "value": "align--middle-center",
+          "label": "Absolute center"
+        },
+        {
+          "value": "align--middle-right",
+          "label": "Middle right"
+        },
+        {
+          "value": "align--bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "align--bottom-center",
+          "label": "Bottom center"
+        },
+        {
+          "value": "align--bottom-right",
+          "label": "Bottom right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "text--white",
+      "options": [
+        {
+          "value": "text--neutral",
+          "label": "Normal text"
+        },
+        {
+          "value": "text--white",
+          "label": "White"
+        },
+        {
+          "value": "text--primary",
+          "label": "Primary accent"
+        },
+        {
+          "value": "text--secondary",
+          "label": "Secondary accent"
+        },
+        {
+          "value": "text--black",
+          "label": "Black"
+        },
+        {
+          "value": "text--invert--primary",
+          "label": "Primary dark accent"
+        },
+        {
+          "value": "text--invert--secondary",
+          "label": "Secondary dark accent"
+        },
+        {
+          "value": "text--invert",
+          "label": "Inverted text color"
+        },
+        {
+          "value": "text--bright--primary",
+          "label": "Primary bright accent"
+        },
+        {
+          "value": "text--bright--secondary",
+          "label": "Secondary bright accent"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "color_bg",
+      "label": "Background color",
+      "default": "hero__content--transparent",
+      "options": [
+        {
+          "value": "hero__content--transparent",
+          "label": "Transparent"
+        },
+        {
+          "value": "palette--light bg--neutral",
+          "label": "White"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper--none",
+      "options": [
+        {
+          "value": "wrapper--none",
+          "label": "Full width"
+        },
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "button",
+      "name": "Buttons",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Button 1"
+        },
+        {
+          "type": "text",
+          "id": "link_text_1",
+          "label": "Text",
+          "default": "View products"
+        },
+        {
+          "type": "url",
+          "id": "link_1",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "button_size_1",
+          "label": "Size",
+          "default": "btn--large",
+          "options": [
+            {
+              "value": "btn--small",
+              "label": "Small button"
+            },
+            {
+              "value": "btn--medium",
+              "label": "Medium button"
+            },
+            {
+              "value": "btn--large",
+              "label": "Large button"
+            },
+            {
+              "value": "btn--long",
+              "label": "Long button"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_style_1",
+          "label": "Style",
+          "default": "btn",
+          "options": [
+            {
+              "value": "btn-text-thick-line",
+              "label": "Capitalized text"
+            },
+            {
+              "value": "btn",
+              "label": "Solid button"
+            },
+            {
+              "value": "btn--soft",
+              "label": "Soft button"
+            },
+            {
+              "value": "btn--outline",
+              "label": "Outlined button"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_color_1",
+          "label": "Color",
+          "default": "btn--white",
+          "options": [
+            {
+              "value": "btn--primary",
+              "label": "Bright accent"
+            },
+            {
+              "value": "btn--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "btn--neutral",
+              "label": "Text color"
+            },
+            {
+              "value": "btn--black",
+              "label": "Black"
+            },
+            {
+              "value": "btn--white",
+              "label": "White"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Button 2"
+        },
+        {
+          "type": "text",
+          "id": "link_text_2",
+          "label": "Text",
+          "default": "Learn more"
+        },
+        {
+          "type": "url",
+          "id": "link_2",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "button_size_2",
+          "label": "Size",
+          "default": "btn--large",
+          "options": [
+            {
+              "value": "btn--small",
+              "label": "Small button"
+            },
+            {
+              "value": "btn--medium",
+              "label": "Medium button"
+            },
+            {
+              "value": "btn--large",
+              "label": "Large button"
+            },
+            {
+              "value": "btn--long",
+              "label": "Long button"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_style_2",
+          "label": "Style",
+          "default": "btn-text-thick-line",
+          "options": [
+            {
+              "value": "btn-text-thick-line",
+              "label": "Capitalized text"
+            },
+            {
+              "value": "btn",
+              "label": "Solid button"
+            },
+            {
+              "value": "btn--soft",
+              "label": "Soft button"
+            },
+            {
+              "value": "btn--outline",
+              "label": "Outlined button"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_color_2",
+          "label": "Color",
+          "default": "btn--white",
+          "options": [
+            {
+              "value": "btn--primary",
+              "label": "Bright accent"
+            },
+            {
+              "value": "btn--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "btn--neutral",
+              "label": "Text color"
+            },
+            {
+              "value": "btn--black",
+              "label": "Black"
+            },
+            {
+              "value": "btn--white",
+              "label": "White"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Button 3"
+        },
+        {
+          "type": "text",
+          "id": "link_text_3",
+          "label": "Text"
+        },
+        {
+          "type": "url",
+          "id": "link_3",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "button_size_3",
+          "label": "Size",
+          "default": "btn--large",
+          "options": [
+            {
+              "value": "btn--small",
+              "label": "Small button"
+            },
+            {
+              "value": "btn--medium",
+              "label": "Medium button"
+            },
+            {
+              "value": "btn--large",
+              "label": "Large button"
+            },
+            {
+              "value": "btn--long",
+              "label": "Long button"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_style_3",
+          "label": "Style",
+          "default": "btn-text-thick-line",
+          "options": [
+            {
+              "value": "btn-text-thick-line",
+              "label": "Capitalized text"
+            },
+            {
+              "value": "btn",
+              "label": "Solid button"
+            },
+            {
+              "value": "btn--soft",
+              "label": "Soft button"
+            },
+            {
+              "value": "btn--outline",
+              "label": "Outlined button"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_color_3",
+          "label": "Color",
+          "default": "btn--white",
+          "options": [
+            {
+              "value": "btn--primary",
+              "label": "Bright accent"
+            },
+            {
+              "value": "btn--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "btn--neutral",
+              "label": "Text color"
+            },
+            {
+              "value": "btn--black",
+              "label": "Black"
+            },
+            {
+              "value": "btn--white",
+              "label": "White"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "kicker",
+      "name": "Kicker",
+      "settings": [
+        {
+          "type": "text",
+          "id": "kicker",
+          "label": "Kicker",
+          "default": "Introducing"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_line",
+          "label": "Enable kicker line",
+          "default": false
+        },
+        {
+          "type": "range",
+          "id": "text_size",
+          "label": "Text size",
+          "min": 1,
+          "max": 15,
+          "step": 1,
+          "default": 4
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Image banner"
+        },
+        {
+          "type": "range",
+          "id": "text_size",
+          "label": "Text size",
+          "min": 1,
+          "max": 15,
+          "step": 1,
+          "default": 10
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "richtext",
+          "label": "Text",
+          "default": "<p>This area is used to describe your store.</p>"
+        },
+        {
+          "type": "range",
+          "id": "text_size",
+          "label": "Text size",
+          "min": 1,
+          "max": 15,
+          "step": 1,
+          "default": 6
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "range",
+          "id": "image_max_limit",
+          "min": 10,
+          "max": 900,
+          "step": 10,
+          "unit": "px",
+          "label": "Max width",
+          "default": 300
+        },
+        {
+          "type": "url",
+          "id": "image_link",
+          "label": "Link"
+        }
+      ]
+    },
+    {
+      "type": "spacer",
+      "name": "Spacer",
+      "settings": [
+        {
+          "type": "range",
+          "id": "spacer_padding",
+          "label": "Padding",
+          "unit": "px",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "default": 40
+        },
+        {
+          "type": "checkbox",
+          "id": "show_line",
+          "label": "Show line",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image banner",
+      "category": "Image",
+      "blocks": [
+        {
+          "type": "kicker"
+        },
+        {
+          "type": "heading"
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "button"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

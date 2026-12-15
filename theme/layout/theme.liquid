@@ -1,11 +1,30 @@
 {% comment %}
-  August 2.0 — layout. Mirrors the <head> + shared chrome of the static
-  prototype (index.html). Push unpublished only — see shopify-draft.md.
+  August 7.0 — layout.
+
+  Shared chrome of the August design (floating glass header, footer pill,
+  mobile tab bar) around the template's sections. Section groups carry the
+  same names as the live theme so its saved settings load unchanged:
+
+    group-header   announcement bar
+    header         the header (static section; settings in config/settings_data.json)
+    marquee        the scrolling promotion (static section → announce chip)
+    group-footer   footer, subfooter, mobile tab bar
+    group-overlay  popups (text, newsletter, cookie consent)
+
+  Home has two layouts (Theme settings → Home):
+    stack   sections compose into the swipeable 3D card stack
+    scroll  sections flow down one scrolling page, like the live theme
 {% endcomment %}
 {%- liquid
+  assign home_stack = false
   case request.page_type
     when 'index'
       assign page_class = 'home'
+      if settings.home_layout == 'scroll'
+        assign page_class = 'home page--home-scroll'
+      else
+        assign home_stack = true
+      endif
     when 'collection' or 'search' or 'list-collections'
       assign page_class = 'plp'
     when 'product'
@@ -57,13 +76,68 @@
   if inn_url == blank
     assign inn_url = blogs[settings.inn_blog].url
   endif
+
+  assign body_class = 'template-' | append: request.page_type | handle
+  if customer
+    assign body_class = body_class | append: ' is-customer'
+  endif
+  unless settings.animations_hover_enable
+    assign body_class = body_class | append: ' anim-hover-off'
+  endunless
+  if settings.animations_scroll_enable
+    assign body_class = body_class | append: ' anim-scroll-on'
+  endif
+  if settings.parallax_enable
+    assign body_class = body_class | append: ' parallax-on'
+  endif
+  if settings.high_contrast
+    assign body_class = body_class | append: ' high-contrast'
+  endif
+  assign body_class = body_class | append: ' card-media--' | append: settings.product_grid_image
+  if settings.product_background_grey
+    assign body_class = body_class | append: ' card-media--grey'
+  endif
+  assign body_class = body_class | append: ' cart-style--' | append: settings.cart_style
+  if settings.default_background != blank
+    assign body_class = body_class | append: ' ' | append: settings.default_background
+  endif
+  comment
+    Typography - Advanced: uppercase toggles and bold / normal weights.
+  endcomment
+  if settings.font_heading_uppercase
+    assign body_class = body_class | append: ' type-heading-upper'
+  endif
+  if settings.font_body_uppercase
+    assign body_class = body_class | append: ' type-body-upper'
+  endif
+  unless settings.font_accent_uppercase
+    assign body_class = body_class | append: ' type-accent-lower'
+  endunless
+  if settings.type_nav_uppercase
+    assign body_class = body_class | append: ' type-nav-upper'
+  endif
+  if settings.type_button_uppercase
+    assign body_class = body_class | append: ' type-btn-upper'
+  endif
+  unless settings.type_kicker_uppercase
+    assign body_class = body_class | append: ' type-kicker-lower'
+  endunless
+  if settings.type_nav_font contains '_bold'
+    assign body_class = body_class | append: ' type-nav-bold'
+  endif
+  if settings.type_button_font contains '_bold'
+    assign body_class = body_class | append: ' type-btn-bold'
+  endif
+  unless settings.type_kicker_font contains '_bold'
+    assign body_class = body_class | append: ' type-kicker-normal'
+  endunless
 -%}
 <!doctype html>
 <html lang="{{ request.locale.iso_code }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="{{ settings.color_page }}">
+    <meta name="theme-color" content="{{ settings.color_body_bg }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -89,7 +163,6 @@
       <link rel="apple-touch-icon" href="{{ 'favicon.svg' | asset_url }}">
     {%- endif %}
 
-    {%- comment %} Open Graph / social — mirrors the prototype's head {% endcomment -%}
     <meta property="og:site_name" content="{{ shop.name | escape }}">
     <meta property="og:url" content="{{ canonical_url }}">
     <meta property="og:title" content="{{ page_title | default: shop.name | escape }}">
@@ -105,10 +178,13 @@
     {%- else %}
       <meta name="twitter:card" content="summary">
     {%- endif %}
+    {%- if request.page_type == 'product' and product %}
+      <meta property="og:price:amount" content="{{ product.price | money_without_currency | strip_html }}">
+      <meta property="og:price:currency" content="{{ cart.currency.iso_code }}">
+    {%- endif %}
     <meta name="twitter:title" content="{{ page_title | default: shop.name | escape }}">
     <meta name="twitter:description" content="{{ page_description | default: shop.description | default: shop.name | escape }}">
 
-    {% render 'css-variables' %}
     {{ 'tokens.css' | asset_url | stylesheet_tag }}
     {{ 'base.css' | asset_url | stylesheet_tag }}
     {{ 'components.css' | asset_url | stylesheet_tag }}
@@ -123,31 +199,38 @@
     {{ 'offer.css' | asset_url | stylesheet_tag }}
     {{ 'account.css' | asset_url | stylesheet_tag }}
     {{ 'theme-live.css' | asset_url | stylesheet_tag }}
+    {{ 'sections.css' | asset_url | stylesheet_tag }}
+    {% render 'css-variables' %}
 
     {{ content_for_header }}
   </head>
 
-  <body class="template-{{ request.page_type | handle }}{% if customer %} is-customer{% endif %}">
+  <body class="{{ body_class }}">
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="mega-backdrop" data-mega-backdrop hidden></div>
 
     {%- comment %}
-      Bootstrap for the prototype JS. Sections append `products`, `mixes`
+      Bootstrap for the August JS. Sections append `products`, `mixes`
       and `events` via the catalog-json / aux-json snippets below this tag.
     {% endcomment -%}
     <script>
       window.AugustBootstrap = {
         live: true,
         template: {{ request.page_type | json }},
+        designMode: {{ request.design_mode | json }},
         shop: {
           name: {{ shop.name | json }},
           email: {{ shop.email | json }},
           moneyFormat: {{ shop.money_format | json }},
+          moneyWithCurrencyFormat: {{ shop.money_with_currency_format | json }},
           currency: {{ cart.currency.iso_code | json }}
         },
         routes: {
           root: {{ routes.root_url | json }},
           cart: {{ routes.cart_url | json }},
+          cartAdd: {{ routes.cart_add_url | json }},
+          cartChange: {{ routes.cart_change_url | json }},
+          cartUpdate: {{ routes.cart_update_url | json }},
           search: {{ routes.search_url | json }},
           predictive: {{ routes.predictive_search_url | json }},
           account: {{ routes.account_url | json }},
@@ -201,20 +284,43 @@
           success: {{ settings.offer_success | json }},
           fine: {{ settings.offer_fine | json }},
           delay: {{ settings.offer_delay | default: 1800 | json }}
+        },
+        {%- comment %} Theme settings the JS reads (Search, Product card, Product form, Cart) {% endcomment %}
+        options: {
+          predictiveSearch: {{ settings.predictive_search_enabled | json }},
+          quickView: {{ settings.quickview_enable | json }},
+          instantAdd: {{ settings.instant_add_enable | json }},
+          animationsScroll: {{ settings.animations_scroll_enable | json }},
+          animationsHover: {{ settings.animations_hover_enable | json }},
+          parallax: {{ settings.parallax_enable | json }},
+          saleBadgeType: {{ settings.badge_sale_type | json }},
+          variantForm: {{ settings.variant_form | json }},
+          currencyCode: {{ settings.currency_code_enable | json }},
+          cart: {
+            style: {{ settings.cart_style | json }},
+            showQuantity: {{ settings.cart_show_quantity | json }},
+            showVendor: {{ settings.cart_vendor_enable | json }},
+            notes: {{ settings.cart_notes_enable | json }},
+            continueBrowsing: {{ settings.cart_continue_browsing | json }},
+            freeShipping: {{ settings.show_free_shipping_message | json }},
+            freeShippingMessage: {{ settings.message | json }},
+            freeShippingLimit: {{ settings.free_shipping_limit | default: 0 | times: 100 | json }},
+            customMessage: {% if settings.cart_custom_message_enable %}{{ settings.cart_custom_message_text | json }}{% else %}""{% endif %}
+          }
         }
       };
     </script>
 
     {%- comment %}
-      Site-wide catalog floor: the Everything collection (first 24, lite
-      JSON) so the mega menu, search recents, related products and swipe
-      lookups always have real products. Home / PLP / search / PDP sections
-      append their own, richer product JSON. Kept light on purpose — this
-      runs on every page alongside the header's panel tiles.
+      Site-wide catalog floor: the Everything collection so the mega menu,
+      search recents, related products and swipe lookups always have real
+      products. Collection / search / product sections append their own.
     {% endcomment -%}
-    {%- unless request.page_type == 'index' or request.page_type == 'collection' or request.page_type == 'search' -%}
+    {%- if request.page_type == 'index' -%}
+      {% render 'catalog-json', products: everything.products, limit: 36 %}
+    {%- elsif request.page_type != 'collection' and request.page_type != 'search' -%}
       {% render 'catalog-json', products: everything.products, limit: 24, lite: true %}
-    {%- endunless -%}
+    {%- endif -%}
     {%- if settings.aux_blog != blank and blogs[settings.aux_blog].handle != blank -%}
       {% render 'aux-json', kind: 'mixes', blog: blogs[settings.aux_blog], articles: blogs[settings.aux_blog].articles %}
     {%- endif -%}
@@ -222,44 +328,151 @@
       {% render 'aux-json', kind: 'events', blog: blogs[settings.events_blog], articles: blogs[settings.events_blog].articles %}
     {%- endif -%}
 
-    <div class="page page--{{ page_class }}">
-      {% sections 'header-group' %}
-
+    <div class="page page--{{ page_class }}"{% if request.page_type == 'index' %} data-home-mode="everything"{% endif %}>
+      {% sections 'group-header' %}
+      {% section 'header' %}
       {%- comment %}
-        Every prototype page except the home card stack scrolls inside
-        .page-scroll (the .page stage is a fixed-height, overflow-hidden
-        viewport so the glass chrome can float over it). The card stack
-        owns its own scrolling, so the home template renders bare.
+        Safety net. If the Header section does not render (Shopify drops a
+        section it rejects on upload without saying so), a basic header built
+        from the main menu takes its place, so the store is never left
+        without navigation. The <template> is inert and removed otherwise.
       {% endcomment -%}
-      {%- if request.page_type == 'index' -%}
-        {{ content_for_layout }}
+      <template id="header-fallback">{% render 'site-header', fallback: true %}</template>
+      {%- if request.design_mode -%}
+        <p class="header-fallback-note" data-header-fallback-note hidden>The Header section did not load, so a basic header is showing and its settings are missing from this editor. Please tell Scissor Studio.</p>
+      {%- endif -%}
+      <script>
+        (function () {
+          var tpl = document.getElementById("header-fallback");
+          if (!tpl) return;
+          var page = tpl.parentNode;
+          if (!page.querySelector("[data-header]")) {
+            var holder = document.createElement("div");
+            holder.className = "shopify-section-header";
+            holder.appendChild(document.importNode(tpl.content, true));
+            page.insertBefore(holder, tpl);
+            document.documentElement.classList.add("has-header-fallback");
+            var note = page.querySelector("[data-header-fallback-note]");
+            if (note) note.hidden = false;
+          }
+          page.removeChild(tpl);
+        })();
+      </script>
+      {% section 'marquee' %}
+
+      {%- if home_stack -%}
+        {%- comment %}
+          Home, card-stack layout. Every section the template renders lands
+          in .card-stack; the composer below turns them into cards:
+            · a section that emits [data-card] elements (image banner,
+              featured brands, slideshow, AUX) contributes those cards;
+            · every run of other sections (product grids, columns, text…)
+              is gathered into one scrolling card.
+        {% endcomment -%}
+        <div class="card-stack" id="main" data-card-stack data-shelf-curated>
+          {{ content_for_layout }}
+        </div>
+        <div class="card-stack__dots" data-card-dots></div>
+        <script>
+          (function () {
+            var stack = document.querySelector("[data-card-stack]");
+            if (!stack) return;
+
+            function label(section) {
+              var el = section.querySelector("[data-card-label]");
+              if (el) return el.getAttribute("data-card-label");
+              var h = section.querySelector("h1, h2, .sx-title, .sx-kicker");
+              return h ? h.textContent.trim().slice(0, 60) : "";
+            }
+
+            window.AugustComposeHome = function () {
+              var group = null;
+              var children = Array.prototype.slice.call(stack.children);
+              children.forEach(function (node) {
+                if (!node.classList || !node.classList.contains("shopify-section")) {
+                  // An existing composed card: later flow sections may join it.
+                  group = node.classList && node.classList.contains("card-stack__card--flow") ? node.firstElementChild : null;
+                  return;
+                }
+                if (node.querySelector("[data-card]")) {
+                  group = null;
+                  return;
+                }
+                if (!node.firstElementChild) return; // renders nothing
+                if (!group) {
+                  var card = document.createElement("div");
+                  card.className = "card-stack__card card-stack__card--flow";
+                  card.setAttribute("data-card", "");
+                  card.setAttribute("data-state", "hidden");
+                  if (node.classList.contains("shopify-section--home-intro")) card.classList.add("card-stack__card--home");
+                  card.setAttribute("data-card-label", label(node) || "More");
+                  group = document.createElement("div");
+                  group.className = "home-flow";
+                  group.setAttribute("data-card-scroll", "");
+                  card.appendChild(group);
+                  stack.insertBefore(card, node);
+                }
+                group.appendChild(node);
+              });
+
+              // Housekeeping for every composed card.
+              Array.prototype.slice.call(stack.querySelectorAll(".card-stack__card--flow")).forEach(function (card) {
+                var flow = card.firstElementChild;
+                var sections = flow ? flow.querySelectorAll(":scope > .shopify-section") : [];
+                if (!sections.length) {
+                  card.parentNode.removeChild(card);
+                  return;
+                }
+                flow.classList.toggle("is-single", sections.length === 1 && !card.classList.contains("card-stack__card--home"));
+              });
+
+              // "Keep scrolling — up next: …" at the end of the first card.
+              var cards = stack.querySelectorAll("[data-card]");
+              Array.prototype.slice.call(stack.querySelectorAll("[data-flow-note]")).forEach(function (n) {
+                n.parentNode.removeChild(n);
+              });
+              var intro = stack.querySelector("[data-scroll-note]");
+              var home = intro && intro.closest ? intro.closest(".card-stack__card--flow") : null;
+              if (home && cards.length > 1 && intro.getAttribute("data-scroll-note")) {
+                var idx = Array.prototype.indexOf.call(cards, home);
+                var next = cards[idx + 1];
+                var note = document.createElement("div");
+                note.className = "home-scroll-note";
+                note.setAttribute("data-flow-note", "");
+                note.setAttribute("aria-hidden", "true");
+                var text = intro.getAttribute("data-scroll-note");
+                var nextLabel = next ? next.getAttribute("data-card-label") || "" : "";
+                note.innerHTML =
+                  '<span class="home-scroll-note__label"></span>' +
+                  '<svg class="home-scroll-note__arrow" viewBox="0 0 12 12" fill="none"><path d="M2 4.5l4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                note.firstChild.textContent = (text + " " + nextLabel.toLowerCase()).trim();
+                home.firstElementChild.appendChild(note);
+              }
+
+              // Before cardstack.js boots: show the first card, not a blank stage.
+              if (!window.AugustCardStack) {
+                Array.prototype.forEach.call(stack.querySelectorAll("[data-card]"), function (c, i) {
+                  if (!c.hasAttribute("data-state") || i === 0) c.setAttribute("data-state", i === 0 ? "active" : "hidden");
+                });
+              }
+            };
+            window.AugustComposeHome();
+          })();
+        </script>
       {%- else -%}
-        <div class="page-scroll">
+        {%- comment %}
+          Everything else scrolls inside .page-scroll (the .page stage is a
+          fixed-height viewport so the glass chrome can float over it).
+        {% endcomment -%}
+        <div class="page-scroll" id="main"{% if request.page_type == 'index' %} data-shelf-curated{% endif %}>
           {{ content_for_layout }}
         </div>
       {%- endif -%}
 
-      {% sections 'footer-group' %}
+      {% sections 'group-footer' %}
     </div>
 
-    {%- if request.design_mode -%}
-      <script>
-        /* Theme editor: the prototype JS boots once on DOMContentLoaded, so a
-           re-rendered section (settings change) reloads the preview to re-bind;
-           selecting a home card block jumps the card stack to that card. */
-        document.addEventListener("shopify:section:load", function (e) {
-          if (e.target && e.target.querySelector("[data-card-stack], .site-header, .site-footer, .tabbar")) {
-            window.location.reload();
-          }
-        });
-        document.addEventListener("shopify:block:select", function (e) {
-          var card = e.target && e.target.closest ? e.target.closest("[data-card]") : null;
-          if (!card) return;
-          var dot = document.querySelector('[data-dot="' + card.getAttribute("data-card") + '"]');
-          if (dot) dot.click();
-        });
-      </script>
-    {%- endif -%}
+    {% sections 'group-overlay' %}
 
     {%- comment %}
       Same order as the prototype HTML. `defer` keeps that order and still
@@ -273,6 +486,7 @@
     <script src="{{ 'shopify-bridge.js' | asset_url }}" defer></script>
     <script src="{{ 'shopify.js' | asset_url }}" defer></script>
     <script src="{{ 'august-live.js' | asset_url }}" defer></script>
+    <script src="{{ 'sections.js' | asset_url }}" defer></script>
     <script src="{{ 'main.js' | asset_url }}" defer></script>
     <script src="{{ 'sheet.js' | asset_url }}" defer></script>
     <script src="{{ 'segmented.js' | asset_url }}" defer></script>
@@ -280,7 +494,9 @@
     <script src="{{ 'sc-player.js' | asset_url }}" defer></script>
     {%- case request.page_type %}
       {%- when 'index' %}
-        <script src="{{ 'cardstack.js' | asset_url }}" defer></script>
+        {%- if home_stack %}
+          <script src="{{ 'cardstack.js' | asset_url }}" defer></script>
+        {%- endif %}
         <script src="{{ 'radiocard.js' | asset_url }}" defer></script>
       {%- when 'cart' %}
         <script src="{{ 'cart.js' | asset_url }}" defer></script>

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copy prototype CSS / JS / chrome icons into theme/assets (Shopify assets are flat).
 # The repo-root css/ and js/ folders are the source of truth; theme/assets is
-# generated and git-ignored. Run before `npm run theme:zip`.
+# generated and git-ignored. `npm run theme:zip` runs this for you.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 dest="$root/theme/assets"

@@ -1,0 +1,64 @@
+{% comment %}
+  Image / video banner with the live theme's controls: image + mobile image,
+  overlay opacity / color (or a scrim behind the text only), nine-point text
+  alignment, text color, section height, focal position, optional link.
+
+  {% render 'sx-banner',
+     image: s.image, mobile_image: s.mobile_image, video: s.video_bg,
+     height: s.height, text_align: s.text_align, text_color: s.text_color,
+     overlay_opacity: s.overlay_opacity, overlay_color: s.overlay_color, overlay_text: s.enable_overlay_text,
+     position: 'center top', link: s.link, content: html, box_class: s.color_bg,
+     ratio: 1.7, preload: false, content_width: 2000, class: '', attrs: block.shopify_attributes %}
+{% endcomment %}
+{%- liquid
+  assign ov = overlay_opacity | default: 0 | divided_by: 100.0
+  assign pos = position | default: 'center' | replace: '-', ' '
+  assign h = height | default: 'use_screen_two_thirds'
+  assign box = ''
+  if overlay_text
+    assign box = 'has-scrim'
+  endif
+  if box_class != blank and box_class != 'hero__content--transparent'
+    assign box = box_class | append: ' sx-pal'
+  endif
+  assign loading = 'lazy'
+  if preload
+    assign loading = 'eager'
+  endif
+-%}
+<div
+  class="sx-banner {{ h }} {{ text_align | default: 'align--middle-center' }}{% if ratio != blank %} is-ratio{% endif %}{% if class != blank %} {{ class }}{% endif %}"
+  style="--ov: {% if overlay_text %}0{% else %}{{ ov }}{% endif %}; --ov-color: {{ overlay_color | default: '#000' }}; --sx-pos: {{ pos }};{% if ratio != blank %} --sx-ratio: {{ ratio }};{% elsif image != blank %} --sx-ratio: {{ image.aspect_ratio | default: 1.7 }};{% if mobile_image != blank %} --sx-ratio-mobile: {{ mobile_image.aspect_ratio }};{% endif %}{% endif %}{% if content_width != blank %} --sx-content-w: {{ content_width }}px;{% endif %}"
+  {{ attrs }}
+>
+  {%- if video != blank -%}
+    <div class="sx-banner__media">{{ video | video_tag: autoplay: true, loop: true, muted: true, controls: false, playsinline: true, image_size: '1600x' }}</div>
+  {%- elsif image != blank -%}
+    <picture>
+      {%- if mobile_image != blank -%}
+        <source media="(max-width: 900px)" srcset="{{ mobile_image | image_url: width: 750 }} 750w, {{ mobile_image | image_url: width: 1080 }} 1080w" sizes="100vw" width="{{ mobile_image.width }}" height="{{ mobile_image.height }}">
+      {%- endif -%}
+      <img
+        src="{{ image | image_url: width: 1600 }}"
+        srcset="{{ image | image_url: width: 800 }} 800w, {{ image | image_url: width: 1200 }} 1200w, {{ image | image_url: width: 1600 }} 1600w, {{ image | image_url: width: 2400 }} 2400w"
+        sizes="{{ sizes | default: '100vw' }}"
+        alt="{{ image.alt | escape }}"
+        width="{{ image.width }}"
+        height="{{ image.height }}"
+        loading="{{ loading }}"
+        {% if preload %}fetchpriority="high"{% endif %}
+      >
+    </picture>
+  {%- else -%}
+    <div class="sx-banner__media">{{ 'image' | placeholder_svg_tag: 'sx-banner__ph' }}</div>
+  {%- endif -%}
+  <span class="sx-banner__overlay" aria-hidden="true"></span>
+  {%- if link != blank -%}
+    <a class="sx-banner__link" href="{{ link }}" aria-label="{{ link_label | default: 'Open' | escape }}"></a>
+  {%- endif -%}
+  {%- if content != blank -%}
+    <div class="sx-banner__content">
+      <div class="sx-banner__box {{ text_color | default: 'text--white' }} {{ box }}">{{ content }}</div>
+    </div>
+  {%- endif -%}
+</div>

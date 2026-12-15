@@ -58,6 +58,12 @@
     img: line.featured_image?.url || line.image || "",
     url: line.url || "",
     key: line.key,
+    notes: [
+      ...Object.entries(line.properties || {})
+        .filter(([k, v]) => v !== "" && v != null && !String(k).startsWith("_"))
+        .map(([k, v]) => `${k}: ${v}`),
+      line.selling_plan_allocation?.selling_plan?.name || "",
+    ].filter(Boolean),
   });
 
   /* product id (+ optional size) → variant id, via the bootstrapped catalog */
@@ -105,12 +111,28 @@
           body: JSON.stringify({ id: variantId, quantity }),
         }).then((added) => refresh().then(() => added));
       },
-      addVariant: (variantId, quantity = 1, properties) =>
-        json("/cart/add.js", {
+      addVariant: (variantId, quantity = 1, properties, sellingPlan) => {
+        const line = { id: Number(variantId), quantity };
+        if (properties && Object.keys(properties).length) line.properties = properties;
+        if (sellingPlan) line.selling_plan = Number(sellingPlan);
+        return json("/cart/add.js", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ id: Number(variantId), quantity, properties }),
-        }).then((added) => refresh().then(() => added)),
+          body: JSON.stringify(line),
+        }).then((added) => refresh().then(() => added));
+      },
+      setQuantity: (key, quantity) =>
+        json("/cart/change.js", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ id: key, quantity: Math.max(0, Number(quantity) || 0) }),
+        }).then(refresh),
+      setNote: (note) =>
+        json("/cart/update.js", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ note }),
+        }).then(refresh),
       removeAt: (index) => {
         const line = cache[index];
         if (!line?.key) return proto.removeAt(index);

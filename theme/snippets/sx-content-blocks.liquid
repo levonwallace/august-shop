@@ -1,0 +1,120 @@
+{% comment %}
+  Text blocks shared by banner-style sections (Image banner, Video, Rich
+  text): kicker, heading, text (optionally in columns), buttons, image,
+  spacer, icons, icons with text, lists and the video popup button — the
+  live theme's block types and setting ids.
+
+  {% render 'sx-content-blocks', blocks: section.blocks, title_class: 'sx-banner__title' %}
+{% endcomment %}
+{%- for block in blocks -%}
+  {%- assign bs = block.settings -%}
+  {%- case block.type -%}
+    {%- when 'kicker' -%}
+      <p class="sx-kicker sx-fs{% if bs.enable_line %} sx-kicker--line{% endif %}" style="--fs: {{ bs.text_size | default: 4 | minus: 1 | at_least: 1 }}" {{ block.shopify_attributes }}>{{ bs.kicker }}</p>
+
+    {%- when 'heading' -%}
+      {%- assign heading_text = bs.title | default: bs.heading -%}
+      {%- if heading_text != blank -%}
+        <h2 class="{{ title_class | default: 'sx-title' }} sx-fs sx-fs--tight" style="--fs: {{ bs.text_size | default: 10 | plus: 1 }}" {{ block.shopify_attributes }}>{{ heading_text }}</h2>
+      {%- endif -%}
+
+    {%- when 'text' -%}
+      {%- assign body_text = bs.richtext | default: bs.text -%}
+      {%- if body_text != blank -%}
+        <div class="sx-rte sx-fs{% if bs.text_columns > 1 %} sx-rte--cols{% endif %}" style="--fs: {{ bs.text_size | default: 6 }};{% if bs.text_columns > 1 %} --text-cols: {{ bs.text_columns }};{% endif %}" {{ block.shopify_attributes }}>{{ body_text }}</div>
+      {%- endif -%}
+
+    {%- when 'button' -%}
+      {%- render 'sx-buttons', s: bs, attrs: block.shopify_attributes -%}
+
+    {%- when 'image' -%}
+      {%- if bs.image != blank -%}
+        {%- assign image_href = bs.image_link | default: bs.link -%}
+        <div class="sx-inline-image" style="max-width: {{ bs.image_max_limit | default: 300 }}px" {{ block.shopify_attributes }}>
+          {%- if image_href != blank -%}
+            <a href="{{ image_href }}"><img src="{{ bs.image | image_url: width: 1200 }}" alt="{{ bs.image.alt | escape }}" width="{{ bs.image.width }}" height="{{ bs.image.height }}" loading="lazy"></a>
+          {%- else -%}
+            <img src="{{ bs.image | image_url: width: 1200 }}" alt="{{ bs.image.alt | escape }}" width="{{ bs.image.width }}" height="{{ bs.image.height }}" loading="lazy">
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+    {%- when 'spacer' -%}
+      <div class="sx-spacer{% if bs.show_line %} has-line{% endif %}" style="--space: {{ bs.spacer_padding | default: 40 }}px" aria-hidden="true" {{ block.shopify_attributes }}></div>
+
+    {%- when 'icon' -%}
+      <div class="sx-icon-row sx-fs" style="--per-row: {{ bs.items_per_row | default: 6 }}; --fs: {{ bs.kicker_size | default: 3 }}" {{ block.shopify_attributes }}>
+        {%- for i in (1..6) -%}
+          {%- liquid
+            assign n_key = 'icon_name_' | append: i
+            assign m_key = 'icon_image_' | append: i
+            assign k_key = 'icon_kicker_' | append: i
+          -%}
+          {%- if bs[m_key] != blank or bs[n_key] != blank and bs[n_key] != 'none' -%}
+            <div class="sx-icon-row__item">
+              {%- render 'sx-icon', name: bs[n_key], image: bs[m_key], color: bs.icon_color, size: bs.icon_size -%}
+              {%- if bs[k_key] != blank -%}<span>{{ bs[k_key] }}</span>{%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+    {%- when 'icon-text' -%}
+      <div class="sx-icon-row sx-icon-row--text" style="--per-row: {{ bs.items_per_row | default: 3 }}" {{ block.shopify_attributes }}>
+        {%- for i in (1..6) -%}
+          {%- liquid
+            assign n_key = 'icon_name_' | append: i
+            assign m_key = 'icon_image_' | append: i
+            assign k_key = 'icon_kicker_' | append: i
+            assign h_key = 'icon_heading_' | append: i
+            assign t_key = 'icon_text_' | append: i
+            assign has_icon = false
+            if bs[m_key] != blank
+              assign has_icon = true
+            elsif bs[n_key] != blank and bs[n_key] != 'none'
+              assign has_icon = true
+            endif
+          -%}
+          {%- if has_icon or bs[k_key] != blank or bs[h_key] != blank or bs[t_key] != blank -%}
+            <div class="sx-icon-row__item">
+              {%- render 'sx-icon', name: bs[n_key], image: bs[m_key], color: bs.icon_color, size: bs.icon_size -%}
+              {%- if bs[k_key] != blank -%}<span class="sx-kicker sx-fs" style="--fs: {{ bs.kicker_size | default: 3 }}">{{ bs[k_key] }}</span>{%- endif -%}
+              {%- if bs[h_key] != blank -%}<h3 class="sx-fs sx-fs--tight" style="--fs: {{ bs.heading_size | default: 8 }}">{{ bs[h_key] }}</h3>{%- endif -%}
+              {%- if bs[t_key] != blank -%}<div class="sx-rte sx-fs" style="--fs: {{ bs.text_size | default: 5 }}">{{ bs[t_key] }}</div>{%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+    {%- when 'list' -%}
+      <div class="sx-lists" {{ block.shopify_attributes }}>
+        {%- for i in (1..3) -%}
+          {%- liquid
+            assign y_key = 'type_' | append: i
+            assign l_key = 'list_text_' | append: i
+            assign lines = bs[l_key] | newline_to_br | split: '<br />'
+            assign list_tag = 'ul'
+            if bs[y_key] == 'numbers'
+              assign list_tag = 'ol'
+            endif
+          -%}
+          {%- if bs[l_key] != blank -%}
+            <{{ list_tag }} class="sx-list">
+              {%- for line in lines -%}
+                {%- assign line_clean = line | strip -%}
+                {%- if line_clean != blank -%}<li>{{ line_clean }}</li>{%- endif -%}
+              {%- endfor -%}
+            </{{ list_tag }}>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+    {%- when 'video' -%}
+      {%- if bs.video_link != blank -%}
+        <button class="sx-play sx-play--inline {{ bs.button_color }}" type="button" style="--play-w: {{ bs.button_width | default: 80 }}px" data-video-url="{{ bs.video_link }}" data-video-type="{{ bs.video_link.type }}" data-video-id="{{ bs.video_link.id }}" aria-label="{{ bs.popup_text | default: 'Play video' | escape }}" {{ block.shopify_attributes }}>
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="23" stroke="currentColor" stroke-width="1.5"/><path d="M19 15.5L33 24L19 32.5V15.5Z" fill="currentColor"/></svg>
+          {%- if bs.popup_text != blank -%}<span>{{ bs.popup_text }}</span>{%- endif -%}
+        </button>
+      {%- endif -%}
+  {%- endcase -%}
+{%- endfor -%}

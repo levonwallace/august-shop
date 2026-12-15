@@ -849,6 +849,7 @@ a.brand-dir__head {
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.26px;
+  text-transform: capitalize;
   white-space: nowrap;
   transition: background 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
 }

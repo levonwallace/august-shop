@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .map(
         (col) => `
       <div class="brand-dir__col">
+        ${col.image ? `<img class="morph-col-img" src="${col.image}" alt="" loading="lazy" />` : ""}
         ${
           col.head
             ? col.href
@@ -31,8 +32,8 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((i) => `<a href="${i.href}">${i.label}</a>`)
       .join("")}</div></div>`;
 
-  /* ── Shop by color ───────────────────────────────────────────
-     Swatch picker for the "Shop by color" mega panel. Products are matched
+  /* ── Smart color search ──────────────────────────────────────
+     Swatch picker for color-aware filters. Products are matched
      on the colourway in their title — "(Ultra Violet/Black)",
      "(White/White/Ftw Silver)" — so it works on the local catalog with no
      extra data; Shop.search fills in when the local match is thin. */
@@ -71,7 +72,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return color.terms.some((t) => hay.includes(` ${t} `) || hay.includes(` ${t}s `));
   };
   const colorPickerHtml = (active) =>
-    `<div class="color-picker" data-color-picker role="group" aria-label="Shop by color">${MENU_COLORS.map(
+    `<div class="color-picker" data-color-picker role="group" aria-label="Smart color search">${MENU_COLORS.map(
       (c) =>
         `<button type="button" class="color-chip${c.key === active ? " is-active" : ""}" data-color="${c.key}" aria-pressed="${c.key === active}">
           <span class="color-chip__dot" style="background:${c.hex}" aria-hidden="true"></span><span class="color-chip__label">${c.label}</span>
@@ -209,6 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const nav = [];
     live.items.forEach((item) => {
       const key = handleize(item.title);
+      if (key === "shop-by-color") return;
       const kids = item.items || [];
       const extra = extras[key];
       const links = kids.map((k) => ({ label: navLabel(k.title), href: liveHref(k) }));
@@ -339,15 +341,6 @@ document.addEventListener("DOMContentLoaded", () => {
       all: "Shop all categories →",
       href: "collection.html",
       links: [],
-      pool: "all",
-    },
-    "shop-by-color": {
-      label: "Shop by color",
-      all: "Browse all colors →",
-      href: "collection.html",
-      // Desktop renders the swatch picker (colorPickerHtml); mobile uses these.
-      colors: true,
-      links: MENU_COLORS.map((c) => ({ label: c.label, href: `collection.html?q=${encodeURIComponent(c.label)}` })),
       pool: "all",
     },
     sale: {
@@ -536,6 +529,32 @@ document.addEventListener("DOMContentLoaded", () => {
           set("[data-mega-editorial-label]", data.editorial.label);
           set("[data-mega-editorial-title]", data.editorial.title);
           set("[data-mega-editorial-cta]", data.editorial.cta);
+          // Theme: the header's "Image" blocks give the card a photo, an
+          // overlay, a shape and the title / button styling chosen there.
+          const e = data.editorial;
+          let img = ed.querySelector("img[data-mega-editorial-img]");
+          if (e.image) {
+            if (!img) {
+              img = document.createElement("img");
+              img.setAttribute("data-mega-editorial-img", "");
+              img.alt = "";
+              ed.prepend(img);
+            }
+            if (img.getAttribute("src") !== e.image) img.src = e.image;
+            ed.style.setProperty("--ov", String(e.overlay || 0));
+            ed.style.setProperty("--ov-color", e.overlayColor || "#000");
+            if (e.ratio > 0) ed.style.setProperty("--ed-ratio", String(e.ratio));
+            else ed.style.removeProperty("--ed-ratio");
+          } else if (img) {
+            img.remove();
+          }
+          ed.classList.toggle("has-image", !!e.image);
+          if (ed.dataset.edClasses) ed.classList.remove(...ed.dataset.edClasses.split(" ").filter(Boolean));
+          const extra = [e.titleColor, e.buttonStyle ? "cta--" + e.buttonStyle : "", e.buttonColor ? "cta-" + e.buttonColor : ""]
+            .filter(Boolean)
+            .join(" ");
+          ed.dataset.edClasses = extra;
+          if (extra) ed.classList.add(...extra.split(" "));
         }
       }
       if (megaLinks) {
@@ -926,6 +945,8 @@ document.addEventListener("DOMContentLoaded", () => {
       type: params.get("type") || "",
       sort: params.get("sort") || "featured",
       price: null,
+      colors: params.get("color") ? [params.get("color")] : [],
+      sizes: params.get("size") ? [params.get("size")] : [],
     };
 
     if (params.get("price")) {
@@ -961,6 +982,11 @@ document.addEventListener("DOMContentLoaded", () => {
       if (state.sale && !p.sale) return false;
       if (state.brands.length && !window.AugustCatalog.brandMatch(p.brand, state.brands)) return false;
       if (state.price && (p.price < state.price.min || p.price > state.price.max)) return false;
+      if (state.colors.length && !state.colors.some((key) => colorMatch(p, colorOf(key)))) return false;
+      if (state.sizes.length) {
+        const sizes = Array.isArray(p.sizes) ? p.sizes.map((s) => String(s).toLowerCase()) : [];
+        if (!state.sizes.some((size) => sizes.includes(String(size).toLowerCase()))) return false;
+      }
       return true;
     };
 
@@ -993,7 +1019,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (state.feed) return `Your feed — ${dept}${cat}${sale} · ${count}`;
       if (state.brands.length === 1 && !state.cats.length && state.dept === "all" && !state.type)
         return `${state.brands[0]}${sale} · ${count}`;
-      if (state.dept !== "all" || state.cats.length || state.type || state.sale || state.brands.length || state.price)
+      if (state.dept !== "all" || state.cats.length || state.type || state.sale || state.brands.length || state.price || state.colors.length || state.sizes.length)
         return `${dept}${cat}${sale}${state.brands.length ? " · " + state.brands.join(", ") : ""} · ${count}`;
       // Theme: the collection section renders its own intro (title/description)
       const serverDefault = document.querySelector(".plp-intro__island p")?.getAttribute("data-island-default");
@@ -1008,6 +1034,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (state.type) n += 1;
       if (state.brands.length) n += 1;
       if (state.price) n += 1;
+      if (state.colors.length) n += 1;
+      if (state.sizes.length) n += 1;
       if (state.sort !== "featured") n += 1;
       if (state.sale && !isSalePage) n += 1;
       return n;
@@ -1022,6 +1050,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const v = c.getAttribute("data-filter-cat");
         return v === "footwear" ? "shoes" : v;
       });
+      state.colors = [...sheet.querySelectorAll("[data-filter-color].is-active")].map((c) => c.getAttribute("data-filter-color"));
+      state.sizes = [...sheet.querySelectorAll("[data-filter-size].is-selected")].map((c) => c.getAttribute("data-filter-size"));
       state.dept =
         sheet.querySelector("[data-filter-dept].is-selected")?.getAttribute("data-filter-dept") || "all";
       const priceChip = sheet.querySelector("[data-filter-price].is-selected");
@@ -1058,6 +1088,14 @@ document.addEventListener("DOMContentLoaded", () => {
       sheet.querySelectorAll("[data-filter-brand]").forEach((chip) => {
         const value = chip.getAttribute("data-filter-brand");
         chip.classList.toggle("is-selected", window.AugustCatalog.brandMatch(value, state.brands));
+      });
+      sheet.querySelectorAll("[data-filter-color]").forEach((chip) => {
+        const on = state.colors.includes(chip.getAttribute("data-filter-color"));
+        chip.classList.toggle("is-active", on);
+        chip.setAttribute("aria-pressed", String(on));
+      });
+      sheet.querySelectorAll("[data-filter-size]").forEach((chip) => {
+        chip.classList.toggle("is-selected", state.sizes.includes(chip.getAttribute("data-filter-size")));
       });
       sheet.querySelectorAll("[data-filter-price]").forEach((chip) => {
         chip.classList.toggle("is-selected", state.price?.token === chip.getAttribute("data-filter-price"));
@@ -1191,7 +1229,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     sheet?.addEventListener("click", (e) => {
       const sort = e.target.closest("[data-filter-sort]");
-      const chip = e.target.closest(".sheet-chip");
+      const chip = e.target.closest(".sheet-chip, .color-chip");
       if (sort) {
         sheet.querySelectorAll("[data-filter-sort]").forEach((row) => {
           const on = row === sort;
@@ -1203,7 +1241,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       if (!chip || !sheet.contains(chip)) return;
-      if (chip.hasAttribute("data-filter-dept")) {
+      if (chip.hasAttribute("data-filter-color")) {
+        chip.classList.toggle("is-active");
+        chip.setAttribute("aria-pressed", chip.classList.contains("is-active") ? "true" : "false");
+      } else if (chip.hasAttribute("data-filter-dept")) {
         sheet.querySelectorAll("[data-filter-dept]").forEach((c) => c.classList.toggle("is-selected", c === chip));
       } else if (chip.hasAttribute("data-filter-price")) {
         exclusiveSelect([...sheet.querySelectorAll("[data-filter-price]")], chip);
@@ -1229,6 +1270,8 @@ document.addEventListener("DOMContentLoaded", () => {
       state.cats = [];
       state.type = "";
       state.brands = [];
+      state.colors = [];
+      state.sizes = [];
       state.sort = "featured";
       state.price = null;
       state.sale = isSalePage;

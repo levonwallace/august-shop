@@ -1,0 +1,177 @@
+{% comment %}
+  "Bricks" — one or two blocks side by side. Shared by Image with text
+  (section-double) and Custom content (section-custom-content): the two
+  sections have the same controls on the live theme.
+
+  Section   height · brick_gutter (space between) · borders · bg_color ·
+            width · padding
+  Blocks    image · text · newsletter · video · product · collection · article
+
+  {% render 'sx-bricks', section: section %}
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign count = section.blocks.size | at_most: 2 | at_least: 1
+  assign bleed = false
+  if s.width == 'wrapper--none' and s.padding_top == 0
+    assign bleed = true
+  endif
+-%}
+<div class="sx{% if bleed %} sx--bleed{% endif %}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    <div
+      class="sx-bricks {{ s.height }}{% if s.borders %} has-borders{% endif %}"
+      style="--bricks: {{ count }}; --brick-gap: {{ s.brick_gutter }}px;{% if s.bg_color != blank and s.bg_color != 'rgba(0,0,0,0)' %} --brick-bg: {{ s.bg_color }};{% endif %}"
+    >
+      {%- for block in section.blocks limit: 2 -%}
+        {%- assign bs = block.settings -%}
+        {%- case block.type -%}
+
+          {%- when 'image' -%}
+            <div class="sx-brick" {{ block.shopify_attributes }}>
+              {%- capture content -%}
+                {%- if bs.kicker != blank -%}<p class="sx-kicker">{{ bs.kicker }}</p>{%- endif -%}
+                {%- if bs.title != blank -%}<h2 class="sx-banner__title sx-fs sx-fs--tight" style="--fs: 9">{{ bs.title }}</h2>{%- endif -%}
+                {%- if bs.richtext != blank -%}<div class="sx-rte sx-banner__sub">{{ bs.richtext }}</div>{%- endif -%}
+                {%- if bs.link_text != blank -%}
+                  <div class="sx-btns">{% render 'sx-button', label: bs.link_text, url: bs.link, color: bs.button_color, style: bs.button_style %}</div>
+                {%- endif -%}
+              {%- endcapture -%}
+              {%- assign whole_link = '' -%}
+              {%- if bs.link_text == blank -%}{%- assign whole_link = bs.link -%}{%- endif -%}
+              {%- render 'sx-banner',
+                image: bs.image,
+                height: s.height,
+                text_align: bs.text_align,
+                text_color: bs.text_color,
+                overlay_opacity: bs.overlay_opacity,
+                overlay_color: bs.overlay_color,
+                overlay_text: bs.enable_overlay_text,
+                link: whole_link,
+                link_label: bs.title,
+                content: content,
+                sizes: '(min-width: 901px) 50vw, 100vw'
+              -%}
+            </div>
+
+          {%- when 'video' -%}
+            <div class="sx-brick" {{ block.shopify_attributes }}>
+              {%- capture content -%}
+                {%- if bs.kicker != blank -%}<p class="sx-kicker">{{ bs.kicker }}</p>{%- endif -%}
+                {%- if bs.title != blank -%}<h2 class="sx-banner__title sx-fs sx-fs--tight" style="--fs: 9">{{ bs.title }}</h2>{%- endif -%}
+                {%- if bs.richtext != blank -%}<div class="sx-rte sx-banner__sub">{{ bs.richtext }}</div>{%- endif -%}
+                {%- if bs.video_link != blank or bs.link_text != blank -%}
+                  <div class="sx-btns">
+                    {%- if bs.video_link != blank -%}
+                      <button class="sx-play" type="button" data-video-url="{{ bs.video_link }}" data-video-type="{{ bs.video_link.type }}" data-video-id="{{ bs.video_link.id }}" aria-label="Play video">
+                        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="23" stroke="currentColor" stroke-width="1.5"/><path d="M19 15.5L33 24L19 32.5V15.5Z" fill="currentColor"/></svg>
+                        {%- if bs.popup_text != blank -%}<span>{{ bs.popup_text }}</span>{%- endif -%}
+                      </button>
+                    {%- endif -%}
+                    {%- render 'sx-button', label: bs.link_text, url: bs.link, color: bs.button_color, style: bs.button_style -%}
+                  </div>
+                {%- endif -%}
+              {%- endcapture -%}
+              {%- render 'sx-banner',
+                image: bs.image,
+                video: bs.video_bg,
+                height: s.height,
+                text_align: bs.text_align,
+                text_color: bs.text_color,
+                overlay_opacity: bs.overlay_opacity,
+                overlay_color: bs.overlay_color,
+                position: bs.object_position,
+                content: content,
+                sizes: '(min-width: 901px) 50vw, 100vw'
+              -%}
+            </div>
+
+          {%- when 'text' -%}
+            <div class="sx-brick"{% if bs.bg_color != blank and bs.bg_color != 'rgba(0,0,0,0)' %} style="--brick-item-bg: {{ bs.bg_color }}"{% endif %} {{ block.shopify_attributes }}>
+              <div class="sx-brick__text {{ bs.align_text }} {{ bs.text_color }}">
+                {%- if bs.kicker != blank -%}<p class="sx-kicker">{{ bs.kicker }}</p>{%- endif -%}
+                {%- if bs.title != blank -%}<h2 class="sx-title sx-fs sx-fs--tight" style="--fs: {{ bs.font_size | plus: 4 }}">{{ bs.title }}</h2>{%- endif -%}
+                {%- if bs.text != blank -%}<div class="sx-rte sx-fs sx-cols-{{ bs.text_columns | default: 1 }}" style="--fs: {{ bs.font_size }}">{{ bs.text }}</div>{%- endif -%}
+                {%- render 'sx-button', label: bs.button_text, url: bs.button_url, color: bs.button_color, style: bs.button_style -%}
+              </div>
+            </div>
+
+          {%- when 'newsletter' -%}
+            <div class="sx-brick"{% if bs.bg_color != blank and bs.bg_color != 'rgba(0,0,0,0)' %} style="--brick-item-bg: {{ bs.bg_color }}"{% endif %} {{ block.shopify_attributes }}>
+              <div class="sx-brick__text {{ bs.align_text }} {{ bs.text_color }}">
+                {%- if bs.kicker != blank -%}<p class="sx-kicker">{{ bs.kicker }}</p>{%- endif -%}
+                {%- if bs.title != blank -%}<h2 class="sx-title sx-fs sx-fs--tight" style="--fs: {{ bs.font_size | plus: 4 }}">{{ bs.title }}</h2>{%- endif -%}
+                {%- if bs.text != blank -%}<div class="sx-rte sx-fs" style="--fs: {{ bs.font_size }}">{{ bs.text }}</div>{%- endif -%}
+                {%- assign join_label = bs.button_text | default: 'Join' -%}
+                {%- render 'sx-newsletter', id: block.id, button: join_label, button_color: bs.button_color, button_style: bs.button_style -%}
+              </div>
+            </div>
+
+          {%- when 'product' -%}
+            {%- assign brick_product = bs.product -%}
+            <div class="sx-brick" style="--brick-item-bg: {{ bs.bg_color | default: '#f7f7f7' }}; --brick-accent: {{ bs.bg_accent | default: '#ffffff' }}" {{ block.shopify_attributes }}>
+              <div class="sx-brick__product {{ bs.align_text }} {{ bs.text_color }}">
+                {%- if bs.kicker != blank -%}<p class="sx-kicker">{{ bs.kicker }}</p>{%- endif -%}
+                {%- if brick_product != blank -%}
+                  {%- if bs.badge_string != blank -%}<span class="product-card__badge sx-brick__badge">{{ bs.badge_string }}</span>{%- endif -%}
+                  {%- render 'product-card', product: brick_product, sizes: '(min-width: 901px) 26vw, 80vw' -%}
+                {%- else -%}
+                  <p class="sx-empty">Choose a product in the theme editor.</p>
+                {%- endif -%}
+              </div>
+            </div>
+
+          {%- when 'collection' -%}
+            {%- assign brick_collection = bs.collection -%}
+            <div class="sx-brick" style="--brick-item-bg: {{ bs.bg_color | default: '#f7f7f7' }}; --brick-accent: {{ bs.bg_accent | default: '#ffffff' }}" {{ block.shopify_attributes }}>
+              <div class="sx-brick__product {{ bs.align_text }} {{ bs.text_color }}">
+                {%- if bs.kicker != blank -%}<p class="sx-kicker">{{ bs.kicker }}</p>{%- endif -%}
+                {%- if brick_collection != blank -%}
+                  <div class="sx-row sx-row--slider sx-brick__slider" style="--cols-d: 1.25; --cols-t: 1.25; --cols-m: 1.25">
+                    {%- for product in brick_collection.products limit: 8 -%}
+                      {%- render 'product-card', product: product, sizes: '(min-width: 901px) 26vw, 70vw' -%}
+                    {%- endfor -%}
+                  </div>
+                  <a class="sx-head__link" href="{{ brick_collection.url }}">{{ brick_collection.title }} →</a>
+                {%- else -%}
+                  <p class="sx-empty">Choose a collection in the theme editor.</p>
+                {%- endif -%}
+              </div>
+            </div>
+
+          {%- when 'article' -%}
+            {%- assign brick_article = bs.article -%}
+            <div class="sx-brick"{% if bs.bg_color != blank and bs.bg_color != 'rgba(0,0,0,0)' %} style="--brick-item-bg: {{ bs.bg_color }}"{% endif %} {{ block.shopify_attributes }}>
+              <div class="sx-brick__text {{ bs.align_text }} {{ bs.text_color }} is-{{ bs.placement_text | default: 'middle' }}">
+                {%- if brick_article != blank -%}
+                  {%- if bs.show_tag or bs.show_date -%}
+                    <div class="sx-brick__meta">
+                      {%- if bs.show_tag and brick_article.tags.size > 0 -%}<span>{{ brick_article.tags.first }}</span>{%- endif -%}
+                      {%- if bs.show_date -%}<time datetime="{{ brick_article.published_at | date: '%Y-%m-%d' }}">{{ brick_article.published_at | date: '%b %-d, %Y' }}</time>{%- endif -%}
+                    </div>
+                  {%- endif -%}
+                  <h2 class="sx-title sx-fs sx-fs--tight" style="--fs: {{ bs.font_size | plus: 4 }}"><a href="{{ brick_article.url }}">{{ brick_article.title }}</a></h2>
+                  {%- if bs.show_excerpt -%}
+                    <div class="sx-rte sx-fs" style="--fs: {{ bs.font_size }}"><p>{{ brick_article.excerpt_or_content | strip_html | truncate: 240 }}</p></div>
+                  {%- endif -%}
+                  {%- if bs.show_author_name or bs.show_author_image -%}
+                    <div class="sx-author">
+                      {%- if bs.show_author_image and bs.author_image != blank -%}
+                        <img src="{{ bs.author_image | image_url: width: 96 }}" alt="" width="32" height="32" loading="lazy">
+                      {%- endif -%}
+                      {%- if bs.show_author_name -%}<span>{{ brick_article.author }}</span>{%- endif -%}
+                    </div>
+                  {%- endif -%}
+                  {%- render 'sx-button', label: bs.button_text, url: brick_article.url, color: bs.button_color, style: bs.button_style -%}
+                {%- else -%}
+                  <p class="sx-empty">Choose an article in the theme editor.</p>
+                {%- endif -%}
+              </div>
+            </div>
+        {%- endcase -%}
+      {%- else -%}
+        <div class="sx-brick"><div class="sx-brick__text"><p class="sx-empty">Add a block to this section.</p></div></div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>

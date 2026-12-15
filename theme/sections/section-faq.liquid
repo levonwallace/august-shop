@@ -1,0 +1,272 @@
+{% comment %}
+  Accordion group — a titled list of expandable questions.
+
+  title + alignment + size · question size · answer size · text color ·
+  background · width · padding. Blocks: question + answer.
+{% endcomment %}
+{%- assign s = section.settings -%}
+<div class="sx {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }} {{ s.text_color }}">
+    {%- if s.title != blank -%}
+      <h2 class="sx-title sx-fs sx-t {{ s.title_align }}" style="--fs: {{ s.title_size | plus: 3 }}">{{ s.title }}</h2>
+    {%- endif -%}
+    <div class="sx-faq">
+      {%- for block in section.blocks -%}
+        <details class="sx-acc" {{ block.shopify_attributes }}>
+          <summary><span class="sx-acc__summary sx-fs" style="--fs: {{ s.heading_size | plus: 1 }}">{{ block.settings.title }}</span></summary>
+          <div class="sx-acc__body sx-rte sx-fs" style="--fs: {{ s.text_size }}">{{ block.settings.content }}</div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+{%- comment %} FAQ rich results {% endcomment -%}
+{%- if section.blocks.size > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- for block in section.blocks -%}
+          { "@type": "Question", "name": {{ block.settings.title | json }}, "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.content | json }} } }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Accordion group",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title"
+    },
+    {
+      "type": "select",
+      "id": "title_align",
+      "label": "Title alignment",
+      "default": "text-left",
+      "options": [
+        {
+          "value": "text-left",
+          "label": "Left"
+        },
+        {
+          "value": "text-center",
+          "label": "Centered"
+        },
+        {
+          "value": "text-right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 1,
+      "max": 15,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 1,
+      "max": 15,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Text size",
+      "min": 1,
+      "max": 15,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "select",
+      "id": "text_color",
+      "label": "Text",
+      "default": "text--neutral",
+      "options": [
+        {
+          "value": "text--neutral",
+          "label": "Normal text"
+        },
+        {
+          "value": "text--white",
+          "label": "White"
+        },
+        {
+          "value": "text--primary",
+          "label": "Primary accent"
+        },
+        {
+          "value": "text--secondary",
+          "label": "Secondary accent"
+        },
+        {
+          "value": "text--black",
+          "label": "Black"
+        },
+        {
+          "value": "text--invert--primary",
+          "label": "Primary dark accent"
+        },
+        {
+          "value": "text--invert--secondary",
+          "label": "Secondary dark accent"
+        },
+        {
+          "value": "text--invert",
+          "label": "Inverted text color"
+        },
+        {
+          "value": "text--bright--primary",
+          "label": "Primary bright accent"
+        },
+        {
+          "value": "text--bright--secondary",
+          "label": "Secondary bright accent"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "bg",
+      "label": "Background",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "name": "Text block",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Frequently asked question"
+        },
+        {
+          "id": "content",
+          "type": "richtext",
+          "label": "Text",
+          "default": "<p>Share details about your shipping policies, item returns, or customer service.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Accordion group",
+      "category": "Text",
+      "blocks": [
+        {
+          "type": "text"
+        },
+        {
+          "type": "text"
+        },
+        {
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

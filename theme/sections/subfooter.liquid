@@ -1,0 +1,149 @@
+{% comment %}
+  Subfooter — the legal line. Lives at the bottom of the footer's info sheet
+  (sections.js moves it into the sheet; without JS it stays hidden with the
+  rest of the sheet content).
+
+  footer_secondary_linklist   small links (policies…)
+  footer_payment_enable       accepted payment icons
+  footer_social_enable        social links (Theme settings → Social)
+  show_locale_selector / show_currency_selector
+  width / padding             as on the live theme
+{% endcomment %}
+{%- assign s = section.settings -%}
+<div class="subfooter {{ s.width }}" data-subfooter style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px" hidden>
+  <div class="subfooter__links">
+    <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}{% if s.credit != blank %} | {{ s.credit }}{% endif %}</span>
+    {%- for link in s.footer_secondary_linklist.links -%}
+      <a href="{{ link.url }}">{{ link.title }}</a>
+    {%- endfor -%}
+  </div>
+  {%- if s.footer_social_enable -%}
+    <div class="footer-social">{% render 'sx-social' %}</div>
+  {%- endif -%}
+  {%- if s.show_locale_selector and localization.available_languages.size > 1 -%}
+    {%- form 'localization', class: 'sx-localization' -%}
+      <label class="sx-select">
+        <span class="sr-only">Language</span>
+        <select name="locale_code" data-autosubmit aria-label="Language">
+          {%- for language in localization.available_languages -%}
+            <option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | capitalize }}</option>
+          {%- endfor -%}
+        </select>
+      </label>
+    {%- endform -%}
+  {%- endif -%}
+  {%- if s.show_currency_selector and localization.available_countries.size > 1 -%}
+    {%- form 'localization', class: 'sx-localization' -%}
+      <label class="sx-select">
+        <span class="sr-only">Country/region</span>
+        <select name="country_code" data-autosubmit aria-label="Country/region">
+          {%- for country in localization.available_countries -%}
+            <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>
+              {%- if settings.currency_select_type == 'country' -%}
+                {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+              {%- else -%}
+                {{ country.currency.iso_code }} {{ country.currency.symbol }}
+              {%- endif -%}
+            </option>
+          {%- endfor -%}
+        </select>
+      </label>
+    {%- endform -%}
+  {%- endif -%}
+  {%- if s.footer_payment_enable -%}
+    <div class="subfooter__pay" aria-label="Accepted payments">
+      {%- for type in shop.enabled_payment_types -%}
+        {{ type | payment_type_svg_tag }}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Subfooter",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "footer_secondary_linklist",
+      "label": "Link List",
+      "info": "This menu won't show dropdown items"
+    },
+    {
+      "type": "checkbox",
+      "id": "footer_payment_enable",
+      "label": "Show payment types"
+    },
+    {
+      "type": "checkbox",
+      "id": "footer_social_enable",
+      "label": "Show social icons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_locale_selector",
+      "label": "Show language selector",
+      "info": "To add a language, go to your [language settings.](/admin/settings/languages)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_currency_selector",
+      "label": "Show currency selector",
+      "info": "To add a currency, go to your [markets](/admin/settings/markets) or [payment settings.](/admin/settings/payments)",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "credit",
+      "label": "Site credit",
+      "info": "Small line beside the copyright."
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper--full",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "footer"
+    ]
+  }
+}
+{% endschema %}

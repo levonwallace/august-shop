@@ -1,0 +1,432 @@
+{% comment %}
+  Products with image — a titled image (or background video) beside a grid of
+  products from a collection or a hand-picked product list.
+
+  Products: collection · product list.  Image: image · mobile image.
+  Layout: sticky title · move title to the right · overlay opacity / color.
+  Text: kicker · title · text color.  Button: text (blank links the whole
+  image) · link · color · style.  Products per row: desktop · mobile · limit ·
+  background.  Background video + position.  Width · padding.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign use_list = false
+  if s.product_list != blank and s.product_list.count > 0
+    assign use_list = true
+  endif
+-%}
+{%- capture content -%}
+  {%- if s.kicker != blank -%}<p class="sx-kicker">{{ s.kicker }}</p>{%- endif -%}
+  {%- if s.heading != blank -%}<h2 class="sx-banner__title sx-fs sx-fs--tight" style="--fs: 10">{{ s.heading }}</h2>{%- endif -%}
+  {%- if s.link_text != blank -%}
+    <div class="sx-btns">{% render 'sx-button', label: s.link_text, url: s.link, color: s.button_color, style: s.button_style %}</div>
+  {%- endif -%}
+{%- endcapture -%}
+{%- assign whole_link = '' -%}
+{%- if s.link_text == blank -%}{%- assign whole_link = s.link -%}{%- endif -%}
+<div class="sx {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    <div class="sx-split{% if s.swap %} sx-split--swap{% endif %}{% if s.sticky_image_enable %} is-sticky{% endif %}">
+      <div class="sx-split__media">
+        {%- render 'sx-banner',
+          image: s.image,
+          mobile_image: s.mobile_image,
+          video: s.video_bg,
+          height: 'use_fill',
+          text_align: 'align--bottom-left',
+          text_color: s.text_color,
+          overlay_opacity: s.overlay_opacity,
+          overlay_color: s.overlay_color,
+          position: s.object_position,
+          link: whole_link,
+          link_label: s.heading,
+          content: content,
+          sizes: '(min-width: 901px) 50vw, 100vw'
+        -%}
+      </div>
+      <div class="sx-split__products">
+        <div class="sx-row is-mobile-slider" data-shelf style="--cols-d: {{ s.grid_large }}; --cols-t: {{ s.grid_large | at_most: 2 }}; --cols-m: {{ s.grid_small }}">
+          {%- if use_list -%}
+            {%- for product in s.product_list limit: s.limit -%}
+              {%- render 'product-card', product: product -%}
+            {%- endfor -%}
+          {%- elsif s.collection != blank -%}
+            {%- for product in s.collection.products limit: s.limit -%}
+              {%- render 'product-card', product: product -%}
+            {%- endfor -%}
+          {%- else -%}
+            <p class="sx-empty">Choose a collection or a product list.</p>
+          {%- endif -%}
+        </div>
+        {%- if use_list -%}
+          {% render 'catalog-json', products: s.product_list, limit: s.limit, lite: true %}
+        {%- elsif s.collection != blank -%}
+          {% render 'catalog-json', products: s.collection.products, limit: s.limit, lite: true %}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Products with image",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "product_list",
+      "id": "product_list",
+      "label": "Product list"
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_image_enable",
+      "label": "Enable sticky title",
+      "info": "Recommended for layouts with more than two rows of products. Will not affect mobile layout.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "swap",
+      "label": "Move title to right",
+      "info": "Will not affect mobile layout.",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "label": "Image overlay opacity",
+      "info": "Increase contrast for legible text.",
+      "default": 15
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Introducing"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Title",
+      "default": "Featured products"
+    },
+    {
+      "type": "select",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "text--white",
+      "options": [
+        {
+          "value": "text--neutral",
+          "label": "Normal text"
+        },
+        {
+          "value": "text--white",
+          "label": "White"
+        },
+        {
+          "value": "text--primary",
+          "label": "Primary accent"
+        },
+        {
+          "value": "text--secondary",
+          "label": "Secondary accent"
+        },
+        {
+          "value": "text--black",
+          "label": "Black"
+        },
+        {
+          "value": "text--invert--primary",
+          "label": "Primary dark accent"
+        },
+        {
+          "value": "text--invert--secondary",
+          "label": "Secondary dark accent"
+        },
+        {
+          "value": "text--invert",
+          "label": "Inverted text color"
+        },
+        {
+          "value": "text--bright--primary",
+          "label": "Primary bright accent"
+        },
+        {
+          "value": "text--bright--secondary",
+          "label": "Secondary bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "link_text",
+      "label": "Text",
+      "default": "View products",
+      "info": "Leave blank to link entire image"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "select",
+      "id": "button_color",
+      "label": "Color",
+      "default": "btn--white",
+      "options": [
+        {
+          "value": "btn--primary",
+          "label": "Bright accent"
+        },
+        {
+          "value": "btn--secondary",
+          "label": "Secondary accent"
+        },
+        {
+          "value": "btn--neutral",
+          "label": "Text color"
+        },
+        {
+          "value": "btn--black",
+          "label": "Black"
+        },
+        {
+          "value": "btn--white",
+          "label": "White"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "btn",
+      "options": [
+        {
+          "value": "btn",
+          "label": "Solid button"
+        },
+        {
+          "value": "btn--soft",
+          "label": "Soft button"
+        },
+        {
+          "value": "btn--outline",
+          "label": "Outlined button"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Products per row"
+    },
+    {
+      "type": "range",
+      "id": "grid_large",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "label": "Desktop",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "grid_small",
+      "min": 1,
+      "max": 3,
+      "step": 0.1,
+      "label": "Mobile",
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "label": "Product limit",
+      "default": 10
+    },
+    {
+      "type": "select",
+      "id": "bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Background video (optional)"
+    },
+    {
+      "type": "video",
+      "id": "video_bg",
+      "label": "Video background"
+    },
+    {
+      "type": "select",
+      "id": "object_position",
+      "label": "Background video position",
+      "default": "center-center",
+      "options": [
+        {
+          "label": "Top",
+          "value": "center-top"
+        },
+        {
+          "label": "Right",
+          "value": "right-center"
+        },
+        {
+          "label": "Center",
+          "value": "center-center"
+        },
+        {
+          "label": "Left",
+          "value": "left-center"
+        },
+        {
+          "label": "Bottom",
+          "value": "center-bottom"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Section width",
+      "default": "wrapper--none",
+      "options": [
+        {
+          "value": "wrapper--none",
+          "label": "Full width"
+        },
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Products with image",
+      "category": "Collection"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

@@ -1,0 +1,286 @@
+{% comment %}
+  Collection product grid. Markup + control notes: snippets/sx-collection-grid.liquid
+{% endcomment %}
+{% render 'sx-collection-grid', section: section %}
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "product_limit",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "label": "Products per page",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "grid_large",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "label": "Desktop: products per row",
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "grid_mobile",
+      "label": "Mobile: products per row",
+      "options": [
+        {
+          "value": "1",
+          "label": "One"
+        },
+        {
+          "value": "2",
+          "label": "Two"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_layout_toggle",
+      "label": "Show product layout buttons",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "color_bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Collection sorting"
+    },
+    {
+      "type": "checkbox",
+      "id": "collection_sorting",
+      "label": "Show collection sorting",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Collection filter sidebar"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_sidebar",
+      "label": "Hide filter sidebar by default",
+      "info": "Customers will have the option to show them"
+    },
+    {
+      "type": "checkbox",
+      "id": "collapse_filters",
+      "label": "Collapse filter accordions",
+      "info": "Active filters will remain open",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_products_count",
+      "label": "Show products count",
+      "info": "Product count will be shown when filters are active",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "August — Copy"
+    },
+    {
+      "type": "text",
+      "id": "everything_text",
+      "label": "Intro for the Everything collection",
+      "default": "New arrivals from Nike, Adidas, Carhartt WIP, and more"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "Empty message",
+      "default": "Nothing here yet — check back soon."
+    },
+    {
+      "type": "header",
+      "content": "August — Filter & sort sheet",
+      "info": "Quick filters that refine the products on the page. The live \"Filters\" block (Search & Discovery filters) appears above them in the same sheet."
+    },
+    {
+      "type": "text",
+      "id": "filter_label",
+      "label": "Filter button",
+      "default": "Filter & sort"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_brands",
+      "label": "Brand chips",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dept",
+      "label": "Department (Men / Women)",
+      "default": true,
+      "info": "Products need dept:men / dept:women tags."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cats",
+      "label": "Category chips",
+      "default": true,
+      "info": "Uses cat:shoes / cat:apparel / cat:accessories / cat:objects tags, else product type."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Price bands",
+      "default": true
+    },
+    {
+      "type": "number",
+      "id": "price_band_1",
+      "label": "Price band 1 ($)",
+      "default": 50
+    },
+    {
+      "type": "number",
+      "id": "price_band_2",
+      "label": "Price band 2 ($)",
+      "default": 100
+    },
+    {
+      "type": "number",
+      "id": "price_band_3",
+      "label": "Price band 3 ($)",
+      "default": 150
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sale",
+      "label": "Sale toggle",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--none",
+          "label": "Full width"
+        },
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "filters",
+      "name": "Filters",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Create filters in the [navigation](/admin/menus) section of your online store setings."
+        }
+      ]
+    },
+    {
+      "type": "collections",
+      "name": "All Collections",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Show a list of all the collections in your store."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "All collections"
+        }
+      ]
+    },
+    {
+      "type": "nav_links",
+      "name": "Navigation links",
+      "settings": [
+        {
+          "type": "link_list",
+          "id": "collection_linklist",
+          "label": "Sidebar navigation",
+          "info": "Create a list of [navigation links](/admin/menus) to show specific collections in the sidebar."
+        }
+      ]
+    }
+  ],
+  "class": "shopify-section-plp"
+}
+{% endschema %}

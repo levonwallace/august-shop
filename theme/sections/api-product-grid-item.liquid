@@ -1,0 +1,8 @@
+{% comment %}
+  Section Rendering API endpoint — one product card:
+  /products/<handle>?section_id=api-product-grid-item
+  (recently viewed products).
+{% endcomment %}
+{%- if product -%}
+  <div data-api-card>{% render 'product-card', product: product %}</div>
+{%- endif -%}

@@ -1,0 +1,82 @@
+{% comment %}
+  Featured posts — full-width post banners with an optional SoundCloud play
+  button (AUX mixes, Inn). Shared by section-featured-posts and
+  section-featured-inns (identical controls on the live theme).
+
+  Section: height · width · padding.
+  Blocks: image + mobile image · overlay · image position · title ·
+  alignment · text color · post link · SoundCloud track id · button text /
+  color / style.
+
+  On the home card stack each block is a card.
+  {% render 'sx-featured-posts', section: section %}
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign as_card = false
+  if request.page_type == 'index' and settings.home_layout != 'scroll'
+    assign as_card = true
+  endif
+-%}
+{%- unless as_card -%}
+<div class="sx{% if s.width == 'wrapper--none' and s.padding_top == 0 %} sx--bleed{% endif %}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    <div class="sx-banners">
+{%- endunless -%}
+{%- for block in section.blocks -%}
+  {%- assign bs = block.settings -%}
+  {%- capture content -%}
+    {%- if bs.title != blank -%}<h2 class="sx-banner__title sx-fs sx-fs--tight" style="--fs: 11">{{ bs.title }}</h2>{%- endif -%}
+    {%- if bs.player_id != blank or bs.link_text != blank -%}
+      <div class="sx-btns">
+        {%- if bs.player_id != blank -%}
+          <button type="button" class="sx-post-player" data-sc-play="{{ bs.player_id | escape }}" data-sc-title="{{ bs.title | escape }}" aria-label="Play {{ bs.title | escape }}">
+            <svg class="is-play" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="23" stroke="currentColor" stroke-width="1.5"/><path d="M19 15.5L33 24L19 32.5V15.5Z" fill="currentColor"/></svg>
+            <svg class="is-pause" viewBox="0 0 48 48" fill="none" aria-hidden="true" hidden><circle cx="24" cy="24" r="23" stroke="currentColor" stroke-width="1.5"/><rect x="17" y="15" width="4.5" height="18" rx="1.2" fill="currentColor"/><rect x="26.5" y="15" width="4.5" height="18" rx="1.2" fill="currentColor"/></svg>
+            <span data-sc-label>Listen</span>
+          </button>
+        {%- endif -%}
+        {%- if bs.link_text != blank -%}
+          {%- render 'sx-button', label: bs.link_text, url: bs.link, color: bs.button_color, style: bs.button_style -%}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- if as_card -%}
+    <div class="card-stack__card card-stack__card--brand" data-card data-card-label="{{ bs.title | default: 'Featured' | escape }}" {{ block.shopify_attributes }}>
+      <div class="brand-banner brand-banner--full brand-banner--interactive has-align {{ bs.text_align }} {{ bs.color }}" style="--ov: {{ bs.overlay_opacity | divided_by: 100.0 }}; --ov-color: {{ bs.overlay_color }}; --sx-pos: {{ bs.img_position | default: 'center' }}">
+        {%- if bs.image != blank -%}
+          <picture>
+            {%- if bs.mobile_image != blank -%}<source media="(max-width: 900px)" srcset="{{ bs.mobile_image | image_url: width: 1080 }}" width="{{ bs.mobile_image.width }}" height="{{ bs.mobile_image.height }}">{%- endif -%}
+            <img class="brand-banner__media" src="{{ bs.image | image_url: width: 1600 }}" srcset="{{ bs.image | image_url: width: 1000 }} 1000w, {{ bs.image | image_url: width: 1600 }} 1600w, {{ bs.image | image_url: width: 2400 }} 2400w" sizes="100vw" alt="{{ bs.image.alt | escape }}" width="{{ bs.image.width }}" height="{{ bs.image.height }}" loading="lazy">
+          </picture>
+        {%- endif -%}
+        <span class="brand-banner__overlay is-flat" aria-hidden="true"></span>
+        {%- if bs.link != blank and bs.link_text == blank -%}<a class="sx-banner__link" href="{{ bs.link }}" aria-label="{{ bs.title | default: 'Open' | escape }}"></a>{%- endif -%}
+        <div class="brand-banner__content">{{ content }}</div>
+      </div>
+    </div>
+  {%- else -%}
+    {%- assign whole_link = '' -%}
+    {%- if bs.link_text == blank -%}{%- assign whole_link = bs.link -%}{%- endif -%}
+    {%- render 'sx-banner',
+      image: bs.image,
+      mobile_image: bs.mobile_image,
+      height: s.height,
+      text_align: bs.text_align,
+      text_color: bs.color,
+      overlay_opacity: bs.overlay_opacity,
+      overlay_color: bs.overlay_color,
+      position: bs.img_position,
+      link: whole_link,
+      link_label: bs.title,
+      content: content,
+      attrs: block.shopify_attributes
+    -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- unless as_card -%}
+    </div>
+  </div>
+</div>
+{%- endunless -%}

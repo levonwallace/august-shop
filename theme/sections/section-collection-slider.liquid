@@ -1,0 +1,229 @@
+{% comment %}
+  Product slider — one collection in a sideways-scrolling row.
+
+  collection · product limit · title · heading alignment (left / centered) ·
+  progress bar (hidden / mobile / desktop / both) · products per row on
+  desktop / tablet / mobile (fractions peek the next card) · background ·
+  width · padding.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign shelf = s.collection
+-%}
+<div class="sx sx-shelf sx-shelf--fit {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px; --shelf-cols: {{ s.grid_large }}">
+  <div class="sx-w {{ s.width }}">
+    {%- if s.title != blank -%}
+      <div class="sx-head{% if s.align_text == 'title-center' %} sx-head--center{% endif %}">
+        <h2 class="sx-title sx-shelf__title">{{ s.title }}</h2>
+        {%- if shelf != blank and s.align_text != 'title-center' -%}
+          <a class="sx-head__link" href="{{ shelf.url }}">View all →</a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if shelf != blank and shelf.products.size > 0 -%}
+      <div class="sx-row sx-row--slider bar-{{ s.progress_bar | default: 'hidden' }}" data-shelf style="--cols-d: {{ s.grid_large }}; --cols-t: {{ s.grid_medium }}; --cols-m: {{ s.grid_mobile }}">
+        {%- for product in shelf.products limit: s.product_limit -%}
+          {%- render 'product-card', product: product -%}
+        {%- endfor -%}
+      </div>
+      {% render 'catalog-json', products: shelf.products, limit: s.product_limit, lite: true %}
+    {%- else -%}
+      <p class="sx-empty">{% if shelf == blank %}Choose a collection for this slider in the theme editor.{% else %}No products in {{ shelf.title }} yet.{% endif %}</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product slider",
+  "settings": [
+    {
+      "id": "collection",
+      "type": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "product_limit",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "label": "Product limit",
+      "default": 12
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Featured Products"
+    },
+    {
+      "type": "select",
+      "id": "align_text",
+      "label": "Heading alignment",
+      "default": "title-center",
+      "options": [
+        {
+          "value": "title-left",
+          "label": "Left"
+        },
+        {
+          "value": "title-center",
+          "label": "Centered"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "progress_bar",
+      "label": "Progress bar style",
+      "default": "mobile",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "mobile",
+          "label": "Mobile only"
+        },
+        {
+          "value": "desktop",
+          "label": "Desktop only"
+        },
+        {
+          "value": "both",
+          "label": "Mobile and desktop"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Products per row"
+    },
+    {
+      "type": "range",
+      "id": "grid_large",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "label": "Desktop",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "grid_medium",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "label": "Tablet",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "grid_mobile",
+      "min": 1,
+      "max": 3,
+      "step": 0.1,
+      "label": "Mobile",
+      "default": 1.2
+    },
+    {
+      "type": "select",
+      "id": "bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product slider",
+      "category": "Collection",
+      "settings": {
+        "collection": ""
+      }
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

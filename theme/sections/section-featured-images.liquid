@@ -1,0 +1,421 @@
+{% comment %}
+  Featured brands — one full-bleed brand banner per block.
+
+  Per block: image + mobile image, overlay opacity / color, image position,
+  heading, subheading, nine-point alignment, text color, button text / link /
+  color / style (leave the button text blank to link the whole image).
+  Section: height, width, padding.
+
+  On the home card stack every block is its own swipeable card; in a
+  scrolling page the banners stack down the page at the chosen height.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign as_card = false
+  if request.page_type == 'index' and settings.home_layout != 'scroll'
+    assign as_card = true
+  endif
+  assign inset = false
+  if s.width != 'wrapper--none' or s.padding_top > 0 or s.padding_bottom > 0
+    assign inset = true
+  endif
+-%}
+{%- if as_card -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign bs = block.settings
+      assign banner_tag = 'div'
+      if bs.link != blank
+        assign banner_tag = 'a'
+      endif
+    -%}
+    <div class="card-stack__card card-stack__card--brand{% if inset %} card-stack__card--inset{% endif %}" data-card data-card-label="{{ bs.title | default: 'Featured' | escape }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px" {{ block.shopify_attributes }}>
+      <{{ banner_tag }} class="brand-banner brand-banner--full has-align {{ bs.text_align }} {{ bs.color }}"{% if bs.link != blank %} href="{{ bs.link }}"{% endif %} style="--ov: {{ bs.overlay_opacity | divided_by: 100.0 }}; --ov-color: {{ bs.overlay_color }}; --sx-pos: {{ bs.img_position | default: 'center' }}">
+        {%- if bs.image != blank -%}
+          <picture>
+            {%- if bs.mobile_image != blank -%}
+              <source media="(max-width: 900px)" srcset="{{ bs.mobile_image | image_url: width: 750 }} 750w, {{ bs.mobile_image | image_url: width: 1080 }} 1080w" sizes="100vw" width="{{ bs.mobile_image.width }}" height="{{ bs.mobile_image.height }}">
+            {%- endif -%}
+            <img class="brand-banner__media" src="{{ bs.image | image_url: width: 1600 }}" srcset="{{ bs.image | image_url: width: 1000 }} 1000w, {{ bs.image | image_url: width: 1600 }} 1600w, {{ bs.image | image_url: width: 2400 }} 2400w" sizes="100vw" alt="{{ bs.image.alt | escape }}" width="{{ bs.image.width }}" height="{{ bs.image.height }}" loading="lazy">
+          </picture>
+        {%- endif -%}
+        <span class="brand-banner__overlay is-flat" aria-hidden="true"></span>
+        {%- if bs.title != blank or bs.description != blank or bs.link_text != blank -%}
+          <span class="brand-banner__content">
+            {%- if bs.title != blank -%}<span class="brand-banner__title">{{ bs.title }}</span>{%- endif -%}
+            {%- if bs.description != blank -%}<span class="brand-banner__sub">{{ bs.description | newline_to_br }}</span>{%- endif -%}
+            {%- render 'sx-button', label: bs.link_text, tag: 'span', color: bs.button_color, style: bs.button_style -%}
+          </span>
+        {%- endif -%}
+      </{{ banner_tag }}>
+    </div>
+  {%- endfor -%}
+{%- else -%}
+  <div class="sx{% if s.width == 'wrapper--none' and s.padding_top == 0 %} sx--bleed{% endif %}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+    <div class="sx-w {{ s.width }}">
+      <div class="sx-banners">
+        {%- for block in section.blocks -%}
+          {%- assign bs = block.settings -%}
+          {%- capture content -%}
+            {%- if bs.title != blank -%}<h2 class="sx-banner__title sx-fs sx-fs--tight" style="--fs: 11">{{ bs.title }}</h2>{%- endif -%}
+            {%- if bs.description != blank -%}<p class="sx-banner__sub">{{ bs.description | newline_to_br }}</p>{%- endif -%}
+            {%- if bs.link_text != blank -%}
+              <div class="sx-btns">{% render 'sx-button', label: bs.link_text, url: bs.link, color: bs.button_color, style: bs.button_style %}</div>
+            {%- endif -%}
+          {%- endcapture -%}
+          {%- assign whole_link = '' -%}
+          {%- if bs.link_text == blank -%}{%- assign whole_link = bs.link -%}{%- endif -%}
+          {%- render 'sx-banner',
+            image: bs.image,
+            mobile_image: bs.mobile_image,
+            height: s.height,
+            text_align: bs.text_align,
+            text_color: bs.color,
+            overlay_opacity: bs.overlay_opacity,
+            overlay_color: bs.overlay_color,
+            position: bs.img_position,
+            link: whole_link,
+            link_label: bs.title,
+            content: content,
+            attrs: block.shopify_attributes
+          -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Featured Brands",
+  "settings": [
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Section height",
+      "default": "use_screen_two_thirds",
+      "options": [
+        {
+          "value": "use_screen_full",
+          "label": "Full screen height"
+        },
+        {
+          "value": "use_screen_two_thirds",
+          "label": "Tall"
+        },
+        {
+          "value": "use_screen_one_half",
+          "label": "Medium"
+        },
+        {
+          "value": "use_screen_one_third",
+          "label": "Short"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper--none",
+      "options": [
+        {
+          "value": "wrapper--none",
+          "label": "Full width"
+        },
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Featured Brand",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Match size to other images"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile image"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "label": "Image overlay opacity",
+          "info": "Increase contrast for legible text.",
+          "default": 15
+        },
+        {
+          "type": "color",
+          "id": "overlay_color",
+          "label": "Overlay color",
+          "default": "#000"
+        },
+        {
+          "type": "select",
+          "id": "img_position",
+          "label": "Image Position",
+          "default": "center",
+          "options": [
+            {
+              "value": "center",
+              "label": "Align Middle"
+            },
+            {
+              "value": "left",
+              "label": "Align Left"
+            },
+            {
+              "value": "right",
+              "label": "Align Right"
+            },
+            {
+              "value": "top",
+              "label": "Align Top Center"
+            },
+            {
+              "value": "bottom",
+              "label": "Align Bottom Center"
+            },
+            {
+              "value": "top left",
+              "label": "Align Top Left"
+            },
+            {
+              "value": "top right",
+              "label": "Align Top Right"
+            },
+            {
+              "value": "bottom left",
+              "label": "Align Bottom Left"
+            },
+            {
+              "value": "bottom right",
+              "label": "Align Bottom Right"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Text"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Featured Brand"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Subheading",
+          "default": "Tell your brand's story through images."
+        },
+        {
+          "type": "select",
+          "id": "text_align",
+          "label": "Alignment",
+          "default": "align--middle-center",
+          "options": [
+            {
+              "value": "align--top-left",
+              "label": "Top left"
+            },
+            {
+              "value": "align--top-center",
+              "label": "Top center"
+            },
+            {
+              "value": "align--top-right",
+              "label": "Top right"
+            },
+            {
+              "value": "align--middle-left",
+              "label": "Middle left"
+            },
+            {
+              "value": "align--middle-center",
+              "label": "Absolute center"
+            },
+            {
+              "value": "align--middle-right",
+              "label": "Middle right"
+            },
+            {
+              "value": "align--bottom-left",
+              "label": "Bottom left"
+            },
+            {
+              "value": "align--bottom-center",
+              "label": "Bottom center"
+            },
+            {
+              "value": "align--bottom-right",
+              "label": "Bottom right"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "color",
+          "label": "Text color",
+          "default": "homepage--white",
+          "options": [
+            {
+              "value": "homepage--white",
+              "label": "White"
+            },
+            {
+              "value": "homepage--light",
+              "label": "Light"
+            },
+            {
+              "value": "homepage--splash",
+              "label": "Accent"
+            },
+            {
+              "value": "homepage--dark",
+              "label": "Dark"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Button"
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Text",
+          "default": "Featured Brand",
+          "info": "Leave blank to link entire image"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Featured brand link"
+        },
+        {
+          "type": "select",
+          "id": "button_color",
+          "label": "Color",
+          "default": "btn--white",
+          "options": [
+            {
+              "value": "btn--primary",
+              "label": "Bright accent"
+            },
+            {
+              "value": "btn--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "btn--neutral",
+              "label": "Text color"
+            },
+            {
+              "value": "btn--black",
+              "label": "Black"
+            },
+            {
+              "value": "btn--white",
+              "label": "White"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "btn",
+          "options": [
+            {
+              "value": "btn",
+              "label": "Solid button"
+            },
+            {
+              "value": "btn btn--soft",
+              "label": "Soft button"
+            },
+            {
+              "value": "btn btn--outline",
+              "label": "Outlined button"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Brands",
+      "category": "Image",
+      "settings": {
+        "height": "use_screen_two_thirds"
+      },
+      "blocks": [
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

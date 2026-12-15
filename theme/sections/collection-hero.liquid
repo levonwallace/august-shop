@@ -1,0 +1,483 @@
+{% comment %}
+  Collection title.
+
+  Layout: text alignment · show title / title below image · show description /
+  description below image · background.
+  Feature image: show the collection image · position · height · overlay
+  (opacity / color / behind text only) · text color.
+  Spacing: one set (width, padding) when the image shows, another when it
+  does not.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign has_image = false
+  if s.show_image and collection.image != blank
+    assign has_image = true
+  endif
+  if has_image
+    assign width = s.width
+    assign pt = s.padding_top
+    assign pb = s.padding_bottom
+  else
+    assign width = s.width_text
+    assign pt = s.padding_top_text
+    assign pb = s.padding_bottom_text
+  endif
+  assign title_inside = false
+  if s.show_title and s.show_title_below == false
+    assign title_inside = true
+  endif
+  assign desc_inside = false
+  if s.show_description and s.show_description_below == false and collection.description != blank
+    assign desc_inside = true
+  endif
+  assign title_below = false
+  if s.show_title and has_image and s.show_title_below
+    assign title_below = true
+  endif
+  assign desc_below = false
+  if s.show_description and has_image and s.show_description_below and collection.description != blank
+    assign desc_below = true
+  endif
+-%}
+{%- if has_image or s.show_title or s.show_description and collection.description != blank -%}
+<div class="sx {{ s.color_bg }}{% if has_image and width == 'wrapper--none' and pt == 0 %} sx--bleed{% else %} sx--top{% endif %}" style="--sx-pt: {{ pt }}px; --sx-pb: {{ pb }}px">
+  <div class="sx-w {{ width }}">
+    {%- if has_image -%}
+      {%- capture content -%}
+        {%- if title_inside -%}<h1 class="sx-banner__title sx-fs sx-fs--tight" style="--fs: 11">{{ collection.title }}</h1>{%- endif -%}
+        {%- if desc_inside -%}
+          <div class="sx-rte sx-banner__sub sx-collection-head__desc{% if s.mobile_description_read_more %} is-collapsed{% endif %}"{% if s.mobile_description_read_more %} data-desc{% endif %}>
+            <div class="sx-collection-head__desc-body">{{ collection.description }}</div>
+            {%- if s.mobile_description_read_more -%}<button type="button" class="sx-collection-head__more" data-desc-more data-more="{{ s.read_more_label | default: 'Read more' | escape }}" data-less="{{ s.read_less_label | default: 'Read less' | escape }}">{{ s.read_more_label | default: 'Read more' }}</button>{%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endcapture -%}
+      {%- render 'sx-banner',
+        image: collection.image,
+        height: s.image_height,
+        text_align: s.text_align,
+        text_color: s.text_color,
+        overlay_opacity: s.overlay_opacity,
+        overlay_color: s.overlay_color,
+        overlay_text: s.enable_overlay_text,
+        position: s.bg_position,
+        preload: true,
+        content: content
+      -%}
+      {%- if title_below or desc_below -%}
+        <div class="sx-collection-head sx-collection-head--below {{ s.text_align }}">
+          {%- if title_below -%}<h1 class="sx-collection-head__title">{{ collection.title }}</h1>{%- endif -%}
+          {%- if desc_below -%}
+            <div class="sx-rte sx-collection-head__desc{% if s.mobile_description_read_more %} is-collapsed{% endif %}"{% if s.mobile_description_read_more %} data-desc{% endif %}>
+              <div class="sx-collection-head__desc-body">{{ collection.description }}</div>
+              {%- if s.mobile_description_read_more -%}<button type="button" class="sx-collection-head__more" data-desc-more data-more="{{ s.read_more_label | default: 'Read more' | escape }}" data-less="{{ s.read_less_label | default: 'Read less' | escape }}">{{ s.read_more_label | default: 'Read more' }}</button>{%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- else -%}
+      <div class="sx-collection-head {{ s.text_align }}">
+        {%- if s.show_title -%}<h1 class="sx-collection-head__title">{{ collection.title }}</h1>{%- endif -%}
+        {%- if s.show_description and collection.description != blank -%}
+          <div class="sx-rte sx-collection-head__desc{% if s.mobile_description_read_more %} is-collapsed{% endif %}"{% if s.mobile_description_read_more %} data-desc{% endif %}>
+            <div class="sx-collection-head__desc-body">{{ collection.description }}</div>
+            {%- if s.mobile_description_read_more -%}<button type="button" class="sx-collection-head__more" data-desc-more data-more="{{ s.read_more_label | default: 'Read more' | escape }}" data-less="{{ s.read_less_label | default: 'Read less' | escape }}">{{ s.read_more_label | default: 'Read more' }}</button>{%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+{%- endif -%}
+{%- unless s.show_title -%}<h1 class="sr-only">{{ collection.title }}</h1>{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Collection title",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment",
+      "default": "align--middle-center",
+      "options": [
+        {
+          "value": "align--top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "align--top-center",
+          "label": "Top center"
+        },
+        {
+          "value": "align--top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "align--middle-left",
+          "label": "Middle left"
+        },
+        {
+          "value": "align--middle-center",
+          "label": "Absolute center"
+        },
+        {
+          "value": "align--middle-right",
+          "label": "Middle right"
+        },
+        {
+          "value": "align--bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "align--bottom-center",
+          "label": "Bottom center"
+        },
+        {
+          "value": "align--bottom-right",
+          "label": "Bottom right"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_title",
+      "label": "Show collection title",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_title_below",
+      "label": "Title below image",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show collection description",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description_below",
+      "label": "Description below image",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_description_read_more",
+      "label": "Collapse description on mobile",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "read_more_label",
+      "label": "Read more label",
+      "default": "Read more"
+    },
+    {
+      "type": "text",
+      "id": "read_less_label",
+      "label": "Read less label",
+      "default": "Read less"
+    },
+    {
+      "type": "select",
+      "id": "color_bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Feature image"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show feature image",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "bg_position",
+      "label": "Image position",
+      "default": "center-center",
+      "options": [
+        {
+          "label": "Top",
+          "value": "center-top"
+        },
+        {
+          "label": "Right",
+          "value": "right-center"
+        },
+        {
+          "label": "Center",
+          "value": "center-center"
+        },
+        {
+          "label": "Left",
+          "value": "left-center"
+        },
+        {
+          "label": "Bottom",
+          "value": "center-bottom"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_height",
+      "label": "Image height",
+      "default": "use_screen_one_third",
+      "options": [
+        {
+          "value": "use_screen_full",
+          "label": "Full screen height"
+        },
+        {
+          "value": "use_screen_three_quarters",
+          "label": "Three quarters of screen height"
+        },
+        {
+          "value": "use_screen_two_thirds",
+          "label": "Two thirds of screen height"
+        },
+        {
+          "value": "use_screen_one_half",
+          "label": "One half of screen height"
+        },
+        {
+          "value": "use_screen_one_third",
+          "label": "One third of screen height"
+        },
+        {
+          "value": "use_screen_one_fifth",
+          "label": "One fifth of screen height"
+        },
+        {
+          "value": "use_pixels_800",
+          "label": "800px"
+        },
+        {
+          "value": "use_pixels_650",
+          "label": "650px"
+        },
+        {
+          "value": "use_pixels_500",
+          "label": "500px"
+        },
+        {
+          "value": "use_image",
+          "label": "Image height"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "label": "Image overlay opacity",
+      "info": "Increase contrast for legible text.",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#000"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_overlay_text",
+      "label": "Overlay behind text only",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "text--white",
+      "options": [
+        {
+          "value": "text--neutral",
+          "label": "Normal text"
+        },
+        {
+          "value": "text--white",
+          "label": "White"
+        },
+        {
+          "value": "text--primary",
+          "label": "Primary accent"
+        },
+        {
+          "value": "text--secondary",
+          "label": "Secondary accent"
+        },
+        {
+          "value": "text--black",
+          "label": "Black"
+        },
+        {
+          "value": "text--invert--primary",
+          "label": "Primary dark accent"
+        },
+        {
+          "value": "text--invert--secondary",
+          "label": "Secondary dark accent"
+        },
+        {
+          "value": "text--invert",
+          "label": "Inverted text color"
+        },
+        {
+          "value": "text--bright--primary",
+          "label": "Primary bright accent"
+        },
+        {
+          "value": "text--bright--secondary",
+          "label": "Secondary bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section spacing (with image)"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper--none",
+      "options": [
+        {
+          "value": "wrapper--none",
+          "label": "Full width"
+        },
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Section spacing (no image)"
+    },
+    {
+      "type": "select",
+      "id": "width_text",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--none",
+          "label": "Full width"
+        },
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top_text",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_text",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 0
+    }
+  ]
+}
+{% endschema %}

@@ -2,7 +2,12 @@
   Filter & sort bottom sheet — markup from collection.html. main.js owns the
   behaviour (client-side filtering over the bootstrapped catalog).
 
-  {% render 'filter-sheet', vendors: collection.all_vendors, eyebrow: 'All products', section: section %}
+  {% render 'filter-sheet', vendors: collection.all_vendors, eyebrow: 'All products', section: section,
+     filters: collection.filters, sort_options: collection.sort_options, sort_by: collection.sort_by, collapse: false %}
+
+  `filters` (optional) — the storefront filters set up in Search & Discovery
+  (the live theme's "Filters" block). They filter the whole collection on the
+  server; the chips below them refine what is on the page.
 {% endcomment %}
 {%- assign s = section.settings -%}
 <div class="sheet sheet--medium" id="filter-sheet" data-sheet aria-labelledby="filter-sheet-title">
@@ -19,6 +24,61 @@
       </button>
     </header>
     <div class="sheet__body" data-filter-body>
+      <div class="filter-split" data-filter-split>
+        <section class="filter-split__pane filter-split__pane--smart" aria-labelledby="filter-smart-title">
+          <p class="sheet-section__label" id="filter-smart-title">Smart color search</p>
+          <p class="filter-split__copy">Pick a color to narrow the collection. Sign in to save color preferences for faster discovery next time.</p>
+          <div class="color-picker color-picker--filters" data-filter-colors role="group" aria-label="Filter by color">
+            {%- assign colors = 'black|Black|#141414,white|White|#ffffff,cream|Cream|#f1e9d6,grey|Grey|#9a9a96,navy|Navy|#1f2a4a,blue|Blue|#3b63b8,green|Green|#3d6b4a,olive|Olive|#6b6a3c,brown|Brown|#6b4a2e,tan|Tan|#c9ad7f,red|Red|#b33a2c,orange|Orange|#e07a2f,yellow|Yellow|#e3c23c,pink|Pink|#e8a3b8,purple|Purple|#6e4a9e,multi|Multi|conic-gradient(#e07a2f, #e3c23c, #3d6b4a, #3b63b8, #6e4a9e, #b33a2c, #e07a2f)' | split: ',' -%}
+            {%- for item in colors -%}
+              {%- assign bits = item | split: '|' -%}
+              <button type="button" class="color-chip" data-filter-color="{{ bits[0] }}" aria-pressed="false">
+                <span class="color-chip__dot" style="background: {{ bits[2] }}" aria-hidden="true"></span>
+                <span class="color-chip__label">{{ bits[1] }}</span>
+              </button>
+            {%- endfor -%}
+          </div>
+          <a class="filter-split__account" href="{{ routes.account_login_url }}">Create account or sign in</a>
+        </section>
+
+        <section class="filter-split__pane filter-split__pane--traditional" aria-labelledby="filter-traditional-title">
+          <p class="sheet-section__label" id="filter-traditional-title">Traditional filters</p>
+      {%- if filters != blank and filters.size > 0 -%}
+        <form class="sheet-native" method="get" data-native-filters>
+          {%- if sort_by != blank -%}<input type="hidden" name="sort_by" value="{{ sort_by }}">{%- endif -%}
+          {%- if search_terms != blank -%}
+            <input type="hidden" name="q" value="{{ search_terms | escape }}">
+            <input type="hidden" name="type" value="product">
+          {%- endif -%}
+          {%- for filter in filters -%}
+            {%- assign filter_open = true -%}
+            {%- if collapse and filter.active_values.size == 0 -%}{%- assign filter_open = false -%}{%- endif -%}
+            <details class="sheet-section sheet-native__group"{% if filter_open %} open{% endif %}>
+              <summary class="sheet-section__label">{{ filter.label }}{% if filter.active_values.size > 0 %} · {{ filter.active_values.size }}{% endif %}</summary>
+              {%- case filter.type -%}
+                {%- when 'price_range' -%}
+                  <div class="sheet-native__price">
+                    <label><span>From</span><input type="number" name="{{ filter.min_value.param_name }}" min="0" placeholder="0"{% if filter.min_value.value %} value="{{ filter.min_value.value | divided_by: 100 }}"{% endif %}></label>
+                    <label><span>To</span><input type="number" name="{{ filter.max_value.param_name }}" min="0" placeholder="{{ filter.range_max | divided_by: 100 | ceil }}"{% if filter.max_value.value %} value="{{ filter.max_value.value | divided_by: 100 }}"{% endif %}></label>
+                  </div>
+                {%- else -%}
+                  <div class="sheet-chips">
+                    {%- for value in filter.values -%}
+                      <label class="sheet-chip sheet-chip--check{% if value.active %} is-selected{% endif %}{% if value.count == 0 and value.active == false %} is-disabled{% endif %}">
+                        <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}"{% if value.active %} checked{% endif %}{% if value.count == 0 and value.active == false %} disabled{% endif %}>
+                        <span>{{ value.label }}{% if show_count %} ({{ value.count }}){% endif %}</span>
+                      </label>
+                    {%- endfor -%}
+                  </div>
+              {%- endcase -%}
+            </details>
+          {%- endfor -%}
+          <div class="btn-row sheet-native__actions">
+            <a class="btn btn--ghost" href="{{ clear_url | default: request.path }}">Clear all</a>
+            <button type="submit" class="btn btn--primary">Apply</button>
+          </div>
+        </form>
+      {%- endif -%}
       <div class="sheet-section">
         <p class="sheet-section__label">Sort by</p>
         <div class="sheet-list" role="radiogroup" aria-label="Sort by">
@@ -67,6 +127,16 @@
       </div>
       {%- endif -%}
 
+      <div class="sheet-section">
+        <p class="sheet-section__label">Size</p>
+        <div class="sheet-chips" data-filter-sizes>
+          {%- assign sizes = 'XS,S,M,L,XL,XXL,28,29,30,31,32,33,34,36,38,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12,13,14' | split: ',' -%}
+          {%- for size in sizes -%}
+            <button type="button" class="sheet-chip" data-filter-size="{{ size | escape }}">{{ size }}</button>
+          {%- endfor -%}
+        </div>
+      </div>
+
       {%- if s.show_price -%}
       <div class="sheet-section">
         <p class="sheet-section__label">Price</p>
@@ -91,6 +161,8 @@
         </label>
       </div>
       {%- endif -%}
+        </section>
+      </div>
     </div>
     <footer class="sheet__footer">
       <div class="btn-row">

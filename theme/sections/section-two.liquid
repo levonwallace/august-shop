@@ -1,0 +1,159 @@
+{% comment %}
+  Section Two (August Inn) — a lead image with a caption, then three images
+  each with a button.
+  image · description · image 1–3 · button text + link 1–3 · width · padding.
+{% endcomment %}
+{%- assign s = section.settings -%}
+<div class="sx" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    {%- if s.image != blank -%}
+      <figure class="inn-lead">
+        <img src="{{ s.image | image_url: width: 2000 }}" srcset="{{ s.image | image_url: width: 1000 }} 1000w, {{ s.image | image_url: width: 2000 }} 2000w" sizes="100vw" alt="{{ s.image.alt | escape }}" width="{{ s.image.width }}" height="{{ s.image.height }}" loading="lazy">
+        {%- if s.description != blank -%}<figcaption class="sx-rte">{{ s.description }}</figcaption>{%- endif -%}
+      </figure>
+    {%- elsif s.description != blank -%}
+      <div class="sx-rte sx-t text-center">{{ s.description }}</div>
+    {%- endif -%}
+    <div class="inn-cta">
+      {%- for i in (1..3) -%}
+        {%- liquid
+          assign i_key = 'image' | append: i
+          assign t_key = 'text' | append: i
+          assign u_key = 'url' | append: i
+        -%}
+        {%- if s[i_key] != blank -%}
+          <div class="inn-cta__item">
+            <img src="{{ s[i_key] | image_url: width: 1000 }}" alt="{{ s[i_key].alt | escape }}" width="{{ s[i_key].width }}" height="{{ s[i_key].height }}" loading="lazy">
+            {%- if s[t_key] != blank and s[u_key] != blank -%}
+              {%- render 'sx-button', label: s[t_key], url: s[u_key], color: 'btn--neutral', style: 'btn--outline', attrs: 'target="_blank" rel="noopener noreferrer"' -%}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Section Two",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Description"
+    },
+    {
+      "type": "richtext",
+      "label": "Blog description",
+      "id": "description"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    },
+    {
+      "type": "image_picker",
+      "id": "image1",
+      "label": "Image 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "image2",
+      "label": "Image 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "image3",
+      "label": "Image 3"
+    },
+    {
+      "type": "text",
+      "id": "text1",
+      "label": "Button 1",
+      "default": "BOOK NOW"
+    },
+    {
+      "type": "url",
+      "id": "url1",
+      "label": "Link 1"
+    },
+    {
+      "type": "text",
+      "id": "text2",
+      "label": "Button 2",
+      "default": "BOOK NOW"
+    },
+    {
+      "type": "url",
+      "id": "url2",
+      "label": "Link 2"
+    },
+    {
+      "type": "text",
+      "id": "text3",
+      "label": "Button 3",
+      "default": "BOOK NOW"
+    },
+    {
+      "type": "url",
+      "id": "url3",
+      "label": "Link 3"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Section Two",
+      "category": "Text"
+    }
+  ]
+}
+{% endschema %}

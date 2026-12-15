@@ -1,0 +1,12 @@
+{% comment %}
+  Section Rendering API endpoint — complementary products for the product
+  page's "Complimentary products" block:
+  /recommendations/products?section_id=api-product-upsell&product_id=…&intent=complementary
+{% endcomment %}
+{%- if recommendations.performed and recommendations.products_count > 0 -%}
+  <div data-complementary-result>
+    {%- for item in recommendations.products -%}
+      {%- render 'sx-upsell-row', product: item -%}
+    {%- endfor -%}
+  </div>
+{%- endif -%}

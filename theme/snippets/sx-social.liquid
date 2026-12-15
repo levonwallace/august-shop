@@ -1,0 +1,27 @@
+{% comment %}
+  Social links from Theme settings → Social (the live theme's ids), text
+  links in the August footer voice. Custom icons 1–3 show their image.
+
+  {% render 'sx-social' %}
+{% endcomment %}
+{%- liquid
+  assign names = 'Instagram,TikTok,X,Facebook,YouTube,Vimeo,Pinterest,Tumblr,LinkedIn,Medium,Snapchat,SoundCloud,Spotify' | split: ','
+  assign keys = 'social_instagram_link,social_tiktok_link,social_twitter_link,social_facebook_link,social_youtube_link,social_vimeo_link,social_pinterest_link,social_tumblr_link,social_linkedin_link,social_medium_link,social_snapchat_link,social_soundcloud,social_spotify' | split: ','
+-%}
+{%- for key in keys -%}
+  {%- assign url = settings[key] -%}
+  {%- if url != blank -%}
+    <a href="{{ url }}" target="_blank" rel="noopener">{{ names[forloop.index0] }}</a>
+  {%- endif -%}
+{%- endfor -%}
+{%- for i in (1..3) -%}
+  {%- liquid
+    assign icon_key = 'custom_social_icon_' | append: i
+    assign link_key = 'custom_social_link_' | append: i
+    assign icon = settings[icon_key]
+    assign url = settings[link_key]
+  -%}
+  {%- if url != blank and icon != blank -%}
+    <a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ icon.alt | default: 'Social link' | escape }}"><img src="{{ icon | image_url: width: 72 }}" alt="{{ icon.alt | escape }}" width="18" height="18" loading="lazy"></a>
+  {%- endif -%}
+{%- endfor -%}

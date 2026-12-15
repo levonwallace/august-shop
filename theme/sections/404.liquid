@@ -1,0 +1,102 @@
+{% comment %}
+  404 — page not found. Width · padding (live); title, subtitle, button and
+  link (August).
+{% endcomment %}
+{%- assign s = section.settings -%}
+<div class="sx" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    <div class="cart-page">
+      <div class="cart-empty">
+        <h1 class="cart-empty__title">{{ s.title | default: 'Page not found' }}</h1>
+        <p class="cart-empty__sub">{{ s.sub | default: 'That link went somewhere we don’t stock.' }}</p>
+        <a class="btn btn--primary" href="{{ s.link | default: routes.root_url }}">{{ s.cta | default: 'Back to the shop' }}</a>
+        <form class="plp-search-form" action="{{ routes.search_url }}" method="get" role="search">
+          <input class="plp-search-form__input" type="search" name="q" placeholder="Search" aria-label="Search">
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "settings": [
+    {
+      "type": "header",
+      "content": "Message"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Page not found"
+    },
+    {
+      "type": "text",
+      "id": "sub",
+      "label": "Subtitle",
+      "default": "That link went somewhere we don't stock."
+    },
+    {
+      "type": "text",
+      "id": "cta",
+      "label": "Button",
+      "default": "Back to the shop"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "name": "404 page"
+}
+{% endschema %}

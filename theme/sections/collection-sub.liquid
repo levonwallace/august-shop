@@ -1,0 +1,334 @@
+{% comment %}
+  Subcollections — image tiles linking to chosen collections. The picker can
+  be left empty and filled per collection with a metafield via dynamic source.
+
+  subcollections · limit · background · text color · text alignment ·
+  image source (collection image / first product) · position · ratio ·
+  overlay · tiles per row on mobile · width · padding.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign list = s.subcollections
+-%}
+{%- if list != blank and list.count > 0 -%}
+<div class="sx {{ s.color_bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    <div class="sx-row is-mobile-slider" style="--cols-d: {{ list.count | at_most: s.limit | at_most: 6 | at_least: 2 }}; --cols-t: 3; --cols-m: {{ s.grid_mobile }}">
+      {%- for item in list limit: s.limit -%}
+        {%- liquid
+          assign tile_image = item.image
+          if s.select_image == 'product' or tile_image == blank
+            assign tile_image = item.products.first.featured_image
+          endif
+        -%}
+        {%- capture content -%}
+          <h3 class="sx-banner__title sx-fs" style="--fs: 7">{{ item.title }}</h3>
+        {%- endcapture -%}
+        {%- render 'sx-banner',
+          image: tile_image,
+          ratio: s.wh_ratio,
+          height: 'use_image',
+          text_align: s.text_align,
+          text_color: s.text_color,
+          overlay_opacity: s.overlay_opacity,
+          overlay_color: s.overlay_color,
+          position: s.bg_position,
+          link: item.url,
+          link_label: item.title,
+          content: content,
+          sizes: '(min-width: 901px) 25vw, 80vw',
+          class: 'sx-tile'
+        -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+{%- elsif request.design_mode -%}
+  <div class="sx" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px"><div class="sx-w {{ s.width }}"><p class="sx-empty">Subcollections: choose collections, or connect a collection-list metafield.</p></div></div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Subcollections",
+  "settings": [
+    {
+      "type": "collection_list",
+      "id": "subcollections",
+      "label": "Subcollections"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "label": "Collection limit",
+      "default": 6
+    },
+    {
+      "type": "select",
+      "id": "color_bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "text--white",
+      "options": [
+        {
+          "value": "text--neutral",
+          "label": "Normal text"
+        },
+        {
+          "value": "text--white",
+          "label": "White"
+        },
+        {
+          "value": "text--primary",
+          "label": "Primary accent"
+        },
+        {
+          "value": "text--secondary",
+          "label": "Secondary accent"
+        },
+        {
+          "value": "text--black",
+          "label": "Black"
+        },
+        {
+          "value": "text--invert--primary",
+          "label": "Primary dark accent"
+        },
+        {
+          "value": "text--invert--secondary",
+          "label": "Secondary dark accent"
+        },
+        {
+          "value": "text--invert",
+          "label": "Inverted text color"
+        },
+        {
+          "value": "text--bright--primary",
+          "label": "Primary bright accent"
+        },
+        {
+          "value": "text--bright--secondary",
+          "label": "Secondary bright accent"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Subcollection text alignment",
+      "default": "align--middle-center",
+      "options": [
+        {
+          "value": "align--top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "align--top-center",
+          "label": "Top center"
+        },
+        {
+          "value": "align--top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "align--middle-left",
+          "label": "Middle left"
+        },
+        {
+          "value": "align--middle-center",
+          "label": "Absolute center"
+        },
+        {
+          "value": "align--middle-right",
+          "label": "Middle right"
+        },
+        {
+          "value": "align--bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "align--bottom-center",
+          "label": "Bottom center"
+        },
+        {
+          "value": "align--bottom-right",
+          "label": "Bottom right"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "select",
+      "id": "select_image",
+      "label": "Image source",
+      "default": "collection",
+      "options": [
+        {
+          "value": "collection",
+          "label": "Collection image"
+        },
+        {
+          "value": "product",
+          "label": "First product"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "bg_position",
+      "label": "Image position",
+      "default": "center-center",
+      "options": [
+        {
+          "label": "Top",
+          "value": "center-top"
+        },
+        {
+          "label": "Right",
+          "value": "right-center"
+        },
+        {
+          "label": "Center",
+          "value": "center-center"
+        },
+        {
+          "label": "Left",
+          "value": "left-center"
+        },
+        {
+          "label": "Bottom",
+          "value": "center-bottom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "wh_ratio",
+      "min": 0.5,
+      "max": 5,
+      "step": 0.1,
+      "unit": ":1",
+      "label": "Image height ratio",
+      "info": "Tall to wide",
+      "default": 1.7
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "label": "Image overlay opacity",
+      "info": "Increase contrast for legible text.",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#000"
+    },
+    {
+      "type": "header",
+      "content": "Subcollections per row"
+    },
+    {
+      "type": "range",
+      "id": "grid_mobile",
+      "min": 1,
+      "max": 3,
+      "step": 0.1,
+      "label": "Mobile",
+      "default": 1.2
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Section width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--none",
+          "label": "Full width"
+        },
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 0
+    }
+  ]
+}
+{% endschema %}

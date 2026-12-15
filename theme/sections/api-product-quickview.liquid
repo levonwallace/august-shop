@@ -1,0 +1,45 @@
+{% comment %}
+  Section Rendering API endpoint — quick view (Theme settings → Product card →
+  Enable quick view drawer): /products/<handle>?section_id=api-product-quickview
+  sections.js shows the result in a sheet and adds through the Ajax cart.
+{% endcomment %}
+{%- if product -%}
+  {%- assign variant = product.selected_or_first_available_variant -%}
+  <div class="quick-view" data-quick-view-body>
+    <div class="quick-view__media">
+      {%- if product.featured_image -%}
+        <img src="{{ product.featured_image | image_url: width: 900 }}" alt="{{ product.featured_image.alt | default: product.title | escape }}" width="{{ product.featured_image.width }}" height="{{ product.featured_image.height }}" data-quick-image>
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag }}
+      {%- endif -%}
+    </div>
+    <div class="quick-view__info">
+      <p class="buy-box__brand">{{ product.vendor }}</p>
+      <h2 class="buy-box__title"><a href="{{ product.url }}">{{ product.title }}</a></h2>
+      {%- assign cutline = product.metafields.theme.cutline.value -%}
+      {%- if cutline != blank -%}<p class="buy-box__cutline">{{ cutline }}</p>{%- endif -%}
+      <p class="buy-box__price" data-quick-price>
+        {%- if variant.compare_at_price > variant.price -%}<span class="price-was">{{ variant.compare_at_price | money }}</span> {% endif -%}
+        {{- variant.price | money -}}
+      </p>
+      <form class="quick-view__form" data-quick-form>
+        {%- if product.has_only_default_variant -%}
+          <input type="hidden" name="id" value="{{ variant.id }}">
+        {%- else -%}
+          <label class="buy-box__option">
+            <span class="buy-box__label">{{ product.options | join: ' / ' }}</span>
+            <select name="id" aria-label="{{ product.options | join: ' / ' | escape }}">
+              {%- for v in product.variants -%}
+                <option value="{{ v.id }}"{% if v.id == variant.id %} selected{% endif %}{% unless v.available %} disabled{% endunless %} data-price="{{ v.price | money | escape }}"{% if v.featured_image %} data-image="{{ v.featured_image | image_url: width: 900 }}"{% endif %}>{{ v.title }}{% unless v.available %} — Sold out{% endunless %}</option>
+              {%- endfor -%}
+            </select>
+          </label>
+        {%- endif -%}
+        {%- if product.metafields.theme.preorder.value == true -%}<input type="hidden" name="properties[Sale type]" value="Pre-order">{%- endif -%}
+        <button type="submit" class="btn btn--primary btn--block"{% unless product.available %} disabled{% endunless %}>{% if product.available %}Add to bag{% else %}Sold out{% endif %}</button>
+        <p class="sheet-confirm__error" data-quick-error hidden role="alert"></p>
+      </form>
+      <a class="buy-box__sizelink" href="{{ product.url }}">View full details</a>
+    </div>
+  </div>
+{%- endif -%}

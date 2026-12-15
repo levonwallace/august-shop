@@ -1,0 +1,16 @@
+{% comment %}
+  One schema-driven button. `color` / `style` / `size` are the class strings
+  the live theme's selects store (btn--primary, btn--soft, btn--large …).
+
+  {% render 'sx-button', label: s.link_text, url: s.link, color: s.button_color, style: s.button_style, size: s.button_size %}
+  Pass `tag: 'span'` inside a card that is already one big link.
+{% endcomment %}
+{%- if label != blank -%}
+  {%- liquid
+    assign el = tag | default: 'a'
+    if url == blank and el == 'a'
+      assign el = 'span'
+    endif
+  -%}
+  <{{ el }} class="sx-btn {{ style | default: 'btn' }} {{ color | default: 'btn--neutral' }}{% if size != blank %} {{ size }}{% endif %}{% if class != blank %} {{ class }}{% endif %}"{% if el == 'a' %} href="{{ url }}"{% endif %}{% if el == 'button' %} type="{{ type | default: 'button' }}"{% endif %}{% if attrs != blank %} {{ attrs }}{% endif %}>{{ label | escape }}</{{ el }}>
+{%- endif -%}

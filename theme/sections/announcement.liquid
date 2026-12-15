@@ -1,0 +1,574 @@
+{% comment %}
+  Announcement bar — a glass chip row under the header.
+
+  layout     slider (one message at a time, autoplay `speed` seconds) or
+             marquee (all messages scroll past)
+  text_size  1–15 scale
+  padding    extra space above / below the text
+  Blocks     text · free shipping message (||amount|| counts down to
+             Theme settings → Cart → free shipping amount) · custom HTML ·
+             icon column. Each block can target a page, a referrer or a device.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign limit_cents = settings.free_shipping_limit | default: 0 | times: 100
+  assign remaining = limit_cents | minus: cart.total_price | at_least: 0
+-%}
+{%- if section.blocks.size > 0 -%}
+  <div
+    class="sx-announce sx-fs{% if s.layout == 'marquee' %} sx-announce--marquee{% endif %}"
+    style="--fs: {{ s.text_size }}; --sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px; --announce-bg: {{ settings.color_announcement_bg }}; --announce-ink: {{ settings.color_announcement_text }}"
+    data-announce
+    data-layout="{{ s.layout | default: 'slider' }}"
+    data-speed="{{ s.speed | default: 5 }}"
+  >
+    <div class="sx-announce__track{% if s.layout == 'marquee' %} sx-marquee__track{% endif %}" style="--marquee-s: {{ section.blocks.size | times: 9 }}s">
+      {%- for block in section.blocks -%}
+        {%- assign bs = block.settings -%}
+        <div class="sx-announce__item{% if forloop.first %} is-active{% endif %}" data-announce-item {% render 'sx-target', s: bs %} {{ block.shopify_attributes }}>
+          {%- case block.type -%}
+            {%- when 'text' -%}
+              <div class="sx-rte">{{ bs.text }}</div>
+            {%- when 'message' -%}
+              {%- if settings.show_free_shipping_message or limit_cents > 0 -%}
+                {%- assign amount = remaining | money_without_trailing_zeros -%}
+                <span data-free-shipping data-limit="{{ limit_cents }}" data-message="{{ bs.message | escape }}" data-done="{{ settings.message | default: 'You qualify for free shipping' | escape }}">
+                  {%- if remaining > 0 -%}
+                    {{ bs.message | escape | replace: '||amount||', amount }}
+                  {%- else -%}
+                    {{ settings.message | default: 'You qualify for free shipping' | escape }}
+                  {%- endif -%}
+                </span>
+              {%- endif -%}
+            {%- when 'custom' -%}
+              {{ bs.text }}
+            {%- when 'icon_block' -%}
+              {%- render 'sx-icon', name: bs.icon_name, image: bs.icon_alt, color: bs.icon_color, size: bs.icon_alt_width -%}
+              <div class="sx-rte">{{ bs.text }}</div>
+          {%- endcase -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "settings": [
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Text size",
+      "min": 1,
+      "max": 15,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "slider",
+          "label": "Slider"
+        },
+        {
+          "value": "marquee",
+          "label": "Marquee"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Slider"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Autoplay speed",
+      "unit": "sec",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "paragraph",
+      "content": "Note: the transparent header setting will hide announcements placed beneath a transparent header.  For transparent header announcements, use the toolbar block of the header section."
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 4
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "name": "Text announcement",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p><strong>Make an announcement</strong> | More info</p>"
+        },
+        {
+          "type": "header",
+          "content": "Target page"
+        },
+        {
+          "id": "target_url_enabled",
+          "type": "checkbox",
+          "label": "Limit to specific page"
+        },
+        {
+          "id": "target_url",
+          "type": "url",
+          "label": "Targeted page"
+        },
+        {
+          "type": "header",
+          "content": "Target referrer"
+        },
+        {
+          "id": "target_referrer_enabled",
+          "type": "checkbox",
+          "label": "Limit to specific referrer path"
+        },
+        {
+          "id": "target_referrer",
+          "type": "text",
+          "label": "Targeted referrer"
+        },
+        {
+          "type": "header",
+          "content": "Target device"
+        },
+        {
+          "id": "target_device_enabled",
+          "type": "checkbox",
+          "label": "Limit to desktop or mobile"
+        },
+        {
+          "type": "select",
+          "id": "target_device",
+          "label": "Device ",
+          "default": "mobile",
+          "options": [
+            {
+              "value": "mobile",
+              "label": "Only show on mobile"
+            },
+            {
+              "value": "desktop",
+              "label": "Only show on desktop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "message",
+      "name": "Free shipping message",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "message",
+          "label": "Message",
+          "info": "Use ||amount|| to display progress towards free shipping.",
+          "default": "Spend ||amount|| more for free shipping"
+        },
+        {
+          "type": "paragraph",
+          "content": "Navigate to Theme settings > Cart > Free shipping message to set the amount."
+        },
+        {
+          "type": "header",
+          "content": "Target page"
+        },
+        {
+          "id": "target_url_enabled",
+          "type": "checkbox",
+          "label": "Limit to specific page"
+        },
+        {
+          "id": "target_url",
+          "type": "url",
+          "label": "Targeted page"
+        },
+        {
+          "type": "header",
+          "content": "Target referrer"
+        },
+        {
+          "id": "target_referrer_enabled",
+          "type": "checkbox",
+          "label": "Limit to specific referrer path"
+        },
+        {
+          "id": "target_referrer",
+          "type": "text",
+          "label": "Targeted referrer"
+        },
+        {
+          "type": "header",
+          "content": "Target device"
+        },
+        {
+          "id": "target_device_enabled",
+          "type": "checkbox",
+          "label": "Limit to desktop or mobile"
+        },
+        {
+          "type": "select",
+          "id": "target_device",
+          "label": "Device ",
+          "default": "mobile",
+          "options": [
+            {
+              "value": "mobile",
+              "label": "Only show on mobile"
+            },
+            {
+              "value": "desktop",
+              "label": "Only show on desktop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "custom",
+      "name": "Custom HTML",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Custom HTML</p>"
+        },
+        {
+          "type": "header",
+          "content": "Target page"
+        },
+        {
+          "id": "target_url_enabled",
+          "type": "checkbox",
+          "label": "Limit to specific page"
+        },
+        {
+          "id": "target_url",
+          "type": "url",
+          "label": "Targeted page"
+        },
+        {
+          "type": "header",
+          "content": "Target referrer"
+        },
+        {
+          "id": "target_referrer_enabled",
+          "type": "checkbox",
+          "label": "Limit to specific referrer path"
+        },
+        {
+          "id": "target_referrer",
+          "type": "text",
+          "label": "Targeted referrer"
+        },
+        {
+          "type": "header",
+          "content": "Target device"
+        },
+        {
+          "id": "target_device_enabled",
+          "type": "checkbox",
+          "label": "Limit to desktop or mobile"
+        },
+        {
+          "type": "select",
+          "id": "target_device",
+          "label": "Device ",
+          "default": "mobile",
+          "options": [
+            {
+              "value": "mobile",
+              "label": "Only show on mobile"
+            },
+            {
+              "value": "desktop",
+              "label": "Only show on desktop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "icon_block",
+      "name": "Icon column",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p><strong>Our pledge</strong> | Learn more</p>"
+        },
+        {
+          "type": "select",
+          "id": "icon_name",
+          "label": "Icon",
+          "default": "icon-leaf",
+          "options": [
+            {
+              "value": "icon-animal",
+              "label": "Animal"
+            },
+            {
+              "value": "icon-animal-paw",
+              "label": "Animal paw"
+            },
+            {
+              "value": "icon-award",
+              "label": "Award"
+            },
+            {
+              "value": "icon-basket-like",
+              "label": "Basket like"
+            },
+            {
+              "value": "icon-basket-return",
+              "label": "Basket return"
+            },
+            {
+              "value": "icon-cart-check",
+              "label": "Cart check"
+            },
+            {
+              "value": "icon-cart-message",
+              "label": "Cart message"
+            },
+            {
+              "value": "icon-chat",
+              "label": "Chat"
+            },
+            {
+              "value": "icon-dollar",
+              "label": "Dollar"
+            },
+            {
+              "value": "icon-earth",
+              "label": "Earth"
+            },
+            {
+              "value": "icon-email",
+              "label": "Email"
+            },
+            {
+              "value": "icon-gluten-free",
+              "label": "Gluten free"
+            },
+            {
+              "value": "icon-iron",
+              "label": "Iron"
+            },
+            {
+              "value": "icon-leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "icon-legal",
+              "label": "Legal"
+            },
+            {
+              "value": "icon-lock-card",
+              "label": "Lock card"
+            },
+            {
+              "value": "icon-lock-shield",
+              "label": "Lock shield"
+            },
+            {
+              "value": "icon-lock-window",
+              "label": "Lock window"
+            },
+            {
+              "value": "icon-payment",
+              "label": "Payment"
+            },
+            {
+              "value": "icon-phone",
+              "label": "Phone"
+            },
+            {
+              "value": "icon-rating",
+              "label": "Rating"
+            },
+            {
+              "value": "icon-star-rating",
+              "label": "Rating star"
+            },
+            {
+              "value": "icon-recycled",
+              "label": "Recycled"
+            },
+            {
+              "value": "icon-ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "icon-send",
+              "label": "Send"
+            },
+            {
+              "value": "icon-sewing-machine",
+              "label": "Sewing machine"
+            },
+            {
+              "value": "icon-shipment-world",
+              "label": "Shipment world"
+            },
+            {
+              "value": "icon-shipment",
+              "label": "Shipment"
+            },
+            {
+              "value": "icon-shoes",
+              "label": "Shoes"
+            },
+            {
+              "value": "icon-store",
+              "label": "Store"
+            },
+            {
+              "value": "icon-support-headphones",
+              "label": "Support headphones"
+            },
+            {
+              "value": "icon-thread",
+              "label": "Thread"
+            },
+            {
+              "value": "icon-truck",
+              "label": "Truck"
+            },
+            {
+              "value": "icon-washer",
+              "label": "Washer"
+            },
+            {
+              "value": "icon-water",
+              "label": "Water"
+            }
+          ]
+        },
+        {
+          "type": "color",
+          "id": "icon_color",
+          "label": "Icon color",
+          "default": "#AAAAAA"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_alt",
+          "label": "Alternative icon/image"
+        },
+        {
+          "type": "range",
+          "id": "icon_alt_width",
+          "min": 0,
+          "max": 200,
+          "step": 2,
+          "unit": "px",
+          "label": "Alternative image width",
+          "default": 18
+        },
+        {
+          "type": "header",
+          "content": "Target page"
+        },
+        {
+          "id": "target_url_enabled",
+          "type": "checkbox",
+          "label": "Limit to specific page"
+        },
+        {
+          "id": "target_url",
+          "type": "url",
+          "label": "Targeted page"
+        },
+        {
+          "type": "header",
+          "content": "Target referrer"
+        },
+        {
+          "id": "target_referrer_enabled",
+          "type": "checkbox",
+          "label": "Limit to specific referrer path"
+        },
+        {
+          "id": "target_referrer",
+          "type": "text",
+          "label": "Targeted referrer"
+        },
+        {
+          "type": "header",
+          "content": "Target device"
+        },
+        {
+          "id": "target_device_enabled",
+          "type": "checkbox",
+          "label": "Limit to desktop or mobile"
+        },
+        {
+          "type": "select",
+          "id": "target_device",
+          "label": "Device ",
+          "default": "mobile",
+          "options": [
+            {
+              "value": "mobile",
+              "label": "Only show on mobile"
+            },
+            {
+              "value": "desktop",
+              "label": "Only show on desktop"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
+  "class": "shopify-section-announce"
+}
+{% endschema %}

@@ -1,96 +1,529 @@
-{% comment %} Prototype: footer.site-footer (every page) {% endcomment %}
-<footer class="site-footer" data-section-id="{{ section.id }}">
+{% comment %}
+  Footer — the floating glass pill, plus the "info" sheet that holds every
+  footer block the live theme offers.
+
+  Pill      logo (footer_image / logo_max_limit), tagline, the links of the
+            first Link list block, social links (a second Link list such as
+            "socials", else the Social block / Theme settings → Social).
+  Sheet     all blocks as columns — link lists, newsletter, text, image, page,
+            social — and the Subfooter section below them. Opened by "Info"
+            in the pill and by the mobile menu.
+
+  menu_position   links before or after the brand
+  width           sheet columns: full width or page width
+  padding         space above / below the sheet columns
+  accordion_default (per block) → open or closed on phones
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign link_blocks = section.blocks | where: 'type', 'linklist'
+  assign pill_block = link_blocks | first
+  assign social_list_block = nil
+  for block in link_blocks
+    unless forloop.first
+      assign handle = block.settings.linklist.handle
+      if handle contains 'social' and social_list_block == nil
+        assign social_list_block = block
+      endif
+    endunless
+  endfor
+  assign inn_url = pages[settings.inn_page].url | default: blogs[settings.inn_blog].url
+-%}
+<footer class="site-footer{% if s.menu_position == 'right' %} menu--right{% endif %}" data-section-id="{{ section.id }}">
   <div class="footer-brand">
-    {%- if section.settings.logo -%}
-      <img class="footer-brand__logo" src="{{ section.settings.logo | image_url: width: 240 }}" alt="{{ shop.name | escape }}" width="{{ section.settings.logo.width }}" height="{{ section.settings.logo.height }}">
+    {%- if s.footer_image != blank -%}
+      <img class="footer-brand__logo footer-brand__logo--image" src="{{ s.footer_image | image_url: width: 600 }}" alt="{{ s.footer_image.alt | default: shop.name | escape }}" width="{{ s.footer_image.width }}" height="{{ s.footer_image.height }}" style="--logo-w: {{ s.logo_max_limit }}px" loading="lazy">
     {%- else -%}
       <img class="footer-brand__logo" src="{{ 'footer-logo.svg' | asset_url }}" alt="{{ shop.name | escape }}" width="600" height="600">
     {%- endif -%}
-    {%- if section.settings.tagline != blank -%}
-      <span class="footer-brand__tag">{{ section.settings.tagline }}</span>
+    {%- if s.tagline != blank -%}
+      <span class="footer-brand__tag">{{ s.tagline }}</span>
     {%- endif -%}
   </div>
   <nav class="footer-links" aria-label="Footer">
-    {%- for link in section.settings.menu.links -%}
+    {%- for link in pill_block.settings.linklist.links limit: 6 -%}
       <a href="{{ link.url }}">{{ link.title }}</a>
     {%- else -%}
       <a href="{{ routes.all_products_collection_url }}">Shop</a>
-      {%- assign inn_url = pages[settings.inn_page].url | default: blogs[settings.inn_blog].url -%}
       {%- if inn_url != blank -%}<a href="{{ inn_url }}">August Inn</a>{%- endif -%}
     {%- endfor -%}
   </nav>
-  {%- if section.settings.show_social -%}
-    {%- liquid
-      comment
-        Social links: the store's `socials` menu first (same source as the
-        live theme's footer), then Theme settings → Social as a fallback.
-      endcomment
-      assign social_menu = linklists[section.settings.social_menu]
-      assign socials = ''
-      if social_menu != blank and social_menu.links.size > 0
-        for link in social_menu.links
-          assign socials = socials | append: link.title | append: '|' | append: link.url | append: ','
-        endfor
-      else
-        if settings.social_instagram != blank
-          assign socials = socials | append: 'Instagram|' | append: settings.social_instagram | append: ','
-        endif
-        if settings.social_soundcloud != blank
-          assign socials = socials | append: 'SoundCloud|' | append: settings.social_soundcloud | append: ','
-        endif
-        if settings.social_spotify != blank
-          assign socials = socials | append: 'Spotify|' | append: settings.social_spotify | append: ','
-        endif
-        if settings.social_facebook != blank
-          assign socials = socials | append: 'Facebook|' | append: settings.social_facebook | append: ','
-        endif
-        if settings.social_twitter != blank
-          assign socials = socials | append: 'X|' | append: settings.social_twitter | append: ','
-        endif
-        if settings.social_vimeo != blank
-          assign socials = socials | append: 'Vimeo|' | append: settings.social_vimeo | append: ','
-        endif
-      endif
-      assign social_list = socials | split: ','
-    -%}
-    {%- if social_list.size > 0 -%}
-      <nav class="footer-links footer-links--social" aria-label="Social">
-        {%- for item in social_list -%}
-          {%- assign pair = item | split: '|' -%}
-          {%- if pair.size == 2 -%}<a href="{{ pair.last }}" target="_blank" rel="noopener">{{ pair.first }}</a>{%- endif -%}
-        {%- endfor -%}
-      </nav>
+  {%- capture socials -%}
+    {%- if social_list_block -%}
+      {%- for link in social_list_block.settings.linklist.links limit: 6 -%}
+        <a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.title }}</a>
+      {%- endfor -%}
+    {%- else -%}
+      {%- render 'sx-social' -%}
     {%- endif -%}
+  {%- endcapture -%}
+  {%- if socials != blank -%}
+    <nav class="footer-links footer-links--social" aria-label="Social">{{ socials }}</nav>
+  {%- endif -%}
+  {%- if section.blocks.size > 0 -%}
+    <button class="footer-more" type="button" data-sheet-open="footer-sheet" aria-haspopup="dialog">{{ s.more_label | default: 'Info' }}</button>
   {%- endif -%}
 </footer>
+
+<div class="sheet sheet--large footer-sheet" id="footer-sheet" data-sheet aria-labelledby="footer-sheet-title">
+  <div class="sheet__backdrop" data-sheet-close></div>
+  <div class="sheet__panel" data-sheet-panel>
+    <div class="sheet__grabber" aria-hidden="true"></div>
+    <header class="sheet__header">
+      <div>
+        <p class="sheet__eyebrow">{{ shop.name }}</p>
+        <h2 class="sheet__title" id="footer-sheet-title">{{ s.sheet_title | default: 'Info & help' }}</h2>
+      </div>
+      <button class="sheet__close" type="button" aria-label="Close" data-sheet-close>
+        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="sheet__body">
+      <div class="footer-sheet__grid {{ s.width }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+        {%- for block in section.blocks -%}
+          {%- assign bs = block.settings -%}
+          {%- case block.type -%}
+            {%- when 'linklist' -%}
+              {%- assign list = bs.linklist -%}
+              {%- if list.links.size > 0 -%}
+                <details class="footer-col" data-desktop-open{% if bs.accordion_default == 'accordion-is-open' %} open{% endif %} {{ block.shopify_attributes }}>
+                  <summary class="footer-col__title">{{ bs.title | default: list.title }}</summary>
+                  <nav class="footer-col__links">
+                    {%- for link in list.links -%}
+                      <a href="{{ link.url }}"{% if link.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ link.title }}</a>
+                    {%- endfor -%}
+                  </nav>
+                </details>
+              {%- endif -%}
+
+            {%- when 'newsletter' -%}
+              <div class="footer-col footer-col--news" style="--news-bg: {{ bs.background_color }}; --news-ink: {{ bs.text_color_value }}; --sx-ratio: {{ bs.wh_ratio }}" {{ block.shopify_attributes }}>
+                {%- if bs.show_image and bs.image != blank -%}
+                  <img src="{{ bs.image | image_url: width: 900 }}" alt="{{ bs.image.alt | escape }}" width="{{ bs.image.width }}" height="{{ bs.image.height }}" loading="lazy">
+                {%- endif -%}
+                {%- if bs.kicker != blank -%}<p class="footer-col__title">{{ bs.kicker }}</p>{%- endif -%}
+                {%- if bs.heading != blank -%}<h3 class="sx-title sx-fs sx-fs--tight" style="--fs: {{ bs.text_size | plus: 3 }}">{{ bs.heading }}</h3>{%- endif -%}
+                {%- if bs.richtext != blank -%}<div class="sx-rte sx-fs" style="--fs: {{ bs.text_size | plus: 2 }}">{{ bs.richtext }}</div>{%- endif -%}
+                {%- if bs.newsletter_enable -%}
+                  {%- render 'sx-newsletter', id: block.id, button: 'Join', button_color: 'btn--neutral', button_style: 'btn' -%}
+                  {%- if bs.recaptcha_enabled -%}<p class="footer-col__fine">{{ 'shopify.online_store.spam_detection.disclaimer_html' | t }}</p>{%- endif -%}
+                {%- endif -%}
+              </div>
+
+            {%- when 'text' -%}
+              <details class="footer-col" data-desktop-open{% if bs.accordion_default == 'accordion-is-open' %} open{% endif %} {{ block.shopify_attributes }}>
+                <summary class="footer-col__title">{{ bs.title | default: 'About' }}</summary>
+                <div class="sx-rte sx-fs" style="--fs: {{ bs.text_size }}">{{ bs.text }}</div>
+              </details>
+
+            {%- when 'image' -%}
+              <details class="footer-col footer-col--image" data-desktop-open{% if bs.accordion_default == 'accordion-is-open' %} open{% endif %} {{ block.shopify_attributes }}>
+                <summary class="footer-col__title">{{ bs.title | default: shop.name }}</summary>
+                {%- if bs.image != blank -%}
+                  {%- if bs.image_link != blank -%}<a href="{{ bs.image_link }}">{%- endif -%}
+                  <img src="{{ bs.image | image_url: width: 900 }}" alt="{{ bs.image.alt | escape }}" width="{{ bs.image.width }}" height="{{ bs.image.height }}" style="max-width: {{ bs.image_max_limit }}px" loading="lazy">
+                  {%- if bs.image_link != blank -%}</a>{%- endif -%}
+                {%- endif -%}
+              </details>
+
+            {%- when 'page' -%}
+              {%- assign footer_page = bs.page -%}
+              {%- if footer_page != blank -%}
+                <details class="footer-col" data-desktop-open{% if bs.accordion_default == 'accordion-is-open' %} open{% endif %} {{ block.shopify_attributes }}>
+                  <summary class="footer-col__title">{{ footer_page.title }}</summary>
+                  <div class="sx-rte">{{ footer_page.content }}</div>
+                </details>
+              {%- endif -%}
+
+            {%- when 'social' -%}
+              <div class="footer-col" {{ block.shopify_attributes }}>
+                {%- if bs.title != blank -%}<p class="sx-title sx-fs sx-fs--tight" style="--fs: {{ bs.text_size }}">{{ bs.title }}</p>{%- endif -%}
+                <div class="footer-social">{% render 'sx-social' %}</div>
+              </div>
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+      {%- comment %} The Subfooter section is moved in here by sections.js {% endcomment -%}
+      <div data-subfooter-slot></div>
+    </div>
+  </div>
+</div>
 
 {% schema %}
 {
   "name": "Footer",
-  "class": "shopify-section-footer",
+  "max_blocks": 6,
   "settings": [
-    { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Falls back to the August wordmark SVG." },
+    {
+      "type": "select",
+      "id": "menu_position",
+      "label": "Menu position",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "label": "Footer logo",
+      "type": "image_picker",
+      "id": "footer_image",
+      "info": "400 x 200px .png"
+    },
+    {
+      "type": "range",
+      "id": "logo_max_limit",
+      "min": 5,
+      "max": 495,
+      "step": 5,
+      "unit": "px",
+      "label": "Logo width",
+      "default": 120
+    },
+    {
+      "type": "header",
+      "content": "August — Footer bar",
+      "info": "The footer is a floating bar; every block also appears in the \"more\" sheet it opens."
+    },
     {
       "type": "text",
       "id": "tagline",
       "label": "Tagline",
-      "default": "Streetwear, sneakers, art & music — Madison, WI."
+      "default": "Madison, WI"
     },
     {
-      "type": "link_list",
-      "id": "menu",
-      "label": "Footer menu",
-      "default": "shop",
-      "info": "The live store's “shop” menu: Contact, Policies, Returns, Security."
+      "type": "text",
+      "id": "more_label",
+      "label": "More button label",
+      "default": "Info"
     },
-    { "type": "checkbox", "id": "show_social", "label": "Show social links", "default": true },
     {
-      "type": "link_list",
-      "id": "social_menu",
-      "label": "Social menu",
-      "default": "socials",
-      "info": "Falls back to Theme settings → Social when this menu is empty."
+      "type": "text",
+      "id": "sheet_title",
+      "label": "Sheet title",
+      "default": "Info & help"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper--full",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 50
     }
-  ]
+  ],
+  "blocks": [
+    {
+      "type": "linklist",
+      "name": "Link list",
+      "settings": [
+        {
+          "type": "link_list",
+          "id": "linklist",
+          "label": "Link list",
+          "default": "main-menu",
+          "info": "This menu won't show dropdown items"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "select",
+          "id": "accordion_default",
+          "label": "Mobile accordion",
+          "default": "",
+          "options": [
+            {
+              "value": "accordion-is-open",
+              "label": "Open by default"
+            },
+            {
+              "value": "",
+              "label": "Closed by default"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_image",
+          "label": "Show image",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "range",
+          "id": "wh_ratio",
+          "min": 0.5,
+          "max": 5,
+          "step": 0.1,
+          "unit": ":1",
+          "label": "Image scaling ratio",
+          "info": "Tall to wide",
+          "default": 2
+        },
+        {
+          "type": "header",
+          "content": "Newsletter"
+        },
+        {
+          "type": "checkbox",
+          "id": "newsletter_enable",
+          "label": "Show newsletter",
+          "info": "Subscribers are under 'Accepts Marketing' in your [customer admin](/admin/customers).",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "recaptcha_enabled",
+          "label": "Recaptcha enabled",
+          "info": "[Show Google terms](/admin/online_store/preferences)",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Text"
+        },
+        {
+          "id": "kicker",
+          "type": "text",
+          "label": "Kicker"
+        },
+        {
+          "id": "heading",
+          "type": "text",
+          "label": "Title",
+          "default": "Exclusive offers straight to your inbox"
+        },
+        {
+          "id": "richtext",
+          "type": "richtext",
+          "label": "Text",
+          "default": "<p>Join to get special offers, free giveaways, and once-in-a-lifetime deals.</p>"
+        },
+        {
+          "type": "range",
+          "id": "text_size",
+          "label": "Text size",
+          "min": 1,
+          "max": 15,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "type": "header",
+          "content": "Colors"
+        },
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "Background color",
+          "default": "#f7f7f7"
+        },
+        {
+          "type": "color",
+          "id": "text_color_value",
+          "label": "Text color",
+          "default": "#656565"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Text column"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Share store details, promotions, or brand content with your customers.</p>"
+        },
+        {
+          "type": "range",
+          "id": "text_size",
+          "label": "Text size",
+          "min": 1,
+          "max": 15,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "type": "select",
+          "id": "accordion_default",
+          "label": "Mobile accordion",
+          "default": "",
+          "options": [
+            {
+              "value": "accordion-is-open",
+              "label": "Open by default"
+            },
+            {
+              "value": "",
+              "label": "Closed by default"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Image column"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "range",
+          "id": "image_max_limit",
+          "min": 10,
+          "max": 900,
+          "step": 10,
+          "unit": "px",
+          "label": "Max width",
+          "default": 300
+        },
+        {
+          "type": "url",
+          "id": "image_link",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "accordion_default",
+          "label": "Mobile accordion",
+          "default": "",
+          "options": [
+            {
+              "value": "accordion-is-open",
+              "label": "Open by default"
+            },
+            {
+              "value": "",
+              "label": "Closed by default"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "page",
+      "name": "Page",
+      "settings": [
+        {
+          "id": "page",
+          "type": "page",
+          "label": "Page"
+        },
+        {
+          "type": "select",
+          "id": "accordion_default",
+          "label": "Mobile accordion",
+          "default": "",
+          "options": [
+            {
+              "value": "accordion-is-open",
+              "label": "Open by default"
+            },
+            {
+              "value": "",
+              "label": "Closed by default"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "social",
+      "name": "Social",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Stay in touch."
+        },
+        {
+          "type": "range",
+          "id": "text_size",
+          "label": "Text size",
+          "min": 1,
+          "max": 15,
+          "step": 1,
+          "default": 8
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "footer"
+    ]
+  },
+  "class": "shopify-section-footer"
 }
 {% endschema %}

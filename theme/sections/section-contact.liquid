@@ -1,0 +1,573 @@
+{% comment %}
+  Contact form — build the form from blocks.
+
+  title · alignment · button size / color / style · text color · background ·
+  width · padding.
+  Blocks: email · message · text line · text area · telephone · heading ·
+  spacer (with optional line) · checkbox · select (six options) · radio
+  buttons (six options).
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign form_id = 'contact-' | append: section.id
+-%}
+<div class="sx {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }} {{ s.text_color }}">
+    {%- if s.title != blank -%}<h2 class="sx-title sx-t {{ s.align_text }}">{{ s.title }}</h2>{%- endif -%}
+    {%- form 'contact', id: form_id, class: 'sx-form' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="sx-form__status" role="status">Thanks — we got your message and will be in touch.</p>
+      {%- endif -%}
+      {%- if form.errors -%}
+        <div class="sx-form__status sx-form__status--error" role="alert">{{ form.errors | default_errors }}</div>
+      {%- endif -%}
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign bs = block.settings
+          assign field_id = form_id | append: '-' | append: block.id
+          assign field_name = bs.title | strip_html | escape
+        -%}
+        {%- case block.type -%}
+          {%- when 'email' -%}
+            <label class="sx-form__field" for="{{ field_id }}" {{ block.shopify_attributes }}>
+              <span class="sx-form__label">{{ bs.title }}</span>
+              <input id="{{ field_id }}" type="email" name="contact[email]" value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}" autocomplete="email" autocapitalize="off" required>
+            </label>
+          {%- when 'body' -%}
+            <label class="sx-form__field" for="{{ field_id }}" {{ block.shopify_attributes }}>
+              <span class="sx-form__label">{{ bs.title }}</span>
+              <textarea id="{{ field_id }}" name="contact[body]" rows="6" required>{{ form.body }}</textarea>
+            </label>
+          {%- when 'text' -%}
+            <label class="sx-form__field" for="{{ field_id }}" {{ block.shopify_attributes }}>
+              <span class="sx-form__label">{{ bs.title }}</span>
+              <input id="{{ field_id }}" type="text" name="contact[{{ field_name }}]">
+            </label>
+          {%- when 'textarea' -%}
+            <label class="sx-form__field" for="{{ field_id }}" {{ block.shopify_attributes }}>
+              <span class="sx-form__label">{{ bs.title }}</span>
+              <textarea id="{{ field_id }}" name="contact[{{ field_name }}]" rows="4"></textarea>
+            </label>
+          {%- when 'telephone' -%}
+            <label class="sx-form__field" for="{{ field_id }}" {{ block.shopify_attributes }}>
+              <span class="sx-form__label">{{ bs.title }}</span>
+              <input id="{{ field_id }}" type="tel" name="contact[phone]" autocomplete="tel" pattern="[0-9\-\+\s\(\)]*">
+            </label>
+          {%- when 'form_heading' -%}
+            <h3 class="sx-form__heading" {{ block.shopify_attributes }}>{{ bs.title }}</h3>
+          {%- when 'spacer' -%}
+            <div class="sx-form__spacer{% if bs.line %} has-line{% endif %}" aria-hidden="true" {{ block.shopify_attributes }}></div>
+          {%- when 'checkbox' -%}
+            <label class="sx-form__check" for="{{ field_id }}" {{ block.shopify_attributes }}>
+              <input type="hidden" name="contact[{{ field_name }}]" value="No">
+              <input id="{{ field_id }}" type="checkbox" name="contact[{{ field_name }}]" value="Yes">
+              <span>{{ bs.title }}</span>
+            </label>
+          {%- when 'select' -%}
+            {%- assign option_labels = '' | append: bs.label_one | append: '||' | append: bs.label_two | append: '||' | append: bs.label_three | append: '||' | append: bs.label_four | append: '||' | append: bs.label_five | append: '||' | append: bs.label_six | split: '||' -%}
+            <label class="sx-form__field" for="{{ field_id }}" {{ block.shopify_attributes }}>
+              <span class="sx-form__label">{{ bs.title }}</span>
+              <select id="{{ field_id }}" name="contact[{{ field_name }}]">
+                {%- for option_label in option_labels -%}
+                  {%- if option_label != blank -%}<option value="{{ option_label | escape }}">{{ option_label }}</option>{%- endif -%}
+                {%- endfor -%}
+              </select>
+            </label>
+          {%- when 'radio' -%}
+            {%- assign option_labels = '' | append: bs.label_one | append: '||' | append: bs.label_two | append: '||' | append: bs.label_three | append: '||' | append: bs.label_four | append: '||' | append: bs.label_five | append: '||' | append: bs.label_six | split: '||' -%}
+            <fieldset class="sx-form__field" {{ block.shopify_attributes }}>
+              <legend class="sx-form__label">{{ bs.title }}</legend>
+              <div class="sx-form__radios">
+                {%- for option_label in option_labels -%}
+                  {%- if option_label != blank -%}
+                    <label class="sx-form__radio"><input type="radio" name="contact[{{ field_name }}]" value="{{ option_label | escape }}"> {{ option_label }}</label>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            </fieldset>
+        {%- endcase -%}
+      {%- endfor -%}
+      <div class="sx-btns sx-t {{ s.align_text }}">
+        {%- render 'sx-button', label: 'Send', tag: 'button', type: 'submit', size: s.button_size, color: s.button_color, style: s.button_style -%}
+      </div>
+    {%- endform -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Contact form",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title"
+    },
+    {
+      "type": "select",
+      "id": "align_text",
+      "label": "Title alignment",
+      "default": "text-left",
+      "options": [
+        {
+          "value": "text-left",
+          "label": "Left"
+        },
+        {
+          "value": "text-center",
+          "label": "Centered"
+        },
+        {
+          "value": "text-right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "select",
+      "id": "button_size",
+      "label": "Size",
+      "default": "btn--large",
+      "options": [
+        {
+          "value": "btn--small",
+          "label": "Small button"
+        },
+        {
+          "value": "btn--medium",
+          "label": "Medium button"
+        },
+        {
+          "value": "btn--large",
+          "label": "Large button"
+        },
+        {
+          "value": "btn--long",
+          "label": "Long button"
+        },
+        {
+          "value": "btn--large btn--full",
+          "label": "Full width button"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "button_color",
+      "label": "Color",
+      "default": "btn--neutral",
+      "options": [
+        {
+          "value": "btn--primary",
+          "label": "Bright accent"
+        },
+        {
+          "value": "btn--secondary",
+          "label": "Secondary accent"
+        },
+        {
+          "value": "btn--neutral",
+          "label": "Text color"
+        },
+        {
+          "value": "btn--black",
+          "label": "Black"
+        },
+        {
+          "value": "btn--white",
+          "label": "White"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "btn--outline",
+      "options": [
+        {
+          "value": "btn",
+          "label": "Solid button"
+        },
+        {
+          "value": "btn--soft",
+          "label": "Soft button"
+        },
+        {
+          "value": "btn--outline",
+          "label": "Outlined button"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "select",
+      "id": "text_color",
+      "label": "Text",
+      "default": "text--neutral",
+      "options": [
+        {
+          "value": "text--neutral",
+          "label": "Normal text"
+        },
+        {
+          "value": "text--white",
+          "label": "White"
+        },
+        {
+          "value": "text--primary",
+          "label": "Primary accent"
+        },
+        {
+          "value": "text--secondary",
+          "label": "Secondary accent"
+        },
+        {
+          "value": "text--black",
+          "label": "Black"
+        },
+        {
+          "value": "text--invert--primary",
+          "label": "Primary dark accent"
+        },
+        {
+          "value": "text--invert--secondary",
+          "label": "Secondary dark accent"
+        },
+        {
+          "value": "text--invert",
+          "label": "Inverted text color"
+        },
+        {
+          "value": "text--bright--primary",
+          "label": "Primary bright accent"
+        },
+        {
+          "value": "text--bright--secondary",
+          "label": "Secondary bright accent"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "bg",
+      "label": "Background",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper--narrow",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "email",
+      "name": "Email",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Label",
+          "default": "Email"
+        }
+      ]
+    },
+    {
+      "type": "body",
+      "name": "Message",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "title",
+          "label": "Label",
+          "default": "Message"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text line",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Label",
+          "default": "Full Name",
+          "info": "Example: Full Name"
+        }
+      ]
+    },
+    {
+      "type": "textarea",
+      "name": "Text area",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "title",
+          "label": "Label",
+          "default": "Enter your message",
+          "info": "Example: Enter your message"
+        }
+      ]
+    },
+    {
+      "type": "telephone",
+      "name": "Telephone",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Label",
+          "default": "Phone Number",
+          "info": "Example: Phone Number"
+        }
+      ]
+    },
+    {
+      "type": "form_heading",
+      "name": "Heading",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Heading",
+          "info": "Use to break up longer forms"
+        }
+      ]
+    },
+    {
+      "type": "spacer",
+      "name": "Spacer",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "line",
+          "label": "Show line",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "name": "Single checkbox",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Label",
+          "default": "Checkbox option",
+          "info": "Example: Subscribe to newsletter"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "Select dropdown",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Select an option",
+          "info": "Example: Choose a delivery location"
+        },
+        {
+          "type": "header",
+          "content": "Include up to six options",
+          "info": "Options with blank text will not appear."
+        },
+        {
+          "type": "text",
+          "id": "label_one",
+          "default": "Option one",
+          "label": "Option one"
+        },
+        {
+          "type": "text",
+          "id": "label_two",
+          "default": "Option two",
+          "label": "Option two"
+        },
+        {
+          "type": "text",
+          "id": "label_three",
+          "default": "Option three",
+          "label": "Option three"
+        },
+        {
+          "type": "text",
+          "id": "label_four",
+          "default": "Option four",
+          "label": "Option four"
+        },
+        {
+          "type": "text",
+          "id": "label_five",
+          "default": "Option five",
+          "label": "Option five"
+        },
+        {
+          "type": "text",
+          "id": "label_six",
+          "default": "Option six",
+          "label": "Option six"
+        }
+      ]
+    },
+    {
+      "type": "radio",
+      "name": "Radio buttons",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Pick an option"
+        },
+        {
+          "type": "header",
+          "content": "Include up to six options",
+          "info": "Leave option text blank to exclude"
+        },
+        {
+          "type": "text",
+          "id": "label_one",
+          "default": "Option one",
+          "label": "Option one"
+        },
+        {
+          "type": "text",
+          "id": "label_two",
+          "default": "Option two",
+          "label": "Option two"
+        },
+        {
+          "type": "text",
+          "id": "label_three",
+          "label": "Option three"
+        },
+        {
+          "type": "text",
+          "id": "label_four",
+          "label": "Option four"
+        },
+        {
+          "type": "text",
+          "id": "label_five",
+          "label": "Option five"
+        },
+        {
+          "type": "text",
+          "id": "label_six",
+          "label": "Option six"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact form",
+      "category": "Text",
+      "blocks": [
+        {
+          "type": "text"
+        },
+        {
+          "type": "email"
+        },
+        {
+          "type": "body"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

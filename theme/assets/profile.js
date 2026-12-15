@@ -688,6 +688,20 @@ document.addEventListener("DOMContentLoaded", () => {
   const applyEverythingHero = () => {
     const page = document.querySelector(".page--home");
     if (!page) return;
+    // Theme: the home is curated in the editor (collections chosen per
+    // section, rendered by Liquid). Never repaint it from the JS catalog —
+    // only tag what is there for swipe. `data-home-curated` on the intro
+    // names the layout it wants ("everything" grid or "hero" mosaic).
+    const curated = page.querySelector("[data-home-curated]");
+    const liveTheme = !!(window.AugustBootstrap && window.AugustBootstrap.live);
+    if (curated || liveTheme) {
+      page.setAttribute(
+        "data-home-mode",
+        (curated && curated.getAttribute("data-home-curated")) || "everything"
+      );
+      tagSwipeCards(page);
+      return;
+    }
     page.setAttribute("data-home-mode", "everything");
 
     const products = availability();
@@ -804,10 +818,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const gridTitle = document.querySelector(".home-grid__title");
     if (gridTitle) gridTitle.textContent = `Your feed — ${label.toLowerCase()}`;
 
+    // Theme: the feed shelf ships hidden inside the intro ([data-feed-only])
+    // and only appears for signed-in shoppers with a feed switched on.
+    document.querySelectorAll("[data-feed-only]").forEach((el) => {
+      el.hidden = false;
+    });
     const shelfTitle = document.querySelector(".home-statement__title");
     const shelfGrid = document.querySelector(".home-statement__grid");
     if (shelfTitle && shelfGrid) {
-      shelfTitle.textContent = "More of your feed";
+      shelfTitle.textContent = tiles.length ? "More of your feed" : `Your feed — ${label.toLowerCase()}`;
       const pool = items.slice(tiles.length).concat(items);
       const cards = [...shelfGrid.querySelectorAll(".product-card")];
       cards.forEach((card, i) => paintProductCard(card, pool[i % pool.length]));

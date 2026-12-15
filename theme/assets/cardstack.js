@@ -1,15 +1,41 @@
-/* August — 3D Card Stack Controller (v4)
-   Live-drag + rubber-band + spring release + progressive parallax + haptic. */
+/* August — 3D Card Stack Controller (v5)
+   Live-drag + rubber-band + spring release + progressive parallax + haptic.
+
+   v5: the stack is re-entrant. Cards are whatever [data-card] elements sit in
+   the stack right now (the Shopify theme composes them from sections), dots
+   are generated when the dot bar is empty, and window.AugustCardStack exposes
+   goTo / refresh so the theme editor can jump to a card and re-collect after
+   a section re-renders. The static prototype (fixed cards + dots) is
+   unchanged. */
 document.addEventListener("DOMContentLoaded", () => {
   const stack = document.querySelector("[data-card-stack]");
   if (!stack) return;
 
-  const cards = [...stack.querySelectorAll("[data-card]")];
+  let cards = [...stack.querySelectorAll("[data-card]")];
   // Dots live outside .card-stack (which has overflow:hidden) so they can
   // render in the gap below the card on desktop. Search from .page instead.
   const dotsContainer = stack.parentElement || document;
   const dotsBar = dotsContainer.querySelector("[data-card-dots]");
-  const dots = [...dotsContainer.querySelectorAll("[data-dot]")];
+  // An empty dot bar (theme) is filled from the cards; a hand-written one
+  // (prototype) is left alone.
+  const autoDots = !!dotsBar && (dotsBar.hasAttribute("data-dots-auto") || !dotsBar.querySelector("[data-dot]"));
+  const buildDots = () => {
+    if (!dotsBar || !autoDots) return;
+    dotsBar.setAttribute("data-dots-auto", "");
+    dotsBar.innerHTML = cards
+      .map((c, i) => {
+        const label = (c.getAttribute("data-card-label") || "Card " + (i + 1)).replace(/"/g, "&quot;");
+        return `<button class="card-stack__dot" type="button" data-dot="${i}" data-tone="${i % 5}" aria-label="${label}"></button>`;
+      })
+      .join("");
+    dotsBar.hidden = cards.length < 2;
+  };
+  const indexCards = () => cards.forEach((c, i) => c.setAttribute("data-card", String(i)));
+  if (autoDots) {
+    indexCards();
+    buildDots();
+  }
+  let dots = [...dotsContainer.querySelectorAll("[data-dot]")];
 
   /* Dots rest small + translucent; swell while the stack or a card is scrolling. */
   let restTimer = 0;
@@ -21,10 +47,19 @@ document.addEventListener("DOMContentLoaded", () => {
       dotsBar.classList.remove("is-awake");
     }, 1100);
   };
-  const total = cards.length;
+  let total = cards.length;
   if (!total) return;
 
   let active = 0;
+  /* The AUX card: marked by the theme, last card in the prototype. */
+  const radioIndex = () => {
+    const i = cards.findIndex((c) => c.classList.contains("card-stack__card--radio"));
+    return i >= 0 ? i : total - 1;
+  };
+  const MEMORY_KEY = "august:card";
+  const remember = () => {
+    try { sessionStorage.setItem(MEMORY_KEY, String(active)); } catch {}
+  };
   let animating = false;
   let queued = null;
   const LOCK_MS = 380;
@@ -110,7 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelector('.tabbar a[href="index.html"]');
   const syncTabs = () => {
     if (!tabRadio) return;
-    const onAux = active === total - 1;
+    const onAux = active === radioIndex();
     tabRadio.classList.toggle("is-active", onAux);
     tabShop?.classList.toggle("is-active", !onAux);
   };
@@ -134,6 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const prev = active;
     active = target;
+    remember();
     animating = true;
     haptic(12);
     absorbMomentum(cards[target]);
@@ -447,52 +483,58 @@ document.addEventListener("DOMContentLoaded", () => {
      is at its top/bottom edge, a continued swipe flips the card
      instead of dead-ending — no more tapping dots to advance. */
   const EDGE_SWIPE = 56; // px past the edge before the card flips
-  stack.querySelectorAll("[data-card-scroll]").forEach((scroller) => {
-    scroller.addEventListener("scroll", wakeDots, { passive: true });
-    let startTouchY = 0;
-    let atTopAtStart = false;
-    let atBottomAtStart = false;
-    let consumed = false;
+  // Delegated, so scrollers that arrive later (theme editor re-renders,
+  // composed flow cards) behave the same. `scroll` does not bubble — capture.
+  stack.addEventListener("scroll", wakeDots, { passive: true, capture: true });
+  let touchScroller = null;
+  let startTouchY = 0;
+  let atTopAtStart = false;
+  let atBottomAtStart = false;
+  let consumed = false;
 
-    scroller.addEventListener(
-      "touchstart",
-      (e) => {
-        startTouchY = e.touches[0].clientY;
-        atTopAtStart = scroller.scrollTop <= 1;
-        atBottomAtStart = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
-        consumed = false;
-      },
-      { passive: true }
-    );
+  stack.addEventListener(
+    "touchstart",
+    (e) => {
+      touchScroller = e.target.closest ? e.target.closest("[data-card-scroll]") : null;
+      if (!touchScroller) return;
+      startTouchY = e.touches[0].clientY;
+      atTopAtStart = touchScroller.scrollTop <= 1;
+      atBottomAtStart =
+        touchScroller.scrollTop + touchScroller.clientHeight >= touchScroller.scrollHeight - 2;
+      consumed = false;
+    },
+    { passive: true }
+  );
 
-    scroller.addEventListener(
-      "touchmove",
-      (e) => {
-        if (isAbsorbing()) {
-          e.preventDefault();
-          return;
-        }
-        if (consumed || animating) return;
-        const dy = e.touches[0].clientY - startTouchY;
-        const atTop = scroller.scrollTop <= 1;
-        const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+  stack.addEventListener(
+    "touchmove",
+    (e) => {
+      const scroller = touchScroller;
+      if (!scroller) return;
+      if (isAbsorbing()) {
+        e.preventDefault();
+        return;
+      }
+      if (consumed || animating) return;
+      const dy = e.touches[0].clientY - startTouchY;
+      const atTop = scroller.scrollTop <= 1;
+      const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
 
-        // Swipe up while pinned to the bottom → next card
-        if (dy < -EDGE_SWIPE && atBottom && atBottomAtStart) {
-          consumed = true;
-          e.preventDefault();
-          next();
-        }
-        // Swipe down while pinned to the top → previous card
-        else if (dy > EDGE_SWIPE && atTop && atTopAtStart) {
-          consumed = true;
-          e.preventDefault();
-          prev();
-        }
-      },
-      { passive: false }
-    );
-  });
+      // Swipe up while pinned to the bottom → next card
+      if (dy < -EDGE_SWIPE && atBottom && atBottomAtStart) {
+        consumed = true;
+        e.preventDefault();
+        next();
+      }
+      // Swipe down while pinned to the top → previous card
+      else if (dy > EDGE_SWIPE && atTop && atTopAtStart) {
+        consumed = true;
+        e.preventDefault();
+        prev();
+      }
+    },
+    { passive: false }
+  );
 
   /* ── Keyboard ──────────────────────────────────────────── */
   window.addEventListener("keydown", (e) => {
@@ -503,11 +545,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* ── Dots ──────────────────────────────────────────────── */
-  dots.forEach((dot) => {
-    dot.addEventListener("click", () => {
-      const idx = Number(dot.getAttribute("data-dot"));
-      goTo(idx, idx > active ? 1 : -1);
-    });
+  (dotsBar || dotsContainer).addEventListener("click", (e) => {
+    const dot = e.target.closest ? e.target.closest("[data-dot]") : null;
+    if (!dot) return;
+    const idx = Number(dot.getAttribute("data-dot"));
+    goTo(idx, idx > active ? 1 : -1);
   });
 
   /* ── Tab bar jumps (Radio → AUX card, Shop → home card) ── */
@@ -517,13 +559,55 @@ document.addEventListener("DOMContentLoaded", () => {
       const raw = el.getAttribute("data-card-jump");
       // "last" = the AUX card regardless of how many brand cards the
       // theme editor adds between home and radio.
-      const idx = raw === "last" ? total - 1 : Number(raw);
+      const idx = raw === "last" ? radioIndex() : Number(raw);
       goTo(idx, idx > active ? 1 : -1);
     });
   });
 
   /* ── Init ──────────────────────────────────────────────── */
   // Arriving via index.html#radio (Radio tab on other pages) → open AUX directly
-  if (location.hash === "#radio") active = total - 1;
+  if (location.hash === "#radio") active = radioIndex();
+  else if (window.Shopify && window.Shopify.designMode) {
+    // Theme editor reloads the preview on some changes — come back to the
+    // card staff were editing instead of the first one.
+    try {
+      const saved = Number(sessionStorage.getItem(MEMORY_KEY));
+      if (saved > 0 && saved < total) active = saved;
+    } catch {}
+  }
   renderAll();
+
+  /* ── Public handle (theme editor, sections.js) ─────────── */
+  window.AugustCardStack = {
+    get active() { return active; },
+    get total() { return total; },
+    goTo: (idx) => {
+      if (typeof idx !== "number" || Number.isNaN(idx)) return;
+      goTo(idx, idx >= active ? 1 : -1);
+    },
+    next,
+    prev,
+    indexOf: (el) => {
+      const card = el && el.closest ? el.closest("[data-card]") : null;
+      return card ? cards.indexOf(card) : -1;
+    },
+    /* Re-collect cards after the DOM changed (a section re-rendered). */
+    refresh: () => {
+      const current = cards[active];
+      cards = [...stack.querySelectorAll("[data-card]")];
+      total = cards.length;
+      if (!total) return;
+      const kept = cards.indexOf(current);
+      active = kept >= 0 ? kept : Math.min(active, total - 1);
+      animating = false;
+      queued = null;
+      if (autoDots) {
+        indexCards();
+        buildDots();
+      }
+      dots = [...dotsContainer.querySelectorAll("[data-dot]")];
+      renderAll();
+      remember();
+    },
+  };
 });

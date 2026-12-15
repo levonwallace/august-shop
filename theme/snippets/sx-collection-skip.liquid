@@ -1,0 +1,24 @@
+{%- comment -%}
+  Outputs "skip" when a collection is hidden from "all collections" lists by
+  Theme settings → Advanced (exact handles, or handles containing a word).
+
+  {%- capture skip -%}{%- render 'sx-collection-skip', handle: collection.handle -%}{%- endcapture -%}
+{%- endcomment -%}
+{%- liquid
+  assign out = ''
+  assign strict = settings.exclude_collections_strict | split: ','
+  for term in strict
+    assign term_clean = term | strip
+    if term_clean != blank and handle == term_clean
+      assign out = 'skip'
+    endif
+  endfor
+  assign loose = settings.exclude_collections_contain | split: ','
+  for term in loose
+    assign term_clean = term | strip
+    if term_clean != blank and handle contains term_clean
+      assign out = 'skip'
+    endif
+  endfor
+  echo out
+-%}

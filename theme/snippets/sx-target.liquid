@@ -1,0 +1,10 @@
+{% comment %}
+  Targeting attributes shared by announcement and popup blocks (the live
+  theme's "Target page / referrer / device" controls). sections.js reads
+  them and hides blocks that don't match the visitor.
+
+  <div {% render 'sx-target', s: block.settings %}>
+{% endcomment %}
+{%- if s.target_url_enabled and s.target_url != blank %} data-target-url="{{ s.target_url | escape }}"{% endif -%}
+{%- if s.target_referrer_enabled and s.target_referrer != blank %} data-target-referrer="{{ s.target_referrer | escape }}"{% endif -%}
+{%- if s.target_device_enabled %} data-target-device="{{ s.target_device }}"{% endif -%}

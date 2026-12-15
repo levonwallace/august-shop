@@ -1,0 +1,196 @@
+{% comment %}
+  Product grid — a titled grid from one collection.
+
+  On the card-stack home a grid alone on its card is sized to fit the card:
+  up to two rows on desktop (more rows scroll inside the card), the first
+  row's products on phones and on windows too short for two rows.
+
+  title · collection · products per row (desktop) × rows · mobile layout
+  (one or two per row) · background palette · "View all" button ·
+  width · padding.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign shelf = s.collection
+  assign limit = s.grid | times: s.rows
+-%}
+<div class="sx sx-shelf sx-shelf--fit {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px; --shelf-cols: {{ s.grid }}; --shelf-rows-set: {{ s.rows | at_most: 2 }}">
+  <div class="sx-w {{ s.width }}">
+    {%- if s.title != blank -%}
+      <div class="sx-head">
+        <h2 class="sx-title sx-shelf__title">{{ s.title }}</h2>
+        {%- if shelf != blank -%}
+          <a class="sx-head__link{% if s.show_view_all %} sx-head__link--card{% endif %}" href="{{ shelf.url }}">View all →</a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if shelf != blank and shelf.products.size > 0 -%}
+      <div class="sx-row sx-shelf__grid" data-shelf style="--cols-d: {{ s.grid }}; --cols-t: {{ s.grid | at_most: 3 }}; --cols-m: {{ s.grid_mobile | default: 2 }}">
+        {%- for product in shelf.products limit: limit -%}
+          {%- assign card_class = '' -%}
+          {%- if forloop.index > s.grid -%}{%- assign card_class = 'sx-shelf__extra' -%}{%- endif -%}
+          {%- render 'product-card', product: product, class: card_class -%}
+        {%- endfor -%}
+      </div>
+      {%- if s.show_view_all -%}
+        <div class="sx-viewall">
+          {%- render 'sx-button', label: 'View all', url: shelf.url, color: 'btn--neutral', style: 'btn--outline' -%}
+        </div>
+      {%- endif -%}
+      {% render 'catalog-json', products: shelf.products, limit: limit, lite: true %}
+    {%- else -%}
+      <p class="sx-empty">{% if shelf == blank %}Choose a collection for this grid in the theme editor.{% else %}No products in {{ shelf.title }} yet.{% endif %}</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product grid",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Featured Products"
+    },
+    {
+      "id": "collection",
+      "type": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "grid",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "label": "Products per row (desktop)",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "rows",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "label": "Number of rows (desktop)",
+      "default": 1
+    },
+    {
+      "type": "select",
+      "id": "grid_mobile",
+      "label": "Mobile layout",
+      "options": [
+        {
+          "value": "1",
+          "label": "One product per row"
+        },
+        {
+          "value": "2",
+          "label": "Two products per row"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "select",
+      "id": "bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show 'View all' button",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product grid",
+      "category": "Collection"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

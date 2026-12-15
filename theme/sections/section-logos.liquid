@@ -1,0 +1,228 @@
+{% comment %}
+  Logo list.
+
+  title · background · marquee on/off + speed · width · padding.
+  Blocks: logo image · link · open in new tab · width · spacing.
+{% endcomment %}
+{%- assign s = section.settings -%}
+{%- capture logos -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign bs = block.settings
+      assign logo_tag = 'span'
+      if bs.link != blank
+        assign logo_tag = 'a'
+      endif
+    -%}
+    <{{ logo_tag }} class="sx-logos__item"{% if bs.link != blank %} href="{{ bs.link }}"{% if bs.new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}{% endif %} style="--logo-w: {{ bs.width }}px; --logo-gap: {{ bs.spacing | divided_by: 2 }}px" {{ block.shopify_attributes }}>
+      {%- if bs.image != blank -%}
+        <img src="{{ bs.image | image_url: width: 600 }}" alt="{{ bs.image.alt | escape }}" width="{{ bs.image.width }}" height="{{ bs.image.height }}" loading="lazy">
+      {%- else -%}
+        {{ 'logo' | placeholder_svg_tag }}
+      {%- endif -%}
+    </{{ logo_tag }}>
+  {%- endfor -%}
+{%- endcapture -%}
+<div class="sx {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    {%- if s.title != blank -%}
+      <div class="sx-head sx-head--center"><h2 class="sx-kicker">{{ s.title }}</h2></div>
+    {%- endif -%}
+    {%- if s.enable_marquee and section.blocks.size > 0 -%}
+      <div class="sx-marquee" style="--marquee-s: {{ 62 | minus: s.marquee_speed | times: section.blocks.size | divided_by: 4 | at_least: 8 }}s" data-marquee>
+        <div class="sx-marquee__track sx-logos">{{ logos }}{{ logos }}<span class="sx-marquee__dup sx-logos" aria-hidden="true">{{ logos }}{{ logos }}</span></div>
+      </div>
+    {%- else -%}
+      <div class="sx-logos">{{ logos }}</div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Logo list",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Logo list"
+    },
+    {
+      "type": "select",
+      "id": "bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Marquee"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_marquee",
+      "label": "Enable animated marquee",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "marquee_speed",
+      "label": "Marquee animation speed",
+      "unit": "s",
+      "min": 2,
+      "max": 60,
+      "step": 1,
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper--none",
+      "options": [
+        {
+          "value": "wrapper--none",
+          "label": "Full width"
+        },
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "logo_image",
+      "name": "Logo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "640 x 640px .png recommended"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Optional"
+        },
+        {
+          "type": "checkbox",
+          "id": "new_tab",
+          "label": "Open in new window",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "width",
+          "label": "Width",
+          "unit": "px",
+          "min": 50,
+          "max": 300,
+          "step": 5,
+          "default": 140
+        },
+        {
+          "type": "range",
+          "id": "spacing",
+          "label": "Spacing",
+          "unit": "px",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 50
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Logo list",
+      "category": "Image",
+      "blocks": [
+        {
+          "type": "logo_image"
+        },
+        {
+          "type": "logo_image"
+        },
+        {
+          "type": "logo_image"
+        },
+        {
+          "type": "logo_image"
+        },
+        {
+          "type": "logo_image"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

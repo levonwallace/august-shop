@@ -1,0 +1,188 @@
+{% comment %}
+  Home intro — the opening of the August home: the four-word lockup, the
+  announce chip, an optional product grid and the statement line.
+
+  In the card-stack layout this section and the sections after it (product
+  grids, sliders, text…) share the first card; the next image-led section
+  (Featured brands, Slideshow, Image banner) starts a new card.
+
+  grid_style
+    none          lockup only — the product section below it carries the grid
+    availability  a 4-up grid of product cards from the chosen collection
+    mosaic        one large hero tile on desktop, a swipe strip on phones
+  enable_feed     signed-in shoppers who set up "Your feed" get their own
+                  shelf here (js/profile.js); everyone else sees the curated page
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign grid_collection = s.collection
+  if grid_collection == blank
+    assign grid_collection = collections[settings.new_collection]
+  endif
+  if grid_collection == blank or grid_collection.handle == blank
+    assign grid_collection = collections.all
+  endif
+  assign mode = 'everything'
+  if s.grid_style == 'mosaic'
+    assign mode = 'hero'
+  endif
+-%}
+<div
+  class="home-hero"
+  data-home-curated="{{ mode }}"
+  data-card-label="{{ s.card_label | default: 'Home' | escape }}"
+  data-scroll-note="{{ s.scroll_note | escape }}"
+>
+  <div class="home-layout{% if s.grid_style == 'none' %} home-layout--bare{% endif %}">
+    <div class="home-copy">
+      {%- if s.show_announce -%}
+        <div data-announce-slot data-announce-variant="hero"></div>
+      {%- endif -%}
+      <h1 class="home-lockup">
+        {%- for i in (1..4) -%}
+          {%- assign word_key = 'word_' | append: i -%}
+          {%- assign ink_key = 'ink_' | append: i -%}
+          {%- assign word = s[word_key] -%}
+          {%- if word != blank -%}
+            <span class="home-lockup__word {{ s[ink_key] }}">{{ word }}</span>
+          {%- endif -%}
+        {%- endfor -%}
+      </h1>
+    </div>
+
+    {%- unless s.grid_style == 'none' -%}
+      <h2 class="home-grid__title" data-title-everything="{{ s.grid_title | escape }}">{{ s.grid_title }}</h2>
+      <div class="home-grid__tag">{{ s.grid_tag }}</div>
+      {%- if s.grid_style == 'availability' -%}
+        <div class="home-grid" data-grid-curated data-everything-grid>
+          {%- for product in grid_collection.products limit: s.count -%}
+            {%- render 'product-card', product: product -%}
+          {%- endfor -%}
+        </div>
+      {%- else -%}
+        <div class="home-grid" data-grid-curated>
+          {%- for product in grid_collection.products limit: s.count -%}
+            {%- liquid
+              assign tile_sizes = '(min-width: 901px) 24vw, 70vw'
+              case forloop.index0
+                when 0
+                  assign tile_class = 'home-tile--hero'
+                  assign tile_sizes = '(min-width: 901px) 62vw, 75vw'
+                when 1
+                  assign tile_class = ''
+                when 2, 3
+                  assign tile_class = 'home-tile--tall'
+                when 4, 5, 6
+                  assign tile_class = 'home-tile--extra'
+                else
+                  assign tile_class = 'home-tile--desktop'
+              endcase
+            -%}
+            <a class="home-tile {{ tile_class }}" href="{{ product.url }}" data-swipe-card data-product-id="{{ product.id }}">
+              {%- if product.featured_image -%}
+                <img
+                  src="{{ product.featured_image | image_url: width: 900 }}"
+                  srcset="{{ product.featured_image | image_url: width: 400 }} 400w, {{ product.featured_image | image_url: width: 600 }} 600w, {{ product.featured_image | image_url: width: 900 }} 900w, {{ product.featured_image | image_url: width: 1400 }} 1400w"
+                  sizes="{{ tile_sizes }}"
+                  alt="{{ product.title | escape }}"
+                  width="{{ product.featured_image.width }}"
+                  height="{{ product.featured_image.height }}"
+                  {% unless forloop.first %}loading="lazy"{% endunless %}
+                >
+              {%- endif -%}
+            </a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    {%- endunless -%}
+  </div>
+
+  {%- if s.statement != blank or s.enable_feed -%}
+    <section class="home-statement" aria-label="About {{ shop.name | escape }}">
+      {%- if s.statement != blank -%}
+        <p class="home-statement__text">{{ s.statement }}</p>
+      {%- endif -%}
+      {%- if s.enable_feed -%}
+        <div data-feed-only hidden>
+          <h2 class="home-statement__title">Your feed</h2>
+          <div class="home-statement__grid"></div>
+        </div>
+      {%- endif -%}
+    </section>
+  {%- endif -%}
+</div>
+<script>
+  (function () {
+    var page = document.querySelector(".page--home");
+    if (page) page.setAttribute("data-home-mode", {{ mode | json }});
+    if (window.AugustAnnounce) window.AugustAnnounce();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Home intro",
+  "tag": "section",
+  "class": "shopify-section--home-intro",
+  "limit": 1,
+  "enabled_on": { "templates": ["index"] },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "The opening of the home page. With the card-stack layout, this and the sections directly below it share the first card."
+    },
+    { "type": "text", "id": "card_label", "label": "Card name", "default": "Home", "info": "Read out for the card's dot." },
+    { "type": "checkbox", "id": "show_announce", "label": "Show the promotion chip (phones)", "default": true, "info": "Text comes from the Marquee section." },
+    { "type": "header", "content": "Lockup" },
+    { "type": "text", "id": "word_1", "label": "Word 1", "default": "Streetwear," },
+    {
+      "type": "select", "id": "ink_1", "label": "Word 1 color", "default": "ink-leather",
+      "options": [
+        { "value": "", "label": "Ink" }, { "value": "ink-leather", "label": "Leather" }, { "value": "ink-slate", "label": "Slate" }, { "value": "ink-madder", "label": "Madder" }, { "value": "ink-cobalt", "label": "Cobalt" }
+      ]
+    },
+    { "type": "text", "id": "word_2", "label": "Word 2", "default": "sneakers," },
+    {
+      "type": "select", "id": "ink_2", "label": "Word 2 color", "default": "ink-slate",
+      "options": [
+        { "value": "", "label": "Ink" }, { "value": "ink-leather", "label": "Leather" }, { "value": "ink-slate", "label": "Slate" }, { "value": "ink-madder", "label": "Madder" }, { "value": "ink-cobalt", "label": "Cobalt" }
+      ]
+    },
+    { "type": "text", "id": "word_3", "label": "Word 3", "default": "art," },
+    {
+      "type": "select", "id": "ink_3", "label": "Word 3 color", "default": "ink-madder",
+      "options": [
+        { "value": "", "label": "Ink" }, { "value": "ink-leather", "label": "Leather" }, { "value": "ink-slate", "label": "Slate" }, { "value": "ink-madder", "label": "Madder" }, { "value": "ink-cobalt", "label": "Cobalt" }
+      ]
+    },
+    { "type": "text", "id": "word_4", "label": "Word 4", "default": "music." },
+    {
+      "type": "select", "id": "ink_4", "label": "Word 4 color", "default": "ink-cobalt",
+      "options": [
+        { "value": "", "label": "Ink" }, { "value": "ink-leather", "label": "Leather" }, { "value": "ink-slate", "label": "Slate" }, { "value": "ink-madder", "label": "Madder" }, { "value": "ink-cobalt", "label": "Cobalt" }
+      ]
+    },
+    { "type": "header", "content": "Product grid" },
+    {
+      "type": "select", "id": "grid_style", "label": "Grid", "default": "none",
+      "options": [
+        { "value": "none", "label": "None — use a product section below" },
+        { "value": "availability", "label": "Grid of product cards" },
+        { "value": "mosaic", "label": "Hero tile + swipe strip" }
+      ]
+    },
+    { "type": "text", "id": "grid_title", "label": "Title", "default": "In stock now" },
+    { "type": "text", "id": "grid_tag", "label": "Tag", "default": "New arrivals" },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "Defaults to New arrivals (Theme settings → Catalog)." },
+    { "type": "range", "id": "count", "label": "Products", "min": 4, "max": 16, "step": 1, "default": 12 },
+    { "type": "header", "content": "Statement" },
+    { "type": "textarea", "id": "statement", "label": "Statement", "default": "An amalgamation of streetwear, sneakers, art, and music — new arrivals dropping weekly." },
+    { "type": "text", "id": "scroll_note", "label": "Scroll hint", "default": "keep scrolling — up next:", "info": "Shown at the end of the first card; the next card's name is added automatically." },
+    { "type": "header", "content": "Personal feed" },
+    { "type": "checkbox", "id": "enable_feed", "label": "Show “Your feed” to signed-in shoppers", "default": true, "info": "Only for customers who set up a feed in their account. Everyone else sees the page as curated here." }
+  ],
+  "presets": [
+    { "name": "Home intro", "category": "August" }
+  ]
+}
+{% endschema %}

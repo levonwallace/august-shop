@@ -1,0 +1,209 @@
+{% comment %}
+  Marquee — the live theme's scrolling promotion, rendered as the August
+  announce chip. This static section only carries the content; the chip is
+  placed into every [data-announce-slot] (header centre, mobile menu, home
+  intro) so one control updates all of them.
+
+  text / link      the promotion and where it goes
+  text_size        S … 2XL chip
+  font             heading or body face
+  speed            scroll speed when the text is moving
+  direction        right-to-left, or reversed
+  color_scheme     primary (cognac) · secondary (verdigris) · tertiary (glass)
+  motion (August)  scroll only when the text is too long, always, or never
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign chars = s.text | size
+  assign scrolling = false
+  if s.motion == 'always'
+    assign scrolling = true
+  elsif s.motion == 'auto' and chars > 44
+    assign scrolling = true
+  endif
+  comment
+    speed is px/sec-ish on the live theme: higher = faster. Duration for one
+    loop of the doubled track ≈ characters × 8px ÷ speed.
+  endcomment
+  assign duration = chars | times: 8.0 | divided_by: s.speed | at_least: 6 | round: 1
+  assign chip_class = 'announce-chip ' | append: s.text_size | append: ' scheme-' | append: s.color_scheme
+  if s.font == 'heading'
+    assign chip_class = chip_class | append: ' font-heading'
+  endif
+  if scrolling
+    assign chip_class = chip_class | append: ' is-marquee'
+    if s.direction == 'reverse'
+      assign chip_class = chip_class | append: ' is-reverse'
+    endif
+  endif
+-%}
+{%- liquid
+  assign chip_tag = 'span'
+  if s.link != blank
+    assign chip_tag = 'a'
+  endif
+-%}
+<template data-announce-template>
+  {%- if s.text != blank -%}
+    <{{ chip_tag }} class="{{ chip_class }}"{% if s.link != blank %} href="{{ s.link }}"{% endif %} style="--marquee-s: {{ duration }}s">
+      <span class="dot" aria-hidden="true"></span>
+      {%- if scrolling -%}
+        <span class="announce-chip__track"><span>{{ s.text | escape }}</span><span aria-hidden="true">{{ s.text | escape }}</span><span aria-hidden="true">{{ s.text | escape }}</span></span>
+      {%- else -%}
+        <span class="announce-chip__text">{{ s.text | escape }}</span>
+      {%- endif -%}
+    </{{ chip_tag }}>
+  {%- endif -%}
+</template>
+<script>
+  /* Place the chip in every slot. Runs now (header slots are above), again
+     from the home intro, and from sections.js after editor re-renders. */
+  window.AugustAnnounce = function () {
+    var tpl = document.querySelector("[data-announce-template]");
+    if (!tpl) return;
+    var slots = document.querySelectorAll("[data-announce-slot]");
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i];
+      slot.innerHTML = tpl.innerHTML;
+      var chip = slot.querySelector(".announce-chip");
+      var variant = slot.getAttribute("data-announce-variant");
+      if (chip && variant) chip.classList.add("announce-chip--" + variant);
+      slot.hidden = !chip;
+    }
+  };
+  window.AugustAnnounce();
+</script>
+
+{% schema %}
+{
+  "name": "Marquee",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Use this text to share information about your brand with your customers. Describe a product, share announcements, or welcome customers to your store."
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Link"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "Text size",
+      "options": [
+        {
+          "value": "text-sm",
+          "label": "S"
+        },
+        {
+          "value": "text-base",
+          "label": "M"
+        },
+        {
+          "value": "text-lg",
+          "label": "L"
+        },
+        {
+          "value": "text-xl",
+          "label": "XL"
+        },
+        {
+          "value": "text-2xl",
+          "label": "2XL"
+        }
+      ],
+      "default": "text-2xl"
+    },
+    {
+      "type": "select",
+      "id": "font",
+      "label": "Font",
+      "options": [
+        {
+          "value": "heading",
+          "label": "Heading"
+        },
+        {
+          "value": "body",
+          "label": "Body"
+        }
+      ],
+      "default": "heading"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "min": 20,
+      "max": 300,
+      "step": 10,
+      "label": "Speed",
+      "default": 150
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Direction",
+      "options": [
+        {
+          "value": "",
+          "label": "Right to left"
+        },
+        {
+          "value": "reverse",
+          "label": "Left to right"
+        }
+      ],
+      "default": ""
+    },
+    {
+      "type": "header",
+      "content": "Color"
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "options": [
+        {
+          "value": "primary",
+          "label": "Primary"
+        },
+        {
+          "value": "secondary",
+          "label": "Secondary"
+        },
+        {
+          "value": "tertiary",
+          "label": "Tertiary"
+        }
+      ],
+      "default": "secondary"
+    },
+    {
+      "type": "select",
+      "id": "motion",
+      "label": "Movement",
+      "default": "auto",
+      "info": "The announcement sits in the header as a chip. Automatic scrolls it only when the text is too long to fit.",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Automatic"
+        },
+        {
+          "value": "always",
+          "label": "Always scroll"
+        },
+        {
+          "value": "never",
+          "label": "Never scroll"
+        }
+      ]
+    }
+  ],
+  "class": "shopify-section-marquee"
+}
+{% endschema %}

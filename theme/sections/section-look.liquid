@@ -1,0 +1,264 @@
+{% comment %}
+  Shop the look — an image with tappable dots; each dot shows its product.
+
+  image + ratio · product card open by default · dot color · card color ·
+  card side (left / right) · width · padding.
+  Blocks (up to 10): product + dot position (x / y %).
+{% endcomment %}
+{%- assign s = section.settings -%}
+<div class="sx" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    <div class="sx-look{% if s.default_open and section.blocks.size > 0 %} is-open{% endif %}" style="--sx-ratio: {{ s.wh_ratio }}" data-look>
+      {%- if s.image != blank -%}
+        <img src="{{ s.image | image_url: width: 2000 }}" srcset="{{ s.image | image_url: width: 1000 }} 1000w, {{ s.image | image_url: width: 2000 }} 2000w" sizes="100vw" alt="{{ s.image.alt | escape }}" width="{{ s.image.width }}" height="{{ s.image.height }}" loading="lazy">
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag }}
+      {%- endif -%}
+      {%- for block in section.blocks -%}
+        <button type="button" class="sx-look__dot {{ s.dot_color }}{% if forloop.first and s.default_open %} is-active{% endif %}" style="--x: {{ block.settings.position_x }}%; --y: {{ block.settings.position_y }}%" data-look-dot="{{ block.id }}" aria-label="{{ block.settings.product.title | default: 'Product' | escape }}" {{ block.shopify_attributes }}></button>
+      {%- endfor -%}
+      <div class="sx-look__products sx-pal {{ s.card_color }} {{ s.position }}" data-shelf>
+        <button type="button" class="sx-look__close" data-look-close aria-label="Close">×</button>
+        {%- for block in section.blocks -%}
+          <div class="sx-look__product{% if forloop.first %} is-active{% endif %}" data-look-product="{{ block.id }}">
+            {%- if block.settings.product != blank -%}
+              {%- render 'product-card', product: block.settings.product -%}
+            {%- else -%}
+              <p class="sx-empty">Choose a product.</p>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Shop the look",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "wh_ratio",
+      "min": 0.5,
+      "max": 4,
+      "step": 0.1,
+      "unit": ":1",
+      "label": "Image scaling ratio",
+      "info": "Tall to wide",
+      "default": 1.7
+    },
+    {
+      "type": "checkbox",
+      "id": "default_open",
+      "label": "Default to open",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "dot_color",
+      "label": "Dot color",
+      "default": "palette--dark bg--invert",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "card_color",
+      "label": "Product card color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Product position",
+      "default": "look__products__holder--right",
+      "options": [
+        {
+          "value": "look__products__holder--left",
+          "label": "Left"
+        },
+        {
+          "value": "look__products__holder--right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper--none",
+      "options": [
+        {
+          "value": "wrapper--none",
+          "label": "Full width"
+        },
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "limit": 10,
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product",
+          "info": "Product displayed in the modal"
+        },
+        {
+          "type": "header",
+          "content": "Dot position"
+        },
+        {
+          "type": "range",
+          "id": "position_x",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Horizontal",
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "position_y",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Vertical",
+          "unit": "%",
+          "default": 50
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop the look",
+      "category": "Collection",
+      "blocks": [
+        {
+          "type": "product",
+          "settings": {
+            "position_x": 40,
+            "position_y": 20
+          }
+        },
+        {
+          "type": "product",
+          "settings": {
+            "position_x": 60,
+            "position_y": 60
+          }
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

@@ -876,9 +876,11 @@ window.AugustCatalog = (() => {
      from the Storefront API (.env), so the demo shows the real shop. */
   const DEV_LIVE = window.AugustLiveCatalog;
   const FROM_API = !LIVE && Array.isArray(DEV_LIVE) && DEV_LIVE.length > 0;
+  /* On the theme the sample is never a fallback: a shop (or page) with no
+     products shows none rather than demo cards. */
   const SOURCE =
-    LIVE && Array.isArray(BOOT.products) && BOOT.products.length
-      ? BOOT.products
+    LIVE
+      ? (Array.isArray(BOOT.products) ? BOOT.products : [])
       : FROM_API
         ? DEV_LIVE
         : PRODUCTS;

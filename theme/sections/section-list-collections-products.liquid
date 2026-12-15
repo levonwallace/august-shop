@@ -1,0 +1,432 @@
+{% comment %}
+  Collection product grid — every collection (or hand-picked ones) as a
+  titled product grid with an optional "Shop all" tile.
+
+  title · background · products per row × rows · scroll on mobile + products
+  per row on mobile · width · padding.
+  Blocks: "All collections" (title pattern with [name], link text, link tile
+  on/off + text + background + text color + size) or "Collection" blocks
+  (collection, title, link text, link tile + text + colors + size).
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign limit = s.grid | times: s.rows
+  assign row_class = 'sx-row'
+  if s.enable_scroll_mobile
+    assign row_class = 'sx-row is-mobile-slider'
+  endif
+-%}
+<div class="sx {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    {%- if s.title != blank -%}
+      <div class="sx-head">
+        {%- if request.page_type == 'list-collections' -%}<h1 class="sx-title">{{ s.title }}</h1>{%- else -%}<h2 class="sx-title">{{ s.title }}</h2>{%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- for block in section.blocks -%}
+      {%- assign bs = block.settings -%}
+      {%- case block.type -%}
+        {%- when 'all_collections' -%}
+          {%- for item in collections limit: 30 -%}
+            {%- capture skip -%}{%- render 'sx-collection-skip', handle: item.handle -%}{%- endcapture -%}
+            {%- if skip == 'skip' or item.products_count == 0 -%}{%- continue -%}{%- endif -%}
+            {%- liquid
+              assign shelf_title = bs.title | default: '[name]' | replace: '[name]', item.title
+              assign tile_text = bs.item_link_text | replace: '[name]', item.title
+            -%}
+            <div class="sx-shelf"{% if forloop.first %} {{ block.shopify_attributes }}{% endif %}>
+              <div class="sx-head">
+                <h3 class="sx-heading">{{ shelf_title }}</h3>
+                {%- if bs.link_text != blank -%}<a class="sx-head__link" href="{{ item.url }}">{{ bs.link_text }} →</a>{%- endif -%}
+              </div>
+              <div class="{{ row_class }}" data-shelf style="--cols-d: {{ s.grid }}; --cols-t: {{ s.grid | at_most: 3 }}; --cols-m: {{ s.grid_small }}">
+                {%- for product in item.products limit: limit -%}
+                  {%- if bs.enable_item and forloop.last and forloop.length == limit -%}
+                    <a class="sx-shelf__more {{ bs.text_color }}" href="{{ item.url }}" style="background: {{ bs.background_color }}"><span class="sx-fs" style="--fs: {{ bs.link_size | plus: 2 }}">{{ tile_text }}</span></a>
+                  {%- else -%}
+                    {%- render 'product-card', product: product -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+              {% render 'catalog-json', products: item.products, limit: limit, lite: true %}
+            </div>
+          {%- endfor -%}
+        {%- when 'collection' -%}
+          {%- assign item = bs.collection -%}
+          {%- if item != blank -%}
+            {%- liquid
+              assign shelf_title = bs.title | default: '[name]' | replace: '[name]', item.title
+              assign tile_text = bs.text | default: 'Shop all [name]' | replace: '[name]', item.title
+            -%}
+            <div class="sx-shelf" {{ block.shopify_attributes }}>
+              <div class="sx-head">
+                <h3 class="sx-heading">{{ shelf_title }}</h3>
+                {%- if bs.link_text != blank -%}<a class="sx-head__link" href="{{ item.url }}">{{ bs.link_text }} →</a>{%- endif -%}
+              </div>
+              <div class="{{ row_class }}" data-shelf style="--cols-d: {{ s.grid }}; --cols-t: {{ s.grid | at_most: 3 }}; --cols-m: {{ s.grid_small }}">
+                {%- for product in item.products limit: limit -%}
+                  {%- if bs.enable_item and forloop.last and forloop.length == limit -%}
+                    <a class="sx-shelf__more {{ bs.text_color }}" href="{{ item.url }}" style="background: {{ bs.background_color }}"><span class="sx-fs" style="--fs: {{ bs.link_size | plus: 2 }}">{{ tile_text }}</span></a>
+                  {%- else -%}
+                    {%- render 'product-card', product: product -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+              {% render 'catalog-json', products: item.products, limit: limit, lite: true %}
+            </div>
+          {%- elsif request.design_mode -%}
+            <p class="sx-empty" {{ block.shopify_attributes }}>Choose a collection.</p>
+          {%- endif -%}
+      {%- endcase -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collection product grid",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "All of your collections are listed by default. To customize your list, add specific collections."
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Catalog"
+    },
+    {
+      "type": "select",
+      "id": "bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Grid"
+    },
+    {
+      "type": "range",
+      "id": "grid",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "label": "Products per row",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "rows",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "label": "Number of rows",
+      "default": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_scroll_mobile",
+      "label": "Enable horizontal scroll on Mobile",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "grid_small",
+      "min": 1,
+      "max": 2,
+      "step": 0.1,
+      "label": "Product width on Mobile",
+      "default": 1.2
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "all_collections",
+      "name": "All collections",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Use [name] to display the collection name"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Override collection name"
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Top link text"
+        },
+        {
+          "type": "header",
+          "content": "Link item"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_item",
+          "label": "Enable",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "item_link_text",
+          "label": "Text",
+          "default": "Shop all [name]"
+        },
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "Background color",
+          "default": "#fcfaf7"
+        },
+        {
+          "type": "select",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "text--neutral",
+          "options": [
+            {
+              "value": "text--neutral",
+              "label": "Normal text"
+            },
+            {
+              "value": "text--white",
+              "label": "White"
+            },
+            {
+              "value": "text--primary",
+              "label": "Primary accent"
+            },
+            {
+              "value": "text--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "text--black",
+              "label": "Black"
+            },
+            {
+              "value": "text--invert--primary",
+              "label": "Primary dark accent"
+            },
+            {
+              "value": "text--invert--secondary",
+              "label": "Secondary dark accent"
+            },
+            {
+              "value": "text--invert",
+              "label": "Inverted text color"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "link_size",
+          "label": "Link text size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 3
+        }
+      ]
+    },
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Collection"
+        },
+        {
+          "type": "paragraph",
+          "content": "Use [name] to display the collection name"
+        },
+        {
+          "label": "Collection",
+          "id": "collection",
+          "type": "collection"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Override collection name"
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Top link text"
+        },
+        {
+          "type": "header",
+          "content": "Link item"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_item",
+          "label": "Enable",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Override text"
+        },
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "Background color",
+          "default": "#fcfaf7"
+        },
+        {
+          "type": "select",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "text--neutral",
+          "options": [
+            {
+              "value": "text--neutral",
+              "label": "Normal text"
+            },
+            {
+              "value": "text--white",
+              "label": "White"
+            },
+            {
+              "value": "text--primary",
+              "label": "Primary accent"
+            },
+            {
+              "value": "text--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "text--black",
+              "label": "Black"
+            },
+            {
+              "value": "text--invert--primary",
+              "label": "Primary dark accent"
+            },
+            {
+              "value": "text--invert--secondary",
+              "label": "Secondary dark accent"
+            },
+            {
+              "value": "text--invert",
+              "label": "Inverted text color"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "link_size",
+          "label": "Link text size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 3
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection product grid",
+      "category": "Collection",
+      "blocks": [
+        {
+          "type": "collection"
+        },
+        {
+          "type": "collection"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

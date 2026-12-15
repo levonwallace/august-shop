@@ -1,0 +1,18 @@
+{% comment %}
+  Newsletter signup (customer form, tagged "newsletter").
+
+  {% render 'sx-newsletter', id: section.id, button: 'Join', button_color: 'btn--neutral', button_style: 'btn--soft', success: 'Thanks' %}
+{% endcomment %}
+{%- assign form_id = 'news-' | append: id -%}
+{%- form 'customer', id: form_id, class: 'sx-news' -%}
+  {%- if form.posted_successfully? -%}
+    <p class="sx-news__msg" role="status">{{ success | default: 'Joined — see you in the inbox.' }}</p>
+  {%- else -%}
+    <input type="hidden" name="contact[tags]" value="newsletter">
+    <input type="email" name="contact[email]" placeholder="{{ placeholder | default: 'Email' }}" aria-label="Email" autocomplete="email" required>
+    {%- render 'sx-button', label: button, tag: 'button', type: 'submit', color: button_color, style: button_style -%}
+    {%- if form.errors -%}
+      <p class="sx-news__msg sx-news__msg--error" role="alert">{{ form.errors | default_errors }}</p>
+    {%- endif -%}
+  {%- endif -%}
+{%- endform -%}

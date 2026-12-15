@@ -1,163 +1,563 @@
 {
   "sections": {
-    "home": {
-      "type": "home-card-stack",
+    "home_intro": {
+      "type": "home-intro",
+      "settings": {
+        "card_label": "Home",
+        "show_announce": true,
+        "word_1": "Streetwear,",
+        "ink_1": "ink-leather",
+        "word_2": "sneakers,",
+        "ink_2": "ink-slate",
+        "word_3": "art,",
+        "ink_3": "ink-madder",
+        "word_4": "music.",
+        "ink_4": "ink-cobalt",
+        "grid_style": "mosaic",
+        "grid_title": "In stock now",
+        "grid_tag": "New arrivals",
+        "collection": "new-arrivals",
+        "count": 12,
+        "statement": "An amalgamation of streetwear, sneakers, art, and music — new arrivals dropping weekly.",
+        "scroll_note": "keep scrolling — up next:",
+        "enable_feed": true
+      }
+    },
+    "hero": {
+      "type": "section-hero",
       "blocks": {
-        "hero": {
-          "type": "hero",
+        "8b0abc63-c3f8-41a4-a878-8d065cf1e08e": {
+          "type": "button",
           "settings": {
-            "show_announce": true,
-            "word_1": "Streetwear,",
-            "ink_1": "ink-leather",
-            "word_2": "sneakers,",
-            "ink_2": "ink-slate",
-            "word_3": "art,",
-            "ink_3": "ink-madder",
-            "word_4": "music.",
-            "ink_4": "ink-cobalt",
-            "grid_title": "In stock now",
-            "grid_tag": "New arrivals",
-            "collection": "new-arrivals",
-            "count": 11,
-            "statement": "An amalgamation of streetwear, sneakers, art, and music — 414 State St, Madison. New arrivals dropping weekly.",
-            "scroll_note": "keep scrolling — up next:"
-          }
-        },
-        "shelf_new": {
-          "type": "shelf",
-          "settings": {
-            "title": "New arrivals",
-            "collection": "new-arrivals",
-            "count": 8,
-            "mobile_count": 6
-          }
-        },
-        "shelf_nike": {
-          "type": "shelf",
-          "settings": {
-            "title": "Nike",
-            "collection": "nike",
-            "count": 8,
-            "mobile_count": 6
-          }
-        },
-        "shelf_aiaiai": {
-          "type": "shelf",
-          "settings": {
-            "title": "AIAIAI",
-            "collection": "aiaiai",
-            "count": 8,
-            "mobile_count": 6
-          }
-        },
-        "shelf_sale": {
-          "type": "shelf",
-          "settings": {
-            "title": "Sale",
-            "collection": "sale",
-            "count": 8,
-            "mobile_count": 6
-          }
-        },
-        "brand_ootd": {
-          "type": "brand",
-          "settings": {
-            "title": "One Of These Days",
-            "collection": "one-of-these-days",
-            "image": "shopify://shop_images/WEB_2_1.jpg",
-            "cta": "Shop now",
-            "focal": "left"
-          }
-        },
-        "brand_sorel": {
-          "type": "brand",
-          "settings": {
-            "title": "Sorel × Needles",
-            "link": "shopify://products/sorel-x-needles-ambler-chukka-waterproof-boot",
-            "image": "shopify://shop_images/HOMEPAGE_bdac6822-66c1-458f-8f10-e5a5335f6c30.jpg",
-            "image_mobile": "shopify://shop_images/HOMEPAGE_MOBILE_06e8be6c-a678-4d25-85ca-29d62340fcc4.jpg",
-            "cta": "Shop now"
-          }
-        },
-        "brand_stussy": {
-          "type": "brand",
-          "settings": {
-            "title": "Stüssy",
-            "collection": "stussy",
-            "image": "shopify://shop_images/HOMEPAGE_8a825012-2800-4fd3-997d-a2f6c64f5ab0.jpg",
-            "image_mobile": "shopify://shop_images/HOMEPAGE_MOBILE_ba9cb483-73cb-464c-b97e-930933496580.jpg",
-            "cta": "Shop now"
-          }
-        },
-        "brand_saucony": {
-          "type": "brand",
-          "settings": {
-            "title": "Saucony",
-            "collection": "saucony",
-            "image": "shopify://shop_images/HOMEPAGE_ce87a279-ed1f-4200-b66a-ff30303415dc.jpg",
-            "image_mobile": "shopify://shop_images/HOMEPAGE_MOBILE_938e0e60-17fd-4ad4-a762-7220228ed071.jpg",
-            "cta": "Shop now"
-          }
-        },
-        "brand_kardo": {
-          "type": "brand",
-          "settings": {
-            "title": "Kardo",
-            "collection": "kardo",
-            "image": "shopify://shop_images/HOMEPAGE_DESKTOP.jpg",
-            "image_mobile": "shopify://shop_images/HOMEPAGE_MOBILE.jpg",
-            "cta": "Shop now",
-            "focal": "left"
-          }
-        },
-        "brand_asics": {
-          "type": "brand",
-          "settings": {
-            "title": "ASICS",
-            "collection": "asics",
-            "image": "shopify://shop_images/HOMEPAGE_DESKTOP_70fd2895-e7d4-4872-8e99-94ae1f1b6ccd.jpg",
-            "image_mobile": "shopify://shop_images/HOMEPAGE_MOBILE_94045589-8f1e-449f-8b3b-b50fbca21b60.jpg",
-            "cta": "Shop now"
-          }
-        },
-        "aux": {
-          "type": "aux",
-          "settings": {
-            "badge": "August AUX",
-            "tagline": "A digital space where we curate SoundCloud mixes and Spotify playlists featuring selections created by our staff as well as DJs from Madison and around the world.",
-            "submit_text": "Want to be featured?",
-            "submit_email": "info@august-shop.com",
-            "archive_label": "Full archive",
-            "show_events": true,
-            "events_heading": "Events",
-            "events_all_label": "All events",
-            "show_newsletter": true,
-            "newsletter_heading": "Newsletter",
-            "newsletter_sub": "Join to get special offers, free giveaways, and exclusive drops.",
-            "newsletter_placeholder": "Email",
-            "newsletter_button": "Join",
-            "newsletter_success": "You're in. Watch your inbox."
+            "link_text_1": "HAPPY HOLIDAYS START HERE",
+            "link_1": "shopify://collections/holiday-gifts",
+            "button_size_1": "btn--large",
+            "button_style_1": "btn",
+            "button_color_1": "btn--white",
+            "link_text_2": "",
+            "link_2": "",
+            "button_size_2": "btn--medium",
+            "button_style_2": "btn-text-thick-line",
+            "button_color_2": "btn--white",
+            "link_text_3": "",
+            "link_3": "",
+            "button_size_3": "btn--large",
+            "button_style_3": "btn-text-thick-line",
+            "button_color_3": "btn--white"
           }
         }
       },
       "block_order": [
-        "hero",
-        "shelf_new",
-        "shelf_nike",
-        "shelf_aiaiai",
-        "shelf_sale",
-        "brand_ootd",
-        "brand_sorel",
-        "brand_stussy",
-        "brand_saucony",
-        "brand_kardo",
-        "brand_asics",
-        "aux"
+        "8b0abc63-c3f8-41a4-a878-8d065cf1e08e"
       ],
-      "settings": {}
+      "settings": {
+        "image": "shopify://shop_images/HolidaySaleDesktopImage_e725f706-928f-4950-a91a-8b0e1ca33509.jpg",
+        "mobile_image": "shopify://shop_images/HolidaySaleMobileImage.jpg",
+        "height": "use_image",
+        "overlay_opacity": 5,
+        "overlay_color": "#000000",
+        "enable_overlay_text": false,
+        "preload_image": false,
+        "content_width": 2000,
+        "text_align": "align--bottom-center",
+        "text_color": "text--white",
+        "color_bg": "hero__content--transparent",
+        "width": "wrapper",
+        "padding_top": 20,
+        "padding_bottom": 2
+      }
+    },
+    "product-grid": {
+      "type": "section-collection",
+      "settings": {
+        "title": "New Arrivals",
+        "collection": "new-arrivals",
+        "grid": 4,
+        "rows": 2,
+        "grid_mobile": "2",
+        "bg": "palette--light bg--neutral",
+        "show_view_all": true,
+        "width": "wrapper",
+        "padding_top": 10,
+        "padding_bottom": 10
+      }
+    },
+    "56235b6b-59db-41e1-8054-9e8c4287bedb": {
+      "type": "section-featured-images",
+      "blocks": {
+        "template--18783017435411__56235b6b-59db-41e1-8054-9e8c4287bedb-1682915328782a5bf6-0": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/DESKTOP_HOMEPAGE.jpg",
+            "mobile_image": "shopify://shop_images/MOBILE_HOMEPAGE.jpg",
+            "overlay_opacity": 0,
+            "overlay_color": "#000000",
+            "img_position": "center",
+            "title": "ARC'TERYX",
+            "description": "",
+            "text_align": "align--middle-left",
+            "color": "homepage--white",
+            "link_text": "SHOP NOW",
+            "link": "shopify://collections/arcteryx",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "template--18783017435411__56235b6b-59db-41e1-8054-9e8c4287bedb-1682915328782a5bf6-1": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/HOMEPAGE_BXR.jpg",
+            "overlay_opacity": 0,
+            "overlay_color": "#000000",
+            "img_position": "center",
+            "title": "BORN X RAISED",
+            "description": "",
+            "text_align": "align--middle-left",
+            "color": "homepage--white",
+            "link_text": "SHOP NOW",
+            "link": "shopify://collections/born-x-raised",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "e6a81891-bc6e-4bbc-82e5-d22076d90031": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/1_desktop_03f1495a-1240-4e6b-957a-f2696b473d13.jpg",
+            "overlay_opacity": 0,
+            "overlay_color": "#000000",
+            "img_position": "top",
+            "title": "ADIDAS",
+            "description": "",
+            "text_align": "align--top-left",
+            "color": "homepage--white",
+            "link_text": "SHOP NOW",
+            "link": "shopify://collections/adidas",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "e25a1203-4fa5-40ba-9b30-074fb8ab294f": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/FOUND_HOMEPAGE.jpg",
+            "overlay_opacity": 15,
+            "overlay_color": "#000000",
+            "img_position": "center",
+            "title": "FOUND",
+            "description": "",
+            "text_align": "align--top-left",
+            "color": "homepage--white",
+            "link_text": "SHOP NOW",
+            "link": "shopify://collections/found",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "301abd30-2135-4ff3-9e97-5446d211d3f9": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/STUSSY_Q4_HOMEPAGE.jpg",
+            "overlay_opacity": 15,
+            "overlay_color": "#000000",
+            "img_position": "center",
+            "title": "STÜSSY",
+            "description": "",
+            "text_align": "align--middle-left",
+            "color": "homepage--white",
+            "link_text": "Shop Now",
+            "link": "shopify://collections/stussy",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "image_yTzFra": {
+          "type": "image",
+          "disabled": true,
+          "settings": {
+            "overlay_opacity": 15,
+            "overlay_color": "#000000",
+            "img_position": "center",
+            "title": "Featured Brand",
+            "description": "Tell your brand's story through images.",
+            "text_align": "align--middle-center",
+            "color": "homepage--white",
+            "link_text": "Featured Brand",
+            "link": "",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "image_eJWBJK": {
+          "type": "image",
+          "disabled": true,
+          "settings": {
+            "overlay_opacity": 15,
+            "overlay_color": "#000000",
+            "img_position": "center",
+            "title": "Featured Brand",
+            "description": "Tell your brand's story through images.",
+            "text_align": "align--middle-center",
+            "color": "homepage--white",
+            "link_text": "Featured Brand",
+            "link": "",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        }
+      },
+      "block_order": [
+        "template--18783017435411__56235b6b-59db-41e1-8054-9e8c4287bedb-1682915328782a5bf6-0",
+        "template--18783017435411__56235b6b-59db-41e1-8054-9e8c4287bedb-1682915328782a5bf6-1",
+        "e6a81891-bc6e-4bbc-82e5-d22076d90031",
+        "e25a1203-4fa5-40ba-9b30-074fb8ab294f",
+        "301abd30-2135-4ff3-9e97-5446d211d3f9",
+        "image_yTzFra",
+        "image_eJWBJK"
+      ],
+      "settings": {
+        "height": "use_screen_two_thirds",
+        "width": "wrapper",
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
+    },
+    "2c1fa85e-0e56-416c-8559-a18394675a5a": {
+      "type": "section-collection",
+      "settings": {
+        "title": "OFF-WHITE",
+        "collection": "off-white",
+        "grid": 4,
+        "rows": 2,
+        "grid_mobile": "2",
+        "bg": "palette--light bg--neutral",
+        "show_view_all": true,
+        "width": "wrapper",
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
+    },
+    "d3d5f242-e760-44db-b8c5-ade0709052a7": {
+      "type": "section-slideshow",
+      "blocks": {
+        "151c34ad-70a5-408b-a0d6-5406f92f541c": {
+          "type": "image",
+          "disabled": true,
+          "settings": {
+            "image": "shopify://shop_images/carousel_7_a6302092-7fd5-4254-88b1-467bf57c80a2.jpg",
+            "overlay_opacity": 20,
+            "overlay_color": "#fefefe",
+            "enable_overlay_text": false,
+            "kicker": "",
+            "title": "AUGUST",
+            "richtext": "",
+            "text_align": "align--middle-left",
+            "text_color": "text--white",
+            "link_text": "SHOP NOW",
+            "link": "shopify://collections/august",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "template--18783017435411__d3d5f242-e760-44db-b8c5-ade0709052a7-1682898198199c1ee2-0": {
+          "type": "image",
+          "disabled": true,
+          "settings": {
+            "image": "shopify://shop_images/carousel_8_ec24929e-ca99-4e30-9ecf-44a91bb4a802.jpg",
+            "overlay_opacity": 20,
+            "overlay_color": "#fefefe",
+            "enable_overlay_text": false,
+            "kicker": "",
+            "title": "ESTUDIO NIKSEN",
+            "richtext": "",
+            "text_align": "align--middle-left",
+            "text_color": "text--white",
+            "link_text": "SHOP NOW",
+            "link": "shopify://collections/estudio-niksen",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "bdff5ae6-842d-4103-b9f9-331a36bc65f3": {
+          "type": "image",
+          "disabled": true,
+          "settings": {
+            "image": "shopify://shop_images/PASSPORT_CAROUSEL.jpg",
+            "overlay_opacity": 20,
+            "overlay_color": "#fefefe",
+            "enable_overlay_text": false,
+            "kicker": "",
+            "title": "PASS-PORT",
+            "richtext": "",
+            "text_align": "align--middle-left",
+            "text_color": "text--white",
+            "link_text": "SHOP NOW",
+            "link": "shopify://collections/pass-port",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "template--18783017435411__d3d5f242-e760-44db-b8c5-ade0709052a7-1682898198199c1ee2-1": {
+          "type": "image",
+          "disabled": true,
+          "settings": {
+            "image": "shopify://shop_images/WEB_2.jpg",
+            "overlay_opacity": 20,
+            "overlay_color": "#fefefe",
+            "enable_overlay_text": false,
+            "kicker": "",
+            "title": "KIDSUPER",
+            "richtext": "",
+            "text_align": "align--middle-left",
+            "text_color": "text--white",
+            "link_text": "SHOP NOW",
+            "link": "shopify://collections/kidsuper-studios",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "341d4005-9f38-438d-b590-9c9b123ecf8d": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/WEB_2_1.jpg",
+            "overlay_opacity": 20,
+            "overlay_color": "#fefefe",
+            "enable_overlay_text": false,
+            "kicker": "",
+            "title": "ONE OF THESE DAYS",
+            "richtext": "",
+            "text_align": "align--middle-left",
+            "text_color": "text--white",
+            "link_text": "SHOP NOW",
+            "link": "shopify://collections/one-of-these-days",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "88f3d6d1-d759-4d96-b512-281e6da6822d": {
+          "type": "image",
+          "disabled": true,
+          "settings": {
+            "image": "shopify://shop_images/Homepage-8.jpg",
+            "overlay_opacity": 20,
+            "overlay_color": "#fefefe",
+            "enable_overlay_text": false,
+            "kicker": "",
+            "title": "Katie Weber",
+            "richtext": "",
+            "text_align": "align--middle-left",
+            "text_color": "text--white",
+            "link_text": "SHOP NOW",
+            "link": "shopify://collections/katie-weber",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        }
+      },
+      "block_order": [
+        "151c34ad-70a5-408b-a0d6-5406f92f541c",
+        "template--18783017435411__d3d5f242-e760-44db-b8c5-ade0709052a7-1682898198199c1ee2-0",
+        "bdff5ae6-842d-4103-b9f9-331a36bc65f3",
+        "template--18783017435411__d3d5f242-e760-44db-b8c5-ade0709052a7-1682898198199c1ee2-1",
+        "341d4005-9f38-438d-b590-9c9b123ecf8d",
+        "88f3d6d1-d759-4d96-b512-281e6da6822d"
+      ],
+      "settings": {
+        "autoplay": false,
+        "autoplay_speed": 8,
+        "preload_first_image": false,
+        "height": "use_image",
+        "color_bg": "palette--light bg--neutral",
+        "width": "wrapper",
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
+    },
+    "5065a033-8a00-4b3e-81f8-f3f99cdf104e": {
+      "type": "section-collection-slider",
+      "settings": {
+        "collection": "eight-bob",
+        "product_limit": 12,
+        "title": "EIGHT & BOB",
+        "align_text": "title-left",
+        "progress_bar": "both",
+        "grid_large": 4,
+        "grid_medium": 4,
+        "grid_mobile": 1.5,
+        "bg": "palette--light bg--neutral",
+        "width": "wrapper",
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
+    },
+    "cols": {
+      "type": "section-columns",
+      "blocks": {
+        "column-1": {
+          "type": "text_block",
+          "settings": {
+            "enable_image": true,
+            "image": "shopify://shop_images/Aux_Night_002_Szzn_Cover_61d157b5-1da6-4c33-93ad-f451c6321954.jpg",
+            "title": "\"AUX NIGHT\" MIX :: 002 SETHEORY [TECH HOUSE]",
+            "text": "",
+            "button_label": "Listen",
+            "button_link": "https://soundcloud.com/augustshop/setheory-aux-night",
+            "button_color": "btn--neutral",
+            "button_style": "btn--outline",
+            "enable_video": false,
+            "video_link": ""
+          }
+        },
+        "27dee1f4-1da0-45db-ac6d-72a55321a9bf": {
+          "type": "text_block",
+          "settings": {
+            "enable_image": true,
+            "image": "shopify://shop_images/Aux_Night_002_SeTheory_Cover_37255a3c-d361-4746-b16b-e9148996ad97.jpg",
+            "title": "\"AUX NIGHT\" MIX :: 002 SZZZN [TECH HOUSE]",
+            "text": "",
+            "button_label": "Listen",
+            "button_link": "https://soundcloud.com/augustshop/aux-night-002-szzzn",
+            "button_color": "btn--neutral",
+            "button_style": "btn--outline",
+            "enable_video": false,
+            "video_link": "https://www.youtube.com/watch?v=_9VUPq3SxOc"
+          }
+        },
+        "column-2": {
+          "type": "text_block",
+          "settings": {
+            "enable_image": true,
+            "image": "shopify://shop_images/Aux_Night_001_Lauren_Decker_cover_cc037c3e-407c-490a-897e-48999ce783fc.jpg",
+            "title": "\"AUX NIGHT\" MIX :: 001 LAUREN DECKER [DEEP HOUSE]",
+            "text": "",
+            "button_label": "Listen",
+            "button_link": "https://soundcloud.com/augustshop/aux-night-001-lauren-decker",
+            "button_color": "btn--neutral",
+            "button_style": "btn--outline",
+            "enable_video": false,
+            "video_link": "https://www.youtube.com/watch?v=_9VUPq3SxOc"
+          }
+        },
+        "column-0": {
+          "type": "text_block",
+          "settings": {
+            "enable_image": true,
+            "image": "shopify://shop_images/Aux_Night_001_Sam_Wallner_cover_f3ec617c-c02f-444f-b44a-666fbce62c19.jpg",
+            "title": "\"AUX NIGHT\" MIX :: 001 SAMUEL WALLNER [MINIMAL PSY]",
+            "text": "",
+            "button_label": "LISTEN",
+            "button_link": "https://soundcloud.com/augustshop/aux-night-001-sam-wallner",
+            "button_color": "btn--neutral",
+            "button_style": "btn--outline",
+            "enable_video": false,
+            "video_link": "https://www.youtube.com/watch?v=_9VUPq3SxOc"
+          }
+        }
+      },
+      "block_order": [
+        "column-1",
+        "27dee1f4-1da0-45db-ac6d-72a55321a9bf",
+        "column-2",
+        "column-0"
+      ],
+      "settings": {
+        "title": "LATEST SOUNDS",
+        "bg": "palette--light bg--neutral",
+        "align_text": "text-left",
+        "scale_image": true,
+        "wh_ratio": 1,
+        "grid_large": 4,
+        "grid_medium": 4,
+        "grid_mobile": 2,
+        "progress_bar_mobile": false,
+        "width": "wrapper",
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
+    },
+    "double": {
+      "type": "section-double",
+      "blocks": {
+        "image": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Screenshot_2026-07-20_at_2.39.32_PM.png",
+            "overlay_opacity": 0,
+            "overlay_color": "#000000",
+            "enable_overlay_text": false,
+            "kicker": "",
+            "title": "",
+            "richtext": "",
+            "text_align": "align--middle-center",
+            "text_color": "text--white",
+            "link_text": "",
+            "link": "",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "kicker": "",
+            "title": "Shop Info",
+            "text": "<p><strong>August</strong><br/>414 State St. Madison, WI 53703</p><p><strong>Hours<br/></strong>Monday – Friday: 12PM – 7PM<br/>Saturday: 11PM – 7PM<br/>Sunday: 12PM – 5PM </p><p><strong>Customer Service / Order Inquiries<br/></strong>Please contact us via email:<br/><a href=\"mailto:info@august-shop.com\" target=\"_blank\" title=\"mailto:info@august-shop.com\">info@august-shop.com</a> <br/><a href=\"mailto:orders@august-shop.com\" target=\"_blank\" title=\"mailto:orders@august-shop.com\">orders@august-shop.com<br/></a>CS Hours: 12PM – 7PM Central Time</p>",
+            "font_size": 2,
+            "text_columns": 1,
+            "align_text": "text-left",
+            "button_text": "",
+            "button_url": "",
+            "button_color": "btn--neutral",
+            "button_style": "btn-text-thick-line",
+            "text_color": "text--neutral",
+            "bg_color": "#fefefe"
+          }
+        }
+      },
+      "block_order": [
+        "image",
+        "text"
+      ],
+      "settings": {
+        "height": "use_screen_two_thirds",
+        "brick_gutter": 0,
+        "borders": false,
+        "bg_color": "",
+        "width": "wrapper",
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
+    },
+    "home_radio": {
+      "type": "home-radio",
+      "settings": {
+        "badge": "August AUX",
+        "tagline": "A digital space where we curate SoundCloud mixes and Spotify playlists featuring selections created by our staff as well as DJs from Madison and around the world.",
+        "submit_text": "Want to be featured?",
+        "submit_email": "info@august-shop.com",
+        "archive_label": "Full archive",
+        "show_events": true,
+        "events_heading": "Events",
+        "events_all_label": "All events",
+        "show_newsletter": true,
+        "newsletter_heading": "Newsletter",
+        "newsletter_sub": "Join to get special offers, free giveaways, and exclusive drops.",
+        "newsletter_placeholder": "Email",
+        "newsletter_button": "Join",
+        "newsletter_success": "Joined ✓ — see you in the inbox."
+      }
     }
   },
   "order": [
-    "home"
+    "home_intro",
+    "hero",
+    "product-grid",
+    "56235b6b-59db-41e1-8054-9e8c4287bedb",
+    "2c1fa85e-0e56-416c-8559-a18394675a5a",
+    "d3d5f242-e760-44db-b8c5-ade0709052a7",
+    "5065a033-8a00-4b3e-81f8-f3f99cdf104e",
+    "cols",
+    "double",
+    "home_radio"
   ]
 }

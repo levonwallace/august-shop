@@ -1,0 +1,91 @@
+{% comment %}
+  Line icons for the icon selects the live theme's schemas use
+  (icon-leaf, icon-truck …). Drawn for August — 24px grid, 1.5 stroke.
+  An uploaded image (icon_alt / icon_image) wins over the named icon.
+
+  {% render 'sx-icon', name: block.settings.icon_name, image: block.settings.icon_alt, color: block.settings.icon_color, size: 24 %}
+{% endcomment %}
+{%- if image != blank or name != blank and name != 'none' -%}
+<span class="sx-icon" style="{% if color != blank %}--icon-color: {{ color }};{% endif %}{% if size != blank %} --icon: {{ size }}px;{% endif %}" aria-hidden="true">
+  {%- if image != blank -%}
+    <img src="{{ image | image_url: width: 200 }}" alt="" width="{{ image.width }}" height="{{ image.height }}" loading="lazy">
+  {%- else -%}
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      {%- case name -%}
+        {%- when 'icon-animal' -%}
+          <path d="M4 14c0-4 3-7 8-7s8 3 8 7-3 6-8 6-8-2-8-6z"/><path d="M6 8L5 3l4 3M18 8l1-5-4 3"/><circle cx="9.5" cy="13" r=".6"/><circle cx="14.5" cy="13" r=".6"/><path d="M11 16h2"/>
+        {%- when 'icon-animal-paw' -%}
+          <ellipse cx="7" cy="9" rx="1.6" ry="2.2"/><ellipse cx="12" cy="6.5" rx="1.6" ry="2.2"/><ellipse cx="17" cy="9" rx="1.6" ry="2.2"/><path d="M12 12c-3 0-5.5 2.6-5.5 5 0 1.8 1.6 2.6 3 2.2.9-.3 1.6-.6 2.5-.6s1.6.3 2.5.6c1.4.4 3-.4 3-2.2 0-2.4-2.5-5-5.5-5z"/>
+        {%- when 'icon-award' -%}
+          <circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.6 5 2.6-1.5-7.5"/>
+        {%- when 'icon-basket-like' -%}
+          <path d="M3 9h18l-1.6 9.2a2 2 0 01-2 1.8H6.6a2 2 0 01-2-1.8L3 9z"/><path d="M8 9l3-5M16 9l-3-5"/><path d="M12 17s-2.6-1.6-2.6-3.3a1.4 1.4 0 012.6-.7 1.4 1.4 0 012.6.7C14.6 15.4 12 17 12 17z"/>
+        {%- when 'icon-basket-return' -%}
+          <path d="M3 9h18l-1.6 9.2a2 2 0 01-2 1.8H6.6a2 2 0 01-2-1.8L3 9z"/><path d="M8 9l3-5M16 9l-3-5"/><path d="M9.5 14.5h5M11.5 12.5l-2 2 2 2"/>
+        {%- when 'icon-cart-check' -%}
+          <path d="M3 4h2.5l2.2 10.5h10L20 7H7"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/><path d="M10.5 9.8l1.7 1.7 3.3-3.3"/>
+        {%- when 'icon-cart-message' -%}
+          <path d="M3 4h2.5l2.2 10.5h10L20 7H7"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/><path d="M10.5 10.5h5"/>
+        {%- when 'icon-chat' -%}
+          <path d="M4 5h16v11H10l-5 4v-4H4V5z"/><path d="M8 9h8M8 12h5"/>
+        {%- when 'icon-dollar' -%}
+          <circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.4-.9-1.3-1.4-2.5-1.4-1.5 0-2.6.8-2.6 2s1 1.7 2.6 2.1 2.7.9 2.7 2.2-1.1 2.1-2.7 2.1c-1.3 0-2.3-.6-2.7-1.6M12 6v1.8M12 16.2V18"/>
+        {%- when 'icon-earth' -%}
+          <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 4 5.6 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.6-4-9s1.4-6.4 4-9z"/>
+        {%- when 'icon-email' -%}
+          <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>
+        {%- when 'icon-gluten-free' -%}
+          <circle cx="12" cy="12" r="9"/><path d="M12 7v10M12 9c-1.6 0-2.5-.9-2.5-2.2M12 9c1.6 0 2.5-.9 2.5-2.2M12 12.5c-1.6 0-2.5-.9-2.5-2.2M12 12.5c1.6 0 2.5-.9 2.5-2.2M5.6 5.6l12.8 12.8"/>
+        {%- when 'icon-iron' -%}
+          <path d="M3 17h18c0-4.5-3-8-8-8H7"/><path d="M3 17c0-2 1.3-4 4-4h13.2"/><path d="M7 9V7h7"/>
+        {%- when 'icon-leaf' -%}
+          <path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15"/><path d="M5 19c2-5 5-8 10-10"/>
+        {%- when 'icon-legal' -%}
+          <path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 006 0L5 7zM19 7l-3 6a3 3 0 006 0l-3-6z"/>
+        {%- when 'icon-lock-card' -%}
+          <rect x="2.5" y="6" width="14" height="10" rx="1.6"/><path d="M2.5 9.5h14"/><rect x="14" y="14" width="7.5" height="6" rx="1.2"/><path d="M15.8 14v-1.4a2 2 0 014 0V14"/>
+        {%- when 'icon-lock-shield' -%}
+          <path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><rect x="9" y="11" width="6" height="4.5" rx="1"/><path d="M10.3 11V9.8a1.7 1.7 0 013.4 0V11"/>
+        {%- when 'icon-lock-window' -%}
+          <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18"/><rect x="9" y="12.5" width="6" height="4.5" rx="1"/><path d="M10.3 12.5v-1a1.7 1.7 0 013.4 0v1"/>
+        {%- when 'icon-payment' -%}
+          <rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/>
+        {%- when 'icon-phone' -%}
+          <rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/>
+        {%- when 'icon-rating' -%}
+          <path d="M4 5h16v11H10l-5 4v-4H4V5z"/><path d="M12 7.8l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2L9.100 10l2-.3.9-1.9z"/>
+        {%- when 'icon-star-rating' -%}
+          <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.800 1-5.900-4.300-4.100 5.900-.8L12 3.500z"/>
+        {%- when 'icon-recycled' -%}
+          <path d="M8.5 5.500L10.300 2.800a2 2 0 013.400 0l2.300 3.700M19 11l1.600 2.600a2 2 0 01-1.700 3H15M9 16.600H5.100a2 2 0 01-1.700-3L5 11"/><path d="M13.500 7.500l2.700-.800.700 2.700M17 14.600l-2 2 2 2M2.800 10.300l2.600.700.600-2.700"/>
+        {%- when 'icon-ruler' -%}
+          <rect x="2.500" y="8" width="19" height="8" rx="1.200"/><path d="M6.500 8v3M10 8v4M13.500 8v3M17 8v4"/>
+        {%- when 'icon-send' -%}
+          <path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z"/>
+        {%- when 'icon-sewing-machine' -%}
+          <path d="M3 19h18M5 19v-4h14v4M7 15V8a2 2 0 012-2h9a1 1 0 011 1v3h-7v5"/><path d="M17 10v3"/>
+        {%- when 'icon-shipment-world' -%}
+          <circle cx="9.500" cy="10" r="6.500"/><path d="M3 10h13M9.500 3.500c1.800 1.800 2.700 4 2.700 6.500s-.9 4.700-2.700 6.500c-1.800-1.800-2.700-4-2.700-6.500s.900-4.700 2.700-6.500z"/><path d="M14 15.500l4-1.500 4 1.500v4L18 21l-4-1.500v-4z"/><path d="M14 15.500l4 1.500 4-1.500M18 17v4"/>
+        {%- when 'icon-shipment' -%}
+          <path d="M3 7.500L12 3l9 4.500v9L12 21l-9-4.500v-9z"/><path d="M3 7.500l9 4.500 9-4.500M12 12v9M7.500 5.200l9 4.500"/>
+        {%- when 'icon-shoes' -%}
+          <path d="M2.500 17.500v-6l3 .8 3-4.300 2.200 1.200-.6 2.300 7.900 2.500c2 .6 3.500 1.600 3.500 3.500H2.500z"/><path d="M2.500 15h18"/>
+        {%- when 'icon-store' -%}
+          <path d="M4 9.500V20h16V9.500"/><path d="M3 9.500L5 4h14l2 5.500a3 3 0 01-6 0 3 3 0 01-6 0 3 3 0 01-6 0z"/><path d="M10 20v-5h4v5"/>
+        {%- when 'icon-support-headphones' -%}
+          <path d="M4.500 15v-3a7.500 7.500 0 0115 0v3"/><rect x="3" y="13" width="4" height="6" rx="1.500"/><rect x="17" y="13" width="4" height="6" rx="1.500"/><path d="M19 19c0 1.500-2 2.500-5 2.500"/>
+        {%- when 'icon-thread' -%}
+          <path d="M7 4h10v3H7zM7 17h10v3H7z"/><path d="M8 7v10M16 7v10M8 9.500l8 2M8 12.500l8 2M16 14.500c3 0 4 2 4 5"/>
+        {%- when 'icon-truck' -%}
+          <path d="M2.500 6h11v10h-11zM13.500 9.500h4l3 3.500v3h-7"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>
+        {%- when 'icon-washer' -%}
+          <rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13.500" r="4.200"/><path d="M7 6.500h2M12 6.500h.010"/>
+        {%- when 'icon-water' -%}
+          <path d="M12 3c3.500 4.200 6 7.400 6 10.800a6 6 0 01-12 0C6 10.400 8.500 7.200 12 3z"/><path d="M9 14.500a3 3 0 003 3"/>
+        {%- else -%}
+          <circle cx="12" cy="12" r="9"/><path d="M8.500 12.500l2.500 2.500 4.500-5.500"/>
+      {%- endcase -%}
+    </svg>
+  {%- endif -%}
+</span>
+{%- endif -%}

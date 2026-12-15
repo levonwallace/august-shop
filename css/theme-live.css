@@ -27,13 +27,30 @@ a.account-head__settings {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* Shopify's pagination marks each number with class "page" — undo the
+     stage rules that class carries in base.css. */
+  width: auto;
   min-width: 32px;
   height: 32px;
   padding: 0 10px;
   margin: 0 2px;
+  overflow: visible;
+  background: none;
   border-radius: 999px;
   color: var(--color-ink);
   text-decoration: none;
+}
+.plp-pagination span > a,
+.story__pagination span > a {
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+}
+.plp-pagination,
+.story__pagination {
+  flex-wrap: wrap;
+  gap: 4px 0;
 }
 .plp-pagination a:hover,
 .story__pagination a:hover {

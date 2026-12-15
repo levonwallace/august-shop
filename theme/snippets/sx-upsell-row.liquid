@@ -1,0 +1,27 @@
+{% comment %}
+  One-line product row with an add button (product page upsell /
+  complementary products). Single-variant products add straight to the bag;
+  products with options open their page.
+
+  {% render 'sx-upsell-row', product: product %}
+{% endcomment %}
+<div class="upsell-row">
+  <a href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+    {%- if product.featured_image -%}
+      <img src="{{ product.featured_image | image_url: width: 160 }}" alt="" width="52" height="52" loading="lazy">
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag }}
+    {%- endif -%}
+  </a>
+  <a class="upsell-row__info" href="{{ product.url }}">
+    {{ product.title }}
+    <span>{{ product.price | money }}</span>
+  </a>
+  {%- if product.available == false -%}
+    <span class="upsell-row__add">Sold out</span>
+  {%- elsif product.has_only_default_variant -%}
+    <button type="button" data-quick-add="{{ product.selected_or_first_available_variant.id }}">Add</button>
+  {%- else -%}
+    <a class="upsell-row__add" href="{{ product.url }}">Choose</a>
+  {%- endif -%}
+</div>

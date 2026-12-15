@@ -1,9 +1,18 @@
 {
   "sections": {
     "main": {
-      "type": "main-search",
-      "settings": {}
+      "type": "search",
+      "settings": {
+        "show_filters": false,
+        "show_products_count": true,
+        "pagination_count": 16,
+        "width": "wrapper--full",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }

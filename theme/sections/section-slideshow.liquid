@@ -1,0 +1,516 @@
+{% comment %}
+  Slideshow.
+
+  Per slide: image + mobile image, overlay (opacity / color / behind text
+  only), kicker, title, text, alignment, text color, button text / link /
+  color / style (blank button text links the whole slide).
+  Section: auto-rotate + interval, preload first image, height, background,
+  width, padding.
+
+  Home card stack: each slide is a card (auto-rotate advances the stack while
+  a slide card is in front). Scrolling pages: a swipeable, auto-rotating
+  carousel.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign as_card = false
+  if request.page_type == 'index' and settings.home_layout != 'scroll'
+    assign as_card = true
+  endif
+  assign inset = false
+  if s.width != 'wrapper--none' or s.padding_top > 0 or s.padding_bottom > 0
+    assign inset = true
+  endif
+-%}
+{%- if as_card -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign bs = block.settings
+      assign banner_tag = 'div'
+      if bs.link != blank and bs.link_text == blank
+        assign banner_tag = 'a'
+      endif
+    -%}
+    <div
+      class="card-stack__card card-stack__card--brand{% if inset %} card-stack__card--inset {{ s.color_bg }}{% endif %}"
+      data-card
+      data-card-label="{{ bs.title | default: bs.kicker | default: 'Slide' | escape }}"
+      {% if s.autoplay %}data-card-autoplay="{{ s.autoplay_speed }}"{% endif %}
+      style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px"
+      {{ block.shopify_attributes }}
+    >
+      <{{ banner_tag }} class="brand-banner brand-banner--full{% if banner_tag == 'div' %} brand-banner--interactive{% endif %} has-align {{ bs.text_align }} {{ bs.text_color }}"{% if banner_tag == 'a' %} href="{{ bs.link }}"{% endif %} style="--ov: {% if bs.enable_overlay_text %}0{% else %}{{ bs.overlay_opacity | divided_by: 100.0 }}{% endif %}; --ov-color: {{ bs.overlay_color }}">
+        {%- if bs.image != blank -%}
+          <picture>
+            {%- if bs.mobile_image != blank -%}
+              <source media="(max-width: 900px)" srcset="{{ bs.mobile_image | image_url: width: 750 }} 750w, {{ bs.mobile_image | image_url: width: 1080 }} 1080w" sizes="100vw" width="{{ bs.mobile_image.width }}" height="{{ bs.mobile_image.height }}">
+            {%- endif -%}
+            <img class="brand-banner__media" src="{{ bs.image | image_url: width: 1600 }}" srcset="{{ bs.image | image_url: width: 1000 }} 1000w, {{ bs.image | image_url: width: 1600 }} 1600w, {{ bs.image | image_url: width: 2400 }} 2400w" sizes="100vw" alt="{{ bs.image.alt | escape }}" width="{{ bs.image.width }}" height="{{ bs.image.height }}"{% if forloop.first and s.preload_first_image %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+          </picture>
+        {%- endif -%}
+        <span class="brand-banner__overlay is-flat" aria-hidden="true"></span>
+        {%- if bs.title != blank or bs.kicker != blank or bs.richtext != blank or bs.link_text != blank -%}
+          <span class="brand-banner__content{% if bs.enable_overlay_text %} has-scrim{% endif %}">
+            {%- if bs.kicker != blank -%}<span class="brand-banner__kicker">{{ bs.kicker }}</span>{%- endif -%}
+            {%- if bs.title != blank -%}<span class="brand-banner__title">{{ bs.title }}</span>{%- endif -%}
+            {%- if bs.richtext != blank -%}<span class="brand-banner__sub sx-rte">{{ bs.richtext | strip_html }}</span>{%- endif -%}
+            {%- if banner_tag == 'a' -%}
+              {%- render 'sx-button', label: bs.link_text, tag: 'span', color: bs.button_color, style: bs.button_style -%}
+            {%- else -%}
+              {%- render 'sx-button', label: bs.link_text, url: bs.link, color: bs.button_color, style: bs.button_style -%}
+            {%- endif -%}
+          </span>
+        {%- endif -%}
+      </{{ banner_tag }}>
+    </div>
+  {%- endfor -%}
+{%- else -%}
+  <div class="sx {{ s.color_bg }}{% if s.width == 'wrapper--none' and s.padding_top == 0 %} sx--bleed{% endif %}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+    <div class="sx-w {{ s.width }}">
+      <div class="sx-slideshow" data-slideshow{% if s.autoplay %} data-autoplay="{{ s.autoplay_speed }}"{% endif %}>
+        <div class="sx-slideshow__track" data-slideshow-track>
+          {%- for block in section.blocks -%}
+            {%- assign bs = block.settings -%}
+            {%- capture content -%}
+              {%- if bs.kicker != blank -%}<p class="sx-kicker">{{ bs.kicker }}</p>{%- endif -%}
+              {%- if bs.title != blank -%}<h2 class="sx-banner__title sx-fs sx-fs--tight" style="--fs: 11">{{ bs.title }}</h2>{%- endif -%}
+              {%- if bs.richtext != blank -%}<div class="sx-rte sx-banner__sub">{{ bs.richtext }}</div>{%- endif -%}
+              {%- if bs.link_text != blank -%}
+                <div class="sx-btns">{% render 'sx-button', label: bs.link_text, url: bs.link, color: bs.button_color, style: bs.button_style %}</div>
+              {%- endif -%}
+            {%- endcapture -%}
+            {%- assign whole_link = '' -%}
+            {%- if bs.link_text == blank -%}{%- assign whole_link = bs.link -%}{%- endif -%}
+            {%- assign preload = false -%}
+            {%- if forloop.first and s.preload_first_image -%}{%- assign preload = true -%}{%- endif -%}
+            {%- render 'sx-banner',
+              image: bs.image,
+              mobile_image: bs.mobile_image,
+              height: s.height,
+              text_align: bs.text_align,
+              text_color: bs.text_color,
+              overlay_opacity: bs.overlay_opacity,
+              overlay_color: bs.overlay_color,
+              overlay_text: bs.enable_overlay_text,
+              link: whole_link,
+              link_label: bs.title,
+              content: content,
+              preload: preload,
+              class: 'sx-slideshow__slide',
+              attrs: block.shopify_attributes
+            -%}
+          {%- endfor -%}
+        </div>
+        {%- if section.blocks.size > 1 -%}
+          <div class="sx-slideshow__dots" data-slideshow-dots>
+            {%- for block in section.blocks -%}
+              <button type="button" class="sx-slideshow__dot{% if forloop.first %} is-active{% endif %}" data-slide-to="{{ forloop.index0 }}" aria-label="Slide {{ forloop.index }}"></button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Slideshow",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Auto-rotate slides",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "min": 1,
+      "max": 15,
+      "step": 1,
+      "unit": "sec",
+      "label": "Change slides every",
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "preload_first_image",
+      "label": "Prioritize first image load",
+      "default": false,
+      "info": "Prioritize loading the first image of the slideshow before all other images on the page. Helpful when this section is first on a page, harmful when this section is below other image sections."
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Section height",
+      "default": "use_screen_two_thirds",
+      "options": [
+        {
+          "value": "use_screen_full",
+          "label": "Full screen height"
+        },
+        {
+          "value": "use_screen_three_quarters",
+          "label": "Three quarters of screen height"
+        },
+        {
+          "value": "use_screen_two_thirds",
+          "label": "Two thirds of screen height"
+        },
+        {
+          "value": "use_screen_one_half",
+          "label": "One half of screen height"
+        },
+        {
+          "value": "use_screen_one_third",
+          "label": "One third of screen height"
+        },
+        {
+          "value": "use_screen_one_fifth",
+          "label": "One fifth of screen height"
+        },
+        {
+          "value": "use_pixels_800",
+          "label": "800px"
+        },
+        {
+          "value": "use_pixels_650",
+          "label": "650px"
+        },
+        {
+          "value": "use_pixels_500",
+          "label": "500px"
+        },
+        {
+          "value": "use_image",
+          "label": "Image height"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "color_bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper--none",
+      "options": [
+        {
+          "value": "wrapper--none",
+          "label": "Full width"
+        },
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Match size to other slides"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile image"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "label": "Image overlay opacity",
+          "info": "Increase contrast for legible text.",
+          "default": 15
+        },
+        {
+          "type": "color",
+          "id": "overlay_color",
+          "label": "Overlay color",
+          "default": "#000"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_overlay_text",
+          "label": "Overlay behind text only",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Text"
+        },
+        {
+          "type": "text",
+          "id": "kicker",
+          "label": "Kicker",
+          "default": "Introducing"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Image slideshow"
+        },
+        {
+          "type": "richtext",
+          "id": "richtext",
+          "label": "Text",
+          "default": "<p>Tell your brand's story through images.</p>"
+        },
+        {
+          "type": "select",
+          "id": "text_align",
+          "label": "Alignment",
+          "default": "align--middle-center",
+          "options": [
+            {
+              "value": "align--top-left",
+              "label": "Top left"
+            },
+            {
+              "value": "align--top-center",
+              "label": "Top center"
+            },
+            {
+              "value": "align--top-right",
+              "label": "Top right"
+            },
+            {
+              "value": "align--middle-left",
+              "label": "Middle left"
+            },
+            {
+              "value": "align--middle-center",
+              "label": "Absolute center"
+            },
+            {
+              "value": "align--middle-right",
+              "label": "Middle right"
+            },
+            {
+              "value": "align--bottom-left",
+              "label": "Bottom left"
+            },
+            {
+              "value": "align--bottom-center",
+              "label": "Bottom center"
+            },
+            {
+              "value": "align--bottom-right",
+              "label": "Bottom right"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "text--white",
+          "options": [
+            {
+              "value": "text--neutral",
+              "label": "Normal text"
+            },
+            {
+              "value": "text--white",
+              "label": "White"
+            },
+            {
+              "value": "text--primary",
+              "label": "Primary accent"
+            },
+            {
+              "value": "text--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "text--black",
+              "label": "Black"
+            },
+            {
+              "value": "text--invert--primary",
+              "label": "Primary dark accent"
+            },
+            {
+              "value": "text--invert--secondary",
+              "label": "Secondary dark accent"
+            },
+            {
+              "value": "text--invert",
+              "label": "Inverted text color"
+            },
+            {
+              "value": "text--bright--primary",
+              "label": "Primary bright accent"
+            },
+            {
+              "value": "text--bright--secondary",
+              "label": "Secondary bright accent"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Button"
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Text",
+          "default": "View products",
+          "info": "Leave blank to link entire image"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "button_color",
+          "label": "Color",
+          "default": "btn--white",
+          "options": [
+            {
+              "value": "btn--primary",
+              "label": "Bright accent"
+            },
+            {
+              "value": "btn--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "btn--neutral",
+              "label": "Text color"
+            },
+            {
+              "value": "btn--black",
+              "label": "Black"
+            },
+            {
+              "value": "btn--white",
+              "label": "White"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "btn",
+          "options": [
+            {
+              "value": "btn",
+              "label": "Solid button"
+            },
+            {
+              "value": "btn--soft",
+              "label": "Soft button"
+            },
+            {
+              "value": "btn--outline",
+              "label": "Outlined button"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Slideshow",
+      "category": "Image",
+      "settings": {
+        "height": "use_screen_two_thirds"
+      },
+      "blocks": [
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

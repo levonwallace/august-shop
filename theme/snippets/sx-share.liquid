@@ -1,0 +1,19 @@
+{% comment %}
+  Share row: Facebook, X, Pinterest and a copy-link / native share button.
+
+  {% render 'sx-share', label: 'Share', url: product.url, title: product.title, image: product.featured_image %}
+{% endcomment %}
+{%- liquid
+  assign share_url = shop.url | append: url
+  assign share_title = title | url_encode
+-%}
+<div class="sx-share">
+  {%- if label != blank -%}<span class="sx-share__label">{{ label }}</span>{%- endif -%}
+  <a href="https://www.facebook.com/sharer.php?u={{ share_url | url_encode }}" target="_blank" rel="noopener noreferrer">Facebook</a>
+  <a href="https://x.com/intent/tweet?text={{ share_title }}&url={{ share_url | url_encode }}" target="_blank" rel="noopener noreferrer">X</a>
+  {%- if image != blank -%}
+    {%- assign share_image = image | image_url: width: 1024 | prepend: 'https:' -%}
+    <a href="https://pinterest.com/pin/create/button/?url={{ share_url | url_encode }}&media={{ share_image | url_encode }}&description={{ share_title }}" target="_blank" rel="noopener noreferrer">Pinterest</a>
+  {%- endif -%}
+  <button type="button" data-share data-share-url="{{ share_url }}" data-share-title="{{ title | escape }}" data-copied="Link copied">Copy link</button>
+</div>

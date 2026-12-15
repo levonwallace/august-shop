@@ -1,0 +1,80 @@
+{
+  "type": "footer",
+  "name": "Footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "linklist": {
+          "type": "linklist",
+          "settings": {
+            "linklist": "shop",
+            "title": "",
+            "accordion_default": "accordion-is-open"
+          }
+        },
+        "35bfdfd5-a82d-4279-b790-d90acef65c88": {
+          "type": "linklist",
+          "settings": {
+            "linklist": "socials",
+            "title": "",
+            "accordion_default": "accordion-is-open"
+          }
+        },
+        "newsletter": {
+          "type": "newsletter",
+          "settings": {
+            "show_image": false,
+            "wh_ratio": 2,
+            "newsletter_enable": true,
+            "recaptcha_enabled": false,
+            "kicker": "Newsletter",
+            "heading": "",
+            "richtext": "<p>Join to get special offers, free giveaways, and exclusive drops.</p>",
+            "text_size": 2,
+            "background_color": "#fefefe",
+            "text_color_value": "#242426"
+          }
+        }
+      },
+      "block_order": [
+        "linklist",
+        "35bfdfd5-a82d-4279-b790-d90acef65c88",
+        "newsletter"
+      ],
+      "settings": {
+        "menu_position": "left",
+        "logo_max_limit": 120,
+        "width": "wrapper--full",
+        "padding_top": 20,
+        "padding_bottom": 10,
+        "tagline": "Madison, WI",
+        "more_label": "Info",
+        "sheet_title": "Info & help"
+      }
+    },
+    "subfooter": {
+      "type": "subfooter",
+      "settings": {
+        "footer_secondary_linklist": "",
+        "footer_payment_enable": false,
+        "footer_social_enable": false,
+        "show_locale_selector": false,
+        "show_currency_selector": false,
+        "width": "wrapper--full",
+        "padding_top": 4,
+        "padding_bottom": 4,
+        "credit": "Site by Scissor Studio"
+      }
+    },
+    "tabbar": {
+      "type": "tabbar",
+      "settings": {}
+    }
+  },
+  "order": [
+    "footer",
+    "subfooter",
+    "tabbar"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "type": "aside",
+  "name": "Overlay",
+  "sections": {
+    "popups": {
+      "type": "popups",
+      "blocks": {
+        "cookies": {
+          "type": "cookie",
+          "settings": {
+            "show_cookies_popup": true,
+            "text_title": "Cookies OK?",
+            "text_body": "<p>We use cookies to improve your experience</p>",
+            "text_accept": "Accept",
+            "text_learn": "Learn more",
+            "learn_url": "shopify://policies/privacy-policy",
+            "text_color": "text--neutral",
+            "button_color": "btn--primary",
+            "button_style": "btn--soft",
+            "bg": "palette--light bg--neutral",
+            "position": "popup--bottom"
+          }
+        },
+        "newsletter_signup": {
+          "type": "newsletter",
+          "disabled": true,
+          "settings": {
+            "title": "Join the club",
+            "text": "<p>Enter your email to save 10% on your next order</p>",
+            "success": "Success! Use code CLUB10 to save 10%",
+            "text_color": "text--neutral",
+            "bg": "palette--light bg--neutral",
+            "position": "popup--right",
+            "trigger": "always",
+            "target_url_enabled": false,
+            "target_url": "",
+            "target_referrer_enabled": false,
+            "target_referrer": "",
+            "target_device_enabled": false,
+            "target_device": "mobile"
+          }
+        }
+      },
+      "block_order": [
+        "cookies",
+        "newsletter_signup"
+      ],
+      "disabled": true,
+      "custom_css": [
+        ".popup.popup--bottom .popup__inner {left: 0; right: 0; bottom: 0; flex-flow: row wrap; justify-content: flex-end; align-items: center; max-width: none; width: auto; padding: 0px 36px; margin: 0;}",
+        ".popup.popup--bottom .popup__inner > button:not(.close) {margin: 5px 8px; padding: 10px 20px;}"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "popups"
+  ]
+}

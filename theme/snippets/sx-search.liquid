@@ -1,0 +1,103 @@
+{% comment %}
+  Search results — shared by `search` and `search-no-usf`.
+
+  show_filters         storefront filters in the Filter & sort sheet
+  show_products_count  result count in the intro
+  pagination_count     results per page
+  width / padding
+
+  Products render as product cards; pages and articles as text rows.
+  {% render 'sx-search', section: section %}
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign count = search.results_count
+  assign count_label = count | append: ' result'
+  if count != 1
+    assign count_label = count_label | append: 's'
+  endif
+  if search.performed
+    assign island = 'Results for “' | append: search.terms | append: '”'
+    if s.show_products_count
+      assign island = island | append: ' · ' | append: count_label
+    endif
+  else
+    assign island = s.idle_text | default: 'Search the shop'
+  endif
+  assign native_filters = nil
+  if s.show_filters
+    assign native_filters = search.filters
+  endif
+  assign active_count = 0
+  for filter in search.filters
+    assign active_count = active_count | plus: filter.active_values.size
+  endfor
+-%}
+{%- paginate search.results by s.pagination_count -%}
+  {%- assign hits = search.results | where: 'object_type', 'product' -%}
+  {%- render 'catalog-json', products: hits, limit: s.pagination_count -%}
+
+  <div class="sx" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+    <div class="sx-w {{ s.width }}">
+      <main class="plp-main plp-main--search" data-plp data-plp-search data-section-id="{{ section.id }}">
+        <h1 class="sr-only">{{ s.heading | default: 'Search' }}</h1>
+        <section class="plp-intro" aria-labelledby="plp-intro-heading">
+          <h2 id="plp-intro-heading" class="sr-only">Search</h2>
+          <div class="plp-intro__island">
+            <p data-island-default="{{ island | escape }}">{{ island }}</p>
+          </div>
+          {%- if search.performed and hits.size > 0 -%}
+            <button class="plp-filter-btn" type="button" data-sheet-open="filter-sheet" aria-label="Filter and sort">
+              <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 4h10M4 7h6M6 10h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <span>{{ s.filter_label | default: 'Filter & sort' }}</span>
+              <span class="plp-filter-btn__count" data-filter-count{% if active_count == 0 %} hidden{% endif %}>{{ active_count }}</span>
+            </button>
+          {%- endif -%}
+          <form class="plp-search-form plp-search-form--inline" action="{{ routes.search_url }}" method="get" role="search">
+            <input class="plp-search-form__input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ s.placeholder | default: 'Search products, brands, mixes' }}" aria-label="Search"{% unless search.performed %} autofocus{% endunless %}>
+            <input type="hidden" name="options[prefix]" value="last">
+          </form>
+        </section>
+
+        <section class="plp-grid-wrap" aria-label="Results">
+          {%- if search.performed -%}
+            {%- if search.results_count == 0 -%}
+              <p class="plp-empty">{{ s.empty_text | default: 'Nothing matched — try a brand name or a shorter search.' }}</p>
+            {%- else -%}
+              {%- if hits.size > 0 -%}
+                <div class="product-grid" data-product-grid>
+                  {%- for product in hits -%}
+                    {%- render 'product-card', product: product -%}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+              {%- assign others = false -%}
+              {%- for item in search.results -%}
+                {%- if item.object_type != 'product' -%}{%- assign others = true -%}{%- break -%}{%- endif -%}
+              {%- endfor -%}
+              {%- if others -%}
+                <div class="sx-results">
+                  <h2 class="sx-heading">Pages &amp; stories</h2>
+                  {%- for item in search.results -%}
+                    {%- if item.object_type == 'product' -%}{%- continue -%}{%- endif -%}
+                    <a class="sx-results__row" href="{{ item.url }}">
+                      <span class="sx-results__kind">{% if item.object_type == 'article' %}Story{% else %}Page{% endif %}</span>
+                      <span class="sx-results__title">{{ item.title }}</span>
+                      <span class="sx-results__text">{{ item.content | strip_html | truncatewords: 22 }}</span>
+                    </a>
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endif -%}
+          {%- if paginate.pages > 1 -%}
+            <nav class="plp-pagination" aria-label="Pagination">{{ paginate | default_pagination: next: 'Next →', previous: '← Previous' }}</nav>
+          {%- endif -%}
+        </section>
+      </main>
+    </div>
+  </div>
+
+  {%- capture clear_url -%}{{ routes.search_url }}?q={{ search.terms | url_encode }}&type=product{%- endcapture -%}
+  {%- render 'filter-sheet', vendors: shop.vendors, eyebrow: count_label, section: section, filters: native_filters, search_terms: search.terms, sort_by: search.sort_by, collapse: false, show_count: s.show_products_count, clear_url: clear_url -%}
+{%- endpaginate -%}

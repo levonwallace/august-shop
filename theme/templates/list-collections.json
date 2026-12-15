@@ -1,9 +1,91 @@
 {
   "sections": {
     "main": {
-      "type": "main-list-collections",
-      "settings": {}
+      "type": "section-list-collections",
+      "disabled": true,
+      "blocks": {
+        "list-collection-block-0": {
+          "type": "all_collections",
+          "disabled": true,
+          "settings": {
+            "overlay_color": "#000000",
+            "overlay_opacity": 15,
+            "text_color": "text--white"
+          }
+        },
+        "42948508-52f5-416e-9e40-e4bfa4c3a2c3": {
+          "type": "collection",
+          "disabled": true,
+          "settings": {
+            "collection": "",
+            "overlay_color": "#000000",
+            "overlay_opacity": 15,
+            "top_text": "",
+            "top_text_disabled": false,
+            "title": "",
+            "title_disabled": false,
+            "bottom_text": "",
+            "bottom_text_disabled": false,
+            "text_color": "text--white"
+          }
+        }
+      },
+      "block_order": [
+        "list-collection-block-0",
+        "42948508-52f5-416e-9e40-e4bfa4c3a2c3"
+      ],
+      "settings": {
+        "title": "CATALOG",
+        "bg": "palette--light bg--neutral",
+        "enable_carousel": false,
+        "progress_bar": "mobile",
+        "wh_ratio": 1,
+        "grid_large": 4,
+        "grid_medium": 3,
+        "grid_mobile": 2.2,
+        "font_family": "accent",
+        "title_size": 8,
+        "accent_size": 3,
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 108
+      }
+    },
+    "secondary": {
+      "type": "section-list-collections-products",
+      "disabled": true,
+      "blocks": {
+        "list-collections-products-block-0": {
+          "type": "all_collections",
+          "settings": {
+            "title": "",
+            "link_text": "View all",
+            "enable_item": true,
+            "item_link_text": "Shop all [name]",
+            "background_color": "#fcfaf7",
+            "text_color": "text--neutral",
+            "link_size": 3
+          }
+        }
+      },
+      "block_order": [
+        "list-collections-products-block-0"
+      ],
+      "settings": {
+        "title": "Catalog",
+        "bg": "palette--light bg--neutral",
+        "grid": 3,
+        "rows": 2,
+        "enable_scroll_mobile": true,
+        "grid_small": 1.2,
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 108
+      }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main",
+    "secondary"
+  ]
 }

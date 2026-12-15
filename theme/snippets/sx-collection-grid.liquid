@@ -1,0 +1,149 @@
+{% comment %}
+  Collection product grid — shared by `collection` and `collection-no-usf`
+  (the live theme keeps two copies; the controls are the same).
+
+  product_limit         products per page
+  grid_large            desktop columns (1–4)
+  grid_mobile           one or two per row on phones
+  enable_layout_toggle  dense / roomy grid buttons
+  color_bg              background palette
+  collection_sorting    sort menu
+  hide_sidebar          hide the quick links row (collections / navigation blocks)
+  collapse_filters      filter groups start closed in the filter sheet
+  show_products_count   product count in the intro
+  width / padding
+  Blocks: filters (storefront filters) · collections (all collections) ·
+          nav_links (a menu of collections)
+  August: the Filter & sort sheet (brand, department, category, price, sale).
+
+  {% render 'sx-collection-grid', section: section %}
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign is_sale = false
+  if collection.handle == settings.sale_collection
+    assign is_sale = true
+  endif
+  assign count = collection.products_count
+  assign count_label = count | append: ' product'
+  if count != 1
+    assign count_label = count_label | append: 's'
+  endif
+  assign island = collection.title
+  if collection.handle == 'all' or collection.handle == settings.everything_collection
+    assign island = s.everything_text | default: collection.title
+  endif
+  if s.show_products_count
+    assign island = island | append: ' · ' | append: count_label
+  endif
+  assign filters_block = section.blocks | where: 'type', 'filters' | first
+  assign native_filters = nil
+  if filters_block
+    assign native_filters = collection.filters
+  endif
+  assign active_count = 0
+  for filter in collection.filters
+    assign active_count = active_count | plus: filter.active_values.size
+    if filter.type == 'price_range'
+      if filter.min_value.value or filter.max_value.value
+        assign active_count = active_count | plus: 1
+      endif
+    endif
+  endfor
+  assign has_side = false
+  for block in section.blocks
+    if block.type == 'collections' or block.type == 'nav_links'
+      assign has_side = true
+    endif
+  endfor
+-%}
+{%- paginate collection.products by s.product_limit -%}
+  {%- render 'catalog-json', products: collection.products, limit: s.product_limit -%}
+
+  <div class="sx {{ s.color_bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+    <div class="sx-w {{ s.width }}">
+      <main class="plp-main" data-plp{% if is_sale %} data-plp-sale{% endif %} data-section-id="{{ section.id }}">
+        <section class="plp-intro" aria-labelledby="plp-intro-heading">
+          <h2 id="plp-intro-heading" class="sr-only">Collection tools</h2>
+          <div class="plp-intro__island">
+            <p data-island-default="{{ island | escape }}">{{ island }}</p>
+          </div>
+          <button class="plp-filter-btn" type="button" data-sheet-open="filter-sheet" aria-label="Filter and sort">
+            <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 4h10M4 7h6M6 10h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <span>{{ s.filter_label | default: 'Filter & sort' }}</span>
+            <span class="plp-filter-btn__count" data-filter-count{% if active_count == 0 %} hidden{% endif %}>{{ active_count }}</span>
+          </button>
+          {%- if has_side -%}
+            <button class="plp-filter-btn plp-side-toggle" type="button" data-side-toggle aria-expanded="{% if s.hide_sidebar %}false{% else %}true{% endif %}">Browse</button>
+          {%- endif -%}
+          <div class="plp-tools">
+            {%- if s.collection_sorting -%}
+              <label class="plp-sort sx-select">
+                <span class="sr-only">Sort by</span>
+                <select data-sort-by aria-label="Sort by">
+                  {%- for option in collection.sort_options -%}
+                    <option value="{{ option.value }}"{% if option.value == collection.sort_by or collection.sort_by == blank and option.value == collection.default_sort_by %} selected{% endif %}>{{ option.name }}</option>
+                  {%- endfor -%}
+                </select>
+              </label>
+            {%- endif -%}
+            {%- if s.enable_layout_toggle -%}
+              <button class="plp-layout-btn hidden-mobile" type="button" data-layout="roomy" aria-label="Larger products" aria-pressed="false">
+                <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="8" y="1" width="5" height="5" rx="1"/><rect x="1" y="8" width="5" height="5" rx="1"/><rect x="8" y="8" width="5" height="5" rx="1"/></svg>
+              </button>
+              <button class="plp-layout-btn hidden-mobile is-active" type="button" data-layout="default" aria-label="Default grid" aria-pressed="true">
+                <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="3" height="3" rx=".6"/><rect x="5.500" y="1" width="3" height="3" rx=".6"/><rect x="10" y="1" width="3" height="3" rx=".6"/><rect x="1" y="5.500" width="3" height="3" rx=".6"/><rect x="5.500" y="5.500" width="3" height="3" rx=".6"/><rect x="10" y="5.500" width="3" height="3" rx=".6"/><rect x="1" y="10" width="3" height="3" rx=".6"/><rect x="5.500" y="10" width="3" height="3" rx=".6"/><rect x="10" y="10" width="3" height="3" rx=".6"/></svg>
+              </button>
+              <button class="plp-layout-btn mobile-only" type="button" data-layout-mobile="1" aria-label="One per row">
+                <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="10" height="12" rx="1.200"/></svg>
+              </button>
+              <button class="plp-layout-btn mobile-only" type="button" data-layout-mobile="2" aria-label="Two per row">
+                <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="5" height="12" rx="1"/><rect x="8" y="1" width="5" height="12" rx="1"/></svg>
+              </button>
+            {%- endif -%}
+          </div>
+        </section>
+
+        {%- if has_side -%}
+          <nav class="plp-side" data-side aria-label="Browse collections"{% if s.hide_sidebar %} hidden{% endif %}>
+            {%- for block in section.blocks -%}
+              {%- case block.type -%}
+                {%- when 'collections' -%}
+                  <p class="plp-side__title" {{ block.shopify_attributes }}>{{ block.settings.title | default: 'All collections' }}</p>
+                  {%- for item in collections limit: 40 -%}
+                    {%- capture skip -%}{%- render 'sx-collection-skip', handle: item.handle -%}{%- endcapture -%}
+                    {%- unless skip == 'skip' -%}
+                      <a href="{{ item.url }}"{% if item.handle == collection.handle %} class="is-active" aria-current="page"{% endif %}>{{ item.title }}</a>
+                    {%- endunless -%}
+                  {%- endfor -%}
+                {%- when 'nav_links' -%}
+                  {%- assign side_menu = block.settings.collection_linklist -%}
+                  {%- if side_menu.links.size > 0 -%}
+                    <p class="plp-side__title" {{ block.shopify_attributes }}>{{ side_menu.title }}</p>
+                    {%- for link in side_menu.links -%}
+                      <a href="{{ link.url }}"{% if link.active %} class="is-active" aria-current="page"{% endif %}>{{ link.title }}</a>
+                    {%- endfor -%}
+                  {%- endif -%}
+              {%- endcase -%}
+            {%- endfor -%}
+          </nav>
+        {%- endif -%}
+
+        <section class="plp-grid-wrap" aria-label="Products">
+          <div class="product-grid cols-d-{{ s.grid_large }} cols-m-{{ s.grid_mobile | default: 2 }}" data-product-grid data-cols="{{ s.grid_large }}">
+            {%- for product in collection.products -%}
+              {%- render 'product-card', product: product -%}
+            {%- else -%}
+              <p class="plp-empty">{{ s.empty_text | default: 'Nothing here yet — check back soon.' }}</p>
+            {%- endfor -%}
+          </div>
+          {%- if paginate.pages > 1 -%}
+            <nav class="plp-pagination" aria-label="Pagination">{{ paginate | default_pagination: next: 'Next →', previous: '← Previous' }}</nav>
+          {%- endif -%}
+        </section>
+      </main>
+    </div>
+  </div>
+
+  {%- render 'filter-sheet', vendors: collection.all_vendors, eyebrow: count_label, section: section, filters: native_filters, sort_by: collection.sort_by, collapse: s.collapse_filters, show_count: s.show_products_count, clear_url: collection.url -%}
+{%- endpaginate -%}

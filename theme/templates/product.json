@@ -1,37 +1,50 @@
 {
   "sections": {
     "main": {
-      "type": "main-product",
+      "type": "product",
       "blocks": {
-        "ask": {
-          "type": "ask_ai",
-          "settings": {}
-        },
-        "contact": {
-          "type": "tab",
+        "title": {
+          "type": "title",
           "settings": {
-            "title": "Contact us",
-            "heading": "Customer service / order inquiries",
-            "body": "<p>Please contact us via email: <a href=\"mailto:info@august-shop.com\">info@august-shop.com</a><br>CS Hours: 11 AM – 7 PM Central Time</p>"
+            "text_size": 5,
+            "product_show_cutline": true,
+            "show_rating": true,
+            "show_rating_count": false,
+            "padding_bottom": 6
           }
         },
-        "shipping": {
-          "type": "tab",
+        "6d0da318-681b-48b1-9efb-7dabccb22cb5": {
+          "type": "vendor",
           "settings": {
-            "title": "Shipping",
-            "heading": "Shipping",
-            "body": "<p>August aims to ship all orders out within two business days of order placement.</p><p>August uses USPS to ship both domestic and international orders. Free in-store pickup at 414 State St, Madison.</p>"
+            "add_vendor_link": true,
+            "padding_bottom": 6
           }
         },
-        "returns": {
-          "type": "tab",
+        "706c9c80-0a36-416f-a05a-13deb4a261ea": {
+          "type": "price",
           "settings": {
-            "title": "Returns",
-            "heading": "Returns",
-            "body": "<p>Returns will be accepted only for store credit within 14 days of receipt. If 14 days have gone by since your purchase, unfortunately, we can’t offer you a credit or exchange.</p><p><strong>Special and limited releases are final sale – no returns.</strong></p><p><strong>Items bought on sale are final sale.</strong></p>"
+            "price_size": 4,
+            "padding_bottom": 10
           }
         },
-        "afterpay": {
+        "1e338211-0dd8-48fe-96d3-c2e6d1948bd1": {
+          "type": "variant-selectors",
+          "settings": {
+            "option_space": 20,
+            "padding_bottom": 10
+          }
+        },
+        "ed2718bd-c4ae-449a-9e3d-1d79c802c3a6": {
+          "type": "size-remaining",
+          "settings": {
+            "info_page": "",
+            "show_remaining": true,
+            "show_remaining_style": "low",
+            "countdown": 10,
+            "padding_bottom": 0
+          }
+        },
+        "4aa9452b-65b1-4a71-8673-db4ef27c2945": {
           "type": "shopify://apps/afterpay-on-site-messaging/blocks/payments-messaging/f45a5524-d177-4475-bf59-281efd2215a8",
           "settings": {
             "text_align": "inherit",
@@ -57,7 +70,7 @@
             "product": ""
           }
         },
-        "sezzle": {
+        "5233c073-3e95-4238-82ed-f8577d5c210f": {
           "type": "shopify://apps/sezzle-widget/blocks/widget-block/f3a53793-e118-4764-a86b-a79bfedb0d5f",
           "settings": {
             "heading": "Sezzle Widget",
@@ -65,7 +78,14 @@
             "font_family": "inherit"
           }
         },
-        "redo_try_on": {
+        "a1b20906-4e2e-43be-8001-8e8de79f2a69": {
+          "type": "add-buttons",
+          "settings": {
+            "enable_payment_button": true,
+            "padding_bottom": 20
+          }
+        },
+        "redo_try_it_on_suggestion_CJn9kg": {
           "type": "shopify://apps/redo/blocks/try_it_on_suggestion/c613644b-6df4-4d11-b336-43a5c06745a1",
           "settings": {
             "messageText": "Comparing colors?",
@@ -79,26 +99,135 @@
             "padding": "12px 16px",
             "fontFamily": "inherit"
           }
+        },
+        "23d108ee-01a2-418b-b1f9-16fca95a8440": {
+          "type": "description",
+          "settings": {
+            "style": "none",
+            "enable_description": true,
+            "read_more": false,
+            "icon_description": "",
+            "description_expanded": true,
+            "title_1": "",
+            "icon_name_1": "",
+            "raw_content_1": "",
+            "title_2": "",
+            "icon_name_2": "",
+            "raw_content_2": "",
+            "title_3": "",
+            "icon_name_3": "",
+            "raw_content_3": "",
+            "title_4": "",
+            "icon_name_4": "",
+            "raw_content_4": "",
+            "title_5": "",
+            "icon_name_5": "",
+            "raw_content_5": "",
+            "padding_bottom": 20
+          }
+        },
+        "description": {
+          "type": "description",
+          "settings": {
+            "style": "tabs",
+            "enable_description": false,
+            "read_more": false,
+            "icon_description": "",
+            "description_expanded": true,
+            "title_1": "Contact Us",
+            "icon_name_1": "",
+            "raw_content_1": "<p><strong>Customer Service/Order Inquiries</strong></p><p>Please contact us via email:<br/><a href=\"mailto:info@august-shop.com\" title=\"mailto:info@august-shop.com\">info@august-shop.com</a><br/>CS Hours: 11 AM – 7 PM Central Time</p>",
+            "title_2": "Shipping",
+            "icon_name_2": "",
+            "raw_content_2": "<p>August aims to ship all orders out within two business days of order placement.</p><p>August uses USPS to ship both domestic and international orders.</p>",
+            "title_3": "Returns",
+            "icon_name_3": "",
+            "raw_content_3": "<p>Returns will be accepted only for store credit within 14 days of receipt. If 14 days have gone by since your purchase, unfortunately, we can’t offer you a credit or exchange.</p><p><strong>SPECIAL AND LIMITED RELEASES ARE FINAL SALE – NO RETURNS.</strong></p><p></p><p><strong>ITEMS BOUGHT ON SALE ARE FINAL SALE.</strong></p>",
+            "title_4": "",
+            "icon_name_4": "",
+            "raw_content_4": "",
+            "title_5": "",
+            "icon_name_5": "",
+            "raw_content_5": "",
+            "padding_bottom": 0
+          }
         }
       },
       "block_order": [
-        "afterpay",
-        "sezzle",
-        "redo_try_on",
-        "ask",
-        "contact",
-        "shipping",
-        "returns"
+        "title",
+        "6d0da318-681b-48b1-9efb-7dabccb22cb5",
+        "706c9c80-0a36-416f-a05a-13deb4a261ea",
+        "1e338211-0dd8-48fe-96d3-c2e6d1948bd1",
+        "ed2718bd-c4ae-449a-9e3d-1d79c802c3a6",
+        "4aa9452b-65b1-4a71-8673-db4ef27c2945",
+        "5233c073-3e95-4238-82ed-f8577d5c210f",
+        "a1b20906-4e2e-43be-8001-8e8de79f2a69",
+        "redo_try_it_on_suggestion_CJn9kg",
+        "23d108ee-01a2-418b-b1f9-16fca95a8440",
+        "description"
       ],
       "settings": {
-        "note": "Free local pickup in Madison  ·  Sale items are final sale",
-        "related_title": "Customers also bought",
-        "atb_label": "Add to bag",
-        "soldout_label": "Sold out"
+        "layout": "none@single",
+        "image_width": "wide",
+        "image_spacing": 10,
+        "align": "left",
+        "product_breadcrumbs": false,
+        "bg": "palette--light bg--neutral",
+        "mobile_layout": "carousel",
+        "enable_video_looping": true,
+        "zoom_enable": true,
+        "alt_text_enable": false,
+        "alt_text_icon": "icon-ruler",
+        "width": "wrapper",
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
+    },
+    "reviews": {
+      "type": "reviews",
+      "settings": {
+        "product_reviews_enable": false,
+        "bg": "palette--light bg--accent",
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "related": {
+      "type": "related",
+      "settings": {
+        "heading": "CUSTOMERS ALSO BOUGHT",
+        "bg": "palette--light bg--neutral",
+        "grid_large": 4,
+        "grid_medium": 4,
+        "grid_small": 1.2,
+        "related_products_enable": true,
+        "limit": 8,
+        "product_recommendations_heading": "Related products",
+        "show_recently_viewed": true,
+        "product_recently_limit": 6,
+        "product_recently_minimum": 4,
+        "product_recently_heading": "Recently viewed",
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "17743788983b058177": {
+      "type": "apps",
+      "settings": {
+        "text_color": "text--neutral",
+        "bg": "palette--light bg--neutral",
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
       }
     }
   },
   "order": [
-    "main"
+    "main",
+    "reviews",
+    "related",
+    "17743788983b058177"
   ]
 }

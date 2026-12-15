@@ -1,0 +1,64 @@
+{
+  "_about": "Edits made in the live theme editor after the 02 Dec 2026 export, read from the public storefront on 11 Dec 2026 (scripts/check-live-content.py finds them). build-theme-templates.py applies them on top of the export. Delete an entry once a newer export already contains it.",
+  "updates": {
+    "templates/index.json": {
+      "hero": {
+        "_note": "Holiday banner — switched on, replaces the Cyber Monday flyer.",
+        "disabled": false,
+        "settings": {
+          "image": "shopify://shop_images/HolidaySaleDesktopImage_e725f706-928f-4950-a91a-8b0e1ca33509.jpg",
+          "mobile_image": "shopify://shop_images/HolidaySaleMobileImage.jpg"
+        },
+        "blocks": {
+          "8b0abc63-c3f8-41a4-a878-8d065cf1e08e": {
+            "settings": {
+              "link_text_1": "HAPPY HOLIDAYS START HERE",
+              "link_1": "shopify://collections/holiday-gifts"
+            }
+          }
+        }
+      },
+      "double": {
+        "_note": "Shop Info — holiday hours (copied exactly as the live site words them).",
+        "blocks": {
+          "text": {
+            "settings": {
+              "text": "<p><strong>August</strong><br/>414 State St. Madison, WI 53703</p><p><strong>Hours<br/></strong>Monday – Friday: 12PM – 7PM<br/>Saturday: 11PM – 7PM<br/>Sunday: 12PM – 5PM </p><p><strong>Customer Service / Order Inquiries<br/></strong>Please contact us via email:<br/><a href=\"mailto:info@august-shop.com\" target=\"_blank\" title=\"mailto:info@august-shop.com\">info@august-shop.com</a> <br/><a href=\"mailto:orders@august-shop.com\" target=\"_blank\" title=\"mailto:orders@august-shop.com\">orders@august-shop.com<br/></a>CS Hours: 12PM – 7PM Central Time</p>"
+            }
+          }
+        }
+      }
+    }
+  },
+  "never_shown_on_live": {
+    "_about": "Values the live theme has saved but its Liquid never prints (stock placeholder copy). The new theme does print these controls, so they are cleared to keep the page reading as it does today.",
+    "templates/index.json": {
+      "56235b6b-59db-41e1-8054-9e8c4287bedb": {
+        "blocks": {
+          "e6a81891-bc6e-4bbc-82e5-d22076d90031": {
+            "settings": {
+              "description": ""
+            }
+          }
+        }
+      }
+    }
+  },
+  "august": {
+    "_about": "Deliberate differences from the live theme's saved values, asked for by August / Scissor Studio. Applied after the live updates.",
+    "templates/index.json": {
+      "product-grid": {
+        "_note": "New Arrivals: two rows of four on desktop (live shows one).",
+        "settings": {
+          "rows": 2
+        }
+      },
+      "2c1fa85e-0e56-416c-8559-a18394675a5a": {
+        "_note": "OFF-WHITE: two rows of four on desktop (live shows one).",
+        "settings": {
+          "rows": 2
+        }
+      }
+    }
+  }
+}

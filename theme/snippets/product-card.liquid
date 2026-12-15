@@ -1,7 +1,11 @@
 {% comment %}
-  Product card — identical markup to js/catalog.js cardHtml() so
-  components.css, swipe.js (data-product-id → AugustCatalog.byId) and the
-  feed logic keep working on server-rendered cards.
+  Product card — same markup as js/catalog.js cardHtml() so components.css,
+  swipe.js (data-product-id → AugustCatalog.byId) and the feed logic keep
+  working on server-rendered cards.
+
+  Everything optional on the card is driven by Theme settings → Product card
+  (the live theme's group): text alignment, image hover slideshow, badges,
+  swatches, sibling colors, cutline, star rating, quick add / quick view.
 
   {% render 'product-card', product: product, class: 'product-card--desktop', sizes: '(min-width: 901px) 22vw, 45vw' %}
 {% endcomment %}
@@ -11,28 +15,57 @@
   if product.compare_at_price > product.price
     assign on_sale = true
   endif
+
   comment
-    Same signals the live theme reads: theme.badge (or a `_badge_New_in` tag),
-    theme.cutline (colorway), theme.preorder (boolean).
+    Badges. Same signals the live theme reads: theme.badge (or a
+    `_badge_New_in` tag), theme.preorder, then sold out / sale.
   endcomment
-  assign badge = product.metafields.theme.badge.value
-  if badge == blank
-    for tag in product.tags
-      if tag contains '_badge_'
-        assign badge = tag | remove: '_badge_' | replace: '_', ' '
-      endif
-    endfor
+  assign badge = ''
+  assign badge_class = ''
+  if settings.badge_custom
+    assign badge = product.metafields.theme.badge.value
+    if badge == blank
+      for tag in product.tags
+        if tag contains '_badge_'
+          assign badge = tag | remove: '_badge_' | replace: '_', ' '
+        endif
+      endfor
+    endif
+    if badge == blank and product.metafields.theme.preorder.value == true
+      assign badge = 'Pre-order'
+    endif
   endif
-  if badge == blank and product.metafields.theme.preorder.value == true
-    assign badge = 'Pre-order'
+  if badge == blank and settings.badge_sellout and product.available == false
+    assign badge = 'Sold out'
+    assign badge_class = 'product-card__badge--soldout'
   endif
-  if badge == blank and on_sale and settings.card_sale_badge
+  if badge == blank and on_sale and settings.badge_sale
     assign badge = 'Sale'
+    assign badge_class = 'product-card__badge--sale'
+    if settings.badge_sale_discount
+      assign saved = product.compare_at_price | minus: product.price
+      if settings.badge_sale_type == 'percentage'
+        assign pct = saved | times: 100.0 | divided_by: product.compare_at_price | round
+        assign badge = pct | append: '% off'
+      else
+        assign badge = saved | money_without_trailing_zeros | append: ' off'
+      endif
+    endif
   endif
-  assign cutline = product.metafields.theme.cutline.value
+
+  assign cutline = ''
+  if settings.show_cutline
+    assign cutline = product.metafields.theme.cutline.value
+  endif
+
+  assign cycle = settings.cycle_images_limit | default: 1 | minus: 1
+  assign quick_variant = ''
+  if settings.instant_add_enable and product.has_only_default_variant and product.available
+    assign quick_variant = product.selected_or_first_available_variant.id
+  endif
 -%}
 <a
-  class="product-card{% if class != blank %} {{ class }}{% endif %}"
+  class="product-card {{ settings.collection_text_alignment | default: 'text-left' }}{% if class != blank %} {{ class }}{% endif %}"
   data-swipe-card
   href="{{ product.url | within: collection }}"
   data-product-id="{{ product.id }}"
@@ -40,7 +73,7 @@
   data-cat="{{ product.type | handle }}"
   {%- if cutline != blank %} data-cutline="{{ cutline | escape }}"{% endif -%}
 >
-  <div class="product-card__media">
+  <div class="product-card__media"{% if cycle > 0 and product.images.size > 1 %} data-cycle="{% for image in product.images limit: cycle offset: 1 %}{{ image | image_url: width: 600 }}{% unless forloop.last %}|{% endunless %}{% endfor %}" data-cycle-delay="{{ settings.cycle_images_hover_delay | default: 1.5 }}"{% endif %}>
     {%- if product.featured_image -%}
       <img
         src="{{ product.featured_image | image_url: width: 600 }}"
@@ -51,15 +84,64 @@
         width="{{ product.featured_image.width }}"
         height="{{ product.featured_image.height }}"
       >
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag }}
     {%- endif -%}
-    {%- if badge != blank -%}<span class="product-card__badge">{{ badge }}</span>{%- endif -%}
+    {%- if badge != blank -%}<span class="product-card__badge {{ badge_class }}">{{ badge }}</span>{%- endif -%}
+    {%- if quick_variant != blank -%}
+      <span class="product-card__quick" role="button" tabindex="0" aria-label="Add {{ product.title | escape }} to bag" data-quick-add="{{ quick_variant }}">
+        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.500v11M1.500 7h11" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/></svg>
+      </span>
+    {%- elsif settings.quickview_enable and product.available -%}
+      <span class="product-card__quick" role="button" tabindex="0" aria-label="Quick view {{ product.title | escape }}" data-quick-view="{{ product.url }}">
+        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.500v11M1.500 7h11" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/></svg>
+      </span>
+    {%- endif -%}
   </div>
   <div class="product-card__meta">
     <div class="product-card__brand">{{ product.vendor }}</div>
     <div class="product-card__title">{{ product.title }}{%- if cutline != blank -%}<span class="product-card__cutline"> · {{ cutline }}</span>{%- endif -%}</div>
-    <div class="product-card__price">
+    <div class="product-card__price{% if on_sale %} is-sale{% endif %}">
       {%- if on_sale -%}<span class="price-was">{{ product.compare_at_price | money }}</span> {% endif -%}
-      {{- product.price | money -}}
+      {%- if settings.currency_code_enable -%}{{- product.price | money_with_currency -}}{%- else -%}{{- product.price | money -}}{%- endif -%}
     </div>
+    {%- if settings.product_grid_show_rating and product.metafields.reviews.rating.value != blank -%}
+      {%- assign rating = product.metafields.reviews.rating.value.rating | default: 0 -%}
+      <div class="product-card__rating">
+        <span class="sx-stars" style="--pct: {{ rating | times: 20 }}%" role="img" aria-label="{{ rating }} out of 5"></span>
+        {%- if settings.product_grid_show_rating_count -%}<span>({{ product.metafields.reviews.rating_count.value | default: 0 }})</span>{%- endif -%}
+      </div>
+    {%- endif -%}
+    {%- if settings.swatches_enable and settings.swatches_collection_enable -%}
+      {%- capture swatches -%}
+        {%- liquid
+          assign sibling_handle = product.metafields.theme.siblings.value
+          assign shown = 0
+        -%}
+        {%- if settings.show_siblings and sibling_handle != blank -%}
+          {%- assign sibling_collection = collections[sibling_handle] -%}
+          {%- for sibling in sibling_collection.products limit: 6 -%}
+            {%- if sibling.featured_image -%}
+              <span class="product-card__swatch" title="{{ sibling.metafields.theme.cutline.value | default: sibling.title | escape }}" style="background-image: url({{ sibling.featured_image | image_url: width: 60 }})"></span>
+              {%- assign shown = shown | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- for option in product.options_with_values -%}
+            {%- assign option_name = option.name | downcase -%}
+            {%- if option_name contains 'color' or option_name contains 'colour' -%}
+              {%- for value in option.values limit: 6 -%}
+                <span class="product-card__swatch" title="{{ value | escape }}" style="{% if value.swatch.image %}background-image: url({{ value.swatch.image | image_url: width: 60 }}){% elsif value.swatch.color %}background-color: {{ value.swatch.color }}{% else %}background-color: {{ value | downcase | remove: ' ' | escape }}{% endif %}"></span>
+                {%- assign shown = shown | plus: 1 -%}
+              {%- endfor -%}
+              {%- if option.values.size > 6 -%}<span class="product-card__swatch-more">+{{ option.values.size | minus: 6 }}</span>{%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      {%- endcapture -%}
+      {%- if swatches != blank -%}
+        <div class="product-card__swatches{% if settings.swatches_squares %} swatches--square{% endif %}">{{ swatches }}</div>
+      {%- endif -%}
+    {%- endif -%}
   </div>
 </a>

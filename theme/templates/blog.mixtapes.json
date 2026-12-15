@@ -1,9 +1,113 @@
 {
   "sections": {
+    "83ba23b1-28b7-489f-ab47-c93a2c768c6d": {
+      "type": "section-mixtapes-title",
+      "settings": {
+        "title": "",
+        "text_size": 8,
+        "description": "<p>AUGUST AUX is a digital space where we curate both SoundCloud mixes and Spotify playlists featuring selections created by our staff as well as DJ’s from Madison and around the world.<br/>If you would like to be featured on our August Aux SoundCloud or Spotify pages please reach out to <a href=\"mailto:info@august-shop.com\">info@august-shop.com</a> for more info on how to get involved.</p>",
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "66f480eb-e139-449b-bbf4-5e82dbe94af5": {
+      "type": "section-featured-posts",
+      "blocks": {
+        "template--20500354728211__66f480eb-e139-449b-bbf4-5e82dbe94af5-image-1": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/soundcloud_cover_78_a7da4fcc-2384-4103-8718-55168b02a1ed.png",
+            "overlay_opacity": 15,
+            "overlay_color": "#000000",
+            "img_position": "center",
+            "title": "AUGUST AUX :: 078",
+            "text_align": "align--middle-left",
+            "color": "homepage--white",
+            "link": "shopify://blogs/news/august-aux-078-tranquility-jordan-mix-techno",
+            "player_id": "1982757851",
+            "link_text": "",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "template--20500354728211__66f480eb-e139-449b-bbf4-5e82dbe94af5-image-2": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Mix_77_Cover_226ee8ae-34e3-4e2f-bab1-317306d1d958.png",
+            "overlay_opacity": 15,
+            "overlay_color": "#000000",
+            "img_position": "center",
+            "title": "AUGUST AUX :: 077",
+            "text_align": "align--bottom-right",
+            "color": "homepage--white",
+            "link": "shopify://blogs/news/august-aux-077-dj-dream-girl-mix-disco-house",
+            "player_id": "1963030907",
+            "link_text": "",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "d72bd6d8-1c11-4a39-bc4d-0a4020885143": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/Mix_076_cover_d2001df4-b5f6-4cb9-aa05-74205c02bb64.png",
+            "overlay_opacity": 15,
+            "overlay_color": "#000000",
+            "img_position": "center",
+            "title": "AUGUST AUX :: 076",
+            "text_align": "align--middle-left",
+            "color": "homepage--white",
+            "link": "shopify://blogs/news/august-aux-076-ian-adkins-techno-dubtechno",
+            "player_id": "1942371275",
+            "link_text": "",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        }
+      },
+      "block_order": [
+        "template--20500354728211__66f480eb-e139-449b-bbf4-5e82dbe94af5-image-1",
+        "template--20500354728211__66f480eb-e139-449b-bbf4-5e82dbe94af5-image-2",
+        "d72bd6d8-1c11-4a39-bc4d-0a4020885143"
+      ],
+      "settings": {
+        "height": "use_screen_two_thirds",
+        "width": "wrapper--none",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
     "main": {
-      "type": "main-blog",
-      "settings": {}
+      "type": "blog",
+      "settings": {
+        "heading": "",
+        "show_heading": false,
+        "tag_label": "",
+        "tags": false,
+        "text_align": "text-left",
+        "post_grid": 3,
+        "rows": 3,
+        "wh_ratio": 1,
+        "show_author": false,
+        "show_tags": true,
+        "show_date": false,
+        "show_preview": false,
+        "show_link": false,
+        "overlay_opacity": 30,
+        "overlay_color": "#000000",
+        "enable_overlay_text": false,
+        "image_height": "use_screen_one_half",
+        "text_color": "text--white",
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
     }
   },
-  "order": ["main"]
+  "order": [
+    "83ba23b1-28b7-489f-ab47-c93a2c768c6d",
+    "66f480eb-e139-449b-bbf4-5e82dbe94af5",
+    "main"
+  ]
 }

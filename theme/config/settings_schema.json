@@ -1,21 +1,1189 @@
 [
   {
     "name": "theme_info",
-    "theme_name": "August 2.1",
-    "theme_version": "2.1.0",
-    "theme_author": "August × Scissor Studio",
-    "theme_documentation_url": "https://github.com/levonwallace/august-shop",
-    "theme_support_url": "https://august-shop.com"
+    "theme_name": "August",
+    "theme_version": "8.1.0",
+    "theme_author": "Scissor Studio",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://august-shop.com/pages/contact"
   },
   {
-    "name": "Brand",
+    "name": "Color",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Announcement bar"
+      },
+      {
+        "type": "color",
+        "id": "color_announcement_bg",
+        "label": "Background",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "color_announcement_text",
+        "label": "Text",
+        "default": "#0f0f0f"
+      },
+      {
+        "type": "header",
+        "content": "Header"
+      },
+      {
+        "type": "color",
+        "id": "color_header_bg",
+        "label": "Background",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "color_header_text",
+        "label": "Text",
+        "default": "#0f0f0f"
+      },
+      {
+        "type": "color",
+        "id": "color_nav_border",
+        "label": "Border",
+        "default": "#0f0f0f"
+      },
+      {
+        "type": "color",
+        "id": "color_highlight_link",
+        "label": "Sale text",
+        "info": "Menu links to the sale collection, and sale prices.",
+        "default": "#b62516"
+      },
+      {
+        "type": "header",
+        "content": "Light palette"
+      },
+      {
+        "type": "color",
+        "id": "color_body_bg",
+        "label": "Body background",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "color_body_text",
+        "label": "Body text",
+        "default": "#0f0f0f"
+      },
+      {
+        "type": "color",
+        "id": "color_primary",
+        "label": "Primary accents",
+        "info": "Used to highlight the purchase path",
+        "default": "#e4984f"
+      },
+      {
+        "type": "color",
+        "id": "color_secondary",
+        "label": "Secondary accents",
+        "info": "Used for text links, and secondary buttons",
+        "default": "#567e73"
+      },
+      {
+        "type": "color",
+        "id": "color_bg_light",
+        "label": "Light accent background",
+        "default": "#f6f4ef"
+      },
+      {
+        "type": "header",
+        "content": "Dark palette"
+      },
+      {
+        "type": "color",
+        "id": "color_bg_inverse",
+        "label": "Dark background",
+        "default": "#242426"
+      },
+      {
+        "type": "color",
+        "id": "color_text_inverse",
+        "label": "Dark text",
+        "default": "#fefefe"
+      },
+      {
+        "type": "color",
+        "id": "color_primary_inverse",
+        "label": "Dark primary accents",
+        "info": "Used to highlight the purchase path",
+        "default": "#e4984f"
+      },
+      {
+        "type": "color",
+        "id": "color_secondary_inverse",
+        "label": "Dark secondary accents",
+        "info": "Used for text links, and secondary buttons",
+        "default": "#dff3fd"
+      },
+      {
+        "type": "color",
+        "id": "color_bg_accent_inverse",
+        "label": "Dark accent background",
+        "default": "#142b26"
+      },
+      {
+        "type": "header",
+        "content": "Bright palette"
+      },
+      {
+        "type": "color",
+        "id": "color_bg_bright",
+        "label": "Bright background",
+        "default": "#e7caac"
+      },
+      {
+        "type": "color",
+        "id": "color_text_bright",
+        "label": "Bright text",
+        "default": "#616161"
+      },
+      {
+        "type": "color",
+        "id": "color_primary_bright",
+        "label": "Bright primary accents",
+        "info": "Used to highlight the purchase path",
+        "default": "#ff4b00"
+      },
+      {
+        "type": "color",
+        "id": "color_secondary_bright",
+        "label": "Bright secondary accents",
+        "info": "Used for text links, and secondary buttons",
+        "default": "#3f9f85"
+      },
+      {
+        "type": "color",
+        "id": "color_bg_accent_bright",
+        "label": "Bright accent background",
+        "default": "#ff4b00"
+      },
+      {
+        "type": "select",
+        "id": "default_background",
+        "label": "Default colors",
+        "default": "",
+        "options": [
+          {
+            "value": "",
+            "label": "Light"
+          },
+          {
+            "value": "default--accent",
+            "label": "Light accent"
+          },
+          {
+            "value": "default--dark",
+            "label": "Dark"
+          },
+          {
+            "value": "default--dark default--accent--inverse",
+            "label": "Dark accent"
+          },
+          {
+            "value": "default--bright",
+            "label": "Bright"
+          },
+          {
+            "value": "default--bright default--accent--bright",
+            "label": "Bright accent"
+          }
+        ],
+        "info": "Used to set background colors for account pages, 404 pages, and other pages without settings."
+      },
+      {
+        "type": "header",
+        "content": "Footer"
+      },
+      {
+        "type": "color",
+        "id": "color_footer_bg",
+        "label": "Background",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "color_footer_text",
+        "label": "Text",
+        "default": "#0f0f0f"
+      },
+      {
+        "type": "header",
+        "content": "Subfooter"
+      },
+      {
+        "type": "color",
+        "id": "color_sub_footer_bg",
+        "label": "Background",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "color_sub_footer_text",
+        "label": "Text",
+        "default": "#6b6b66"
+      },
+      {
+        "type": "header",
+        "content": "Contrast adjustment"
+      },
+      {
+        "type": "checkbox",
+        "id": "high_contrast",
+        "label": "Increase contrast",
+        "default": false
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Headings"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_heading_family",
+        "label": "heading font",
+        "default": "helvetica_n4"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_body_family",
+        "label": "Body text font",
+        "default": "helvetica_n4"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_accent_family",
+        "label": "Accent font",
+        "default": "helvetica_n4"
+      }
+    ]
+  },
+  {
+    "name": "Typography - Advanced",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Elements"
+      },
+      {
+        "type": "select",
+        "id": "type_nav_font",
+        "label": "Navigation font",
+        "default": "body_normal",
+        "options": [
+          {
+            "label": "Heading",
+            "value": "heading_normal"
+          },
+          {
+            "label": "Heading bold",
+            "value": "heading_bold"
+          },
+          {
+            "label": "Body",
+            "value": "body_normal"
+          },
+          {
+            "label": "Body bold",
+            "value": "body_bold"
+          },
+          {
+            "label": "Accent",
+            "value": "accent_normal"
+          },
+          {
+            "label": "Accent bold",
+            "value": "accent_bold"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "type_button_font",
+        "label": "Button font",
+        "default": "body_normal",
+        "options": [
+          {
+            "label": "Heading",
+            "value": "heading_normal"
+          },
+          {
+            "label": "Heading bold",
+            "value": "heading_bold"
+          },
+          {
+            "label": "Body",
+            "value": "body_normal"
+          },
+          {
+            "label": "Body bold",
+            "value": "body_bold"
+          },
+          {
+            "label": "Accent",
+            "value": "accent_normal"
+          },
+          {
+            "label": "Accent bold",
+            "value": "accent_bold"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "type_kicker_font",
+        "label": "Kicker font",
+        "default": "accent_bold",
+        "options": [
+          {
+            "label": "Heading",
+            "value": "heading_normal"
+          },
+          {
+            "label": "Heading bold",
+            "value": "heading_bold"
+          },
+          {
+            "label": "Body",
+            "value": "body_normal"
+          },
+          {
+            "label": "Body bold",
+            "value": "body_bold"
+          },
+          {
+            "label": "Accent",
+            "value": "accent_normal"
+          },
+          {
+            "label": "Accent bold",
+            "value": "accent_bold"
+          }
+        ]
+      },
+      {
+        "type": "header",
+        "content": "Uppercase"
+      },
+      {
+        "type": "range",
+        "id": "font_uppercase_spacing",
+        "min": -30,
+        "max": 200,
+        "step": 10,
+        "unit": "%",
+        "label": "Uppercase letter spacing",
+        "default": 100
+      },
+      {
+        "type": "checkbox",
+        "id": "font_heading_uppercase",
+        "label": "Uppercase headings",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "font_body_uppercase",
+        "label": "Uppercase body text",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "font_accent_uppercase",
+        "label": "Uppercase accent text",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "type_nav_uppercase",
+        "label": "Uppercase top navigation",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "type_button_uppercase",
+        "label": "Uppercase buttons",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "type_kicker_uppercase",
+        "label": "Uppercase title kickers",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Advanced: font size rebalance"
+      },
+      {
+        "type": "paragraph",
+        "content": "Some fonts are larger than others. Rebalance your fonts for consistent sizing."
+      },
+      {
+        "type": "range",
+        "id": "font_heading_size",
+        "min": 75,
+        "max": 125,
+        "step": 5,
+        "unit": "%",
+        "label": "Heading font",
+        "default": 100
+      },
+      {
+        "type": "range",
+        "id": "font_body_size",
+        "min": 75,
+        "max": 125,
+        "step": 5,
+        "unit": "%",
+        "label": "Body font",
+        "default": 100
+      },
+      {
+        "type": "range",
+        "id": "font_accent_size",
+        "min": 75,
+        "max": 125,
+        "step": 5,
+        "unit": "%",
+        "label": "Accent font",
+        "default": 100
+      }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      {
+        "type": "range",
+        "id": "layout_site_width",
+        "min": 1000,
+        "max": 2000,
+        "step": 50,
+        "unit": "px",
+        "label": "Page width",
+        "default": 1200
+      },
+      {
+        "type": "header",
+        "content": "Grid"
+      },
+      {
+        "type": "range",
+        "id": "layout_gutter",
+        "min": 0,
+        "max": 50,
+        "step": 1,
+        "unit": "px",
+        "label": "Column spacing",
+        "info": "For multi-column layouts",
+        "default": 20
+      },
+      {
+        "type": "range",
+        "id": "layout_outer",
+        "min": 0,
+        "max": 50,
+        "step": 1,
+        "unit": "px",
+        "label": "Page spacing",
+        "info": "Space between page content and the edge of the window",
+        "default": 32
+      },
+      {
+        "type": "header",
+        "content": "Buttons"
+      },
+      {
+        "type": "range",
+        "id": "button_radius",
+        "min": 0,
+        "max": 30,
+        "step": 1,
+        "unit": "px",
+        "label": "Button radius",
+        "default": 30
+      },
+      {
+        "type": "header",
+        "content": "Animations"
+      },
+      {
+        "type": "checkbox",
+        "id": "animations_scroll_enable",
+        "label": "Scroll animations",
+        "info": "Some text and images will animate in during scroll",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "animations_hover_enable",
+        "label": "Hover animations",
+        "info": "Some images will animate on hover",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "parallax_enable",
+        "label": "Parallax images",
+        "info": "Some images will animate movement opposite to the scroll direction",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Search",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "predictive_search_enabled",
+        "label": "Enable search suggestions",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Product card",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Layout"
+      },
+      {
+        "type": "select",
+        "id": "collection_text_alignment",
+        "label": "Text alignment",
+        "options": [
+          {
+            "value": "text-left",
+            "label": "Left"
+          },
+          {
+            "value": "text-center",
+            "label": "Center"
+          },
+          {
+            "value": "text-right",
+            "label": "Right"
+          }
+        ],
+        "default": "text-left"
+      },
+      {
+        "type": "header",
+        "content": "Image slideshow"
+      },
+      {
+        "type": "range",
+        "id": "cycle_images_limit",
+        "min": 1,
+        "max": 5,
+        "step": 1,
+        "label": "Images in slideshow",
+        "default": 5
+      },
+      {
+        "type": "range",
+        "label": "Slideshow delay",
+        "id": "cycle_images_hover_delay",
+        "default": 1.5,
+        "min": 0.5,
+        "max": 5,
+        "step": 0.1,
+        "unit": "sec",
+        "info": "If there are two images in the slideshow, the second image will show immediately."
+      },
+      {
+        "type": "header",
+        "content": "Image scaling"
+      },
+      {
+        "type": "select",
+        "id": "product_grid_image",
+        "label": "Scaling style",
+        "default": "crop",
+        "info": "Fit uneven images into square containers.",
+        "options": [
+          {
+            "value": "crop",
+            "label": "Crop images in container"
+          },
+          {
+            "value": "scale",
+            "label": "Scale images down to fit container"
+          },
+          {
+            "value": "uneven",
+            "label": "No cropping or scaling (uneven grid)"
+          }
+        ]
+      },
+      {
+        "type": "range",
+        "id": "product_card_wh_ratio",
+        "min": 0,
+        "max": 2,
+        "step": 0.1,
+        "unit": ":1",
+        "label": "Product photo aspect ratio",
+        "info": "Tall to wide",
+        "default": 0.9
+      },
+      {
+        "type": "checkbox",
+        "label": "Darken product photos",
+        "info": "Creates a light grey background",
+        "id": "product_background_grey",
+        "default": false
+      },
+      {
+        "type": "header",
+        "content": "Swatches"
+      },
+      {
+        "type": "checkbox",
+        "label": "Enable swatches",
+        "id": "swatches_enable",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Quick add"
+      },
+      {
+        "type": "checkbox",
+        "id": "quickview_enable",
+        "label": "Enable quick view drawer",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "instant_add_enable",
+        "label": "Enable quick add to cart",
+        "default": true,
+        "info": "For single option and single variant products. Learn more"
+      },
+      {
+        "type": "checkbox",
+        "label": "Show swatches as squares",
+        "id": "swatches_squares",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "label": "Show swatches on collections",
+        "id": "swatches_collection_enable",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Sibling swatches"
+      },
+      {
+        "type": "checkbox",
+        "label": "Show siblings on collections",
+        "id": "show_siblings",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "label": "Show cutline",
+        "id": "show_cutline",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "Product badges"
+      },
+      {
+        "type": "checkbox",
+        "label": "Show sale badges",
+        "id": "badge_sale",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "label": "Show sale amount",
+        "id": "badge_sale_discount",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "label": "Show sold out badges",
+        "id": "badge_sellout",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "label": "Enable custom badges",
+        "id": "badge_custom",
+        "default": true
+      },
+      {
+        "type": "color",
+        "id": "color_badge",
+        "label": "Background",
+        "default": "#0f0f0f"
+      },
+      {
+        "type": "color",
+        "id": "color_badge_text",
+        "label": "Text",
+        "default": "#ffffff"
+      },
+      {
+        "type": "header",
+        "content": "Star rating",
+        "info": "Requires a product review app like [Shopify Product Reviews](https://apps.shopify.com/product-reviews) to create [standard metafields](https://shopify.dev/apps/metafields/definitions/standard-definitions) for star ratings."
+      },
+      {
+        "type": "checkbox",
+        "id": "product_grid_show_rating",
+        "label": "Enable star rating",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "product_grid_show_rating_count",
+        "label": "Show rating count",
+        "default": false
+      }
+    ]
+  },
+  {
+    "name": "Product form",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Used for the product form, upsell drawer, and quick-view drawer."
+      },
+      {
+        "type": "select",
+        "id": "badge_sale_type",
+        "label": "Sale discount style",
+        "default": "percentage",
+        "options": [
+          {
+            "value": "dollar",
+            "label": "Show dollars off"
+          },
+          {
+            "value": "percentage",
+            "label": "Show percent off"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "variant_form",
+        "label": "Variant option style",
+        "default": "button",
+        "options": [
+          {
+            "value": "auto",
+            "label": "Auto"
+          },
+          {
+            "value": "button",
+            "label": "Buttons"
+          },
+          {
+            "value": "dropdown",
+            "label": "Dropdown"
+          }
+        ],
+        "info": "Does not affect swatches. Color swatches are always buttons."
+      }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_style",
+        "label": "Cart type",
+        "options": [
+          {
+            "value": "pop",
+            "label": "Popup"
+          },
+          {
+            "value": "drawer",
+            "label": "Drawer"
+          },
+          {
+            "value": "page",
+            "label": "Page"
+          },
+          {
+            "value": "compatible",
+            "label": "App compatible page"
+          }
+        ],
+        "default": "drawer",
+        "info": "Popup and Drawer: adding a product opens the added-to-bag sheet and the bag updates without a reload. Page: adding goes straight to the bag. App compatible page: the product form posts to the cart the standard way, for apps that need it."
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_shipping_enable",
+        "label": "Enable shipping estimates",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_show_quantity",
+        "label": "Show quantity selectors",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_vendor_enable",
+        "label": "Show product vendor",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_notes_enable",
+        "label": "Show cart notes",
+        "default": false
+      },
+      {
+        "type": "url",
+        "id": "cart_continue_browsing",
+        "label": "Empty cart link",
+        "info": "Continue browsing link for the empty cart"
+      },
+      {
+        "type": "header",
+        "content": "Free shipping message"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_free_shipping_message",
+        "label": "Show free shipping message",
+        "default": false
+      },
+      {
+        "type": "textarea",
+        "id": "message",
+        "label": "Message",
+        "info": "Use ||amount|| to display progress towards free shipping.",
+        "default": "Spend ||amount|| more for free shipping"
+      },
+      {
+        "type": "text",
+        "id": "free_shipping_limit",
+        "label": "Minimum spend for free shipping",
+        "default": "100",
+        "info": "Use round numbers. Exclude currency, symbols, and letters. [More info](https://help.shopify.com/en/manual/shipping/setting-up-and-managing-your-shipping/free-shipping-rates#free-shipping-over-a-certain-value)"
+      },
+      {
+        "type": "header",
+        "content": "Custom cart message"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_custom_message_enable",
+        "label": "Show custom message",
+        "default": true
+      },
+      {
+        "type": "richtext",
+        "id": "cart_custom_message_text",
+        "label": "Message text",
+        "default": "<p>Use code <strong>TENOFF</strong> at checkout for 10% off</p>"
+      },
+      {
+        "type": "header",
+        "content": "Colors"
+      },
+      {
+        "type": "select",
+        "id": "cart_color_bg",
+        "label": "Background color",
+        "default": "palette--light bg--neutral",
+        "options": [
+          {
+            "value": "palette--light bg--neutral",
+            "label": "Default"
+          },
+          {
+            "value": "palette--light bg--accent",
+            "label": "Light"
+          },
+          {
+            "value": "palette--dark bg--invert",
+            "label": "Dark"
+          },
+          {
+            "value": "palette--dark bg--invert--accent",
+            "label": "Dark accent"
+          },
+          {
+            "value": "palette--bright bg--bright",
+            "label": "Bright"
+          },
+          {
+            "value": "palette--bright bg--bright--accent",
+            "label": "Bright accent"
+          }
+        ]
+      },
+      {
+        "type": "header",
+        "content": "Additional checkout buttons"
+      },
+      {
+        "type": "paragraph",
+        "content": "Not recommended for drawer style and popup style cart"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_show_additional_buttons",
+        "label": "Show additional checkout options on cart",
+        "info": "Move buttons for Apple Pay, Amazon Pay and PayPal express from the first step of the checkout to the cart.",
+        "default": false
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Accounts"
+      },
+      {
+        "type": "text",
+        "id": "social_twitter_link",
+        "label": "Twitter",
+        "info": "https://twitter.com/shopify"
+      },
+      {
+        "type": "text",
+        "id": "social_facebook_link",
+        "label": "Facebook",
+        "info": "https://facebook.com/shopify"
+      },
+      {
+        "type": "text",
+        "id": "social_instagram_link",
+        "label": "Instagram",
+        "info": "https://instagram.com/shopify"
+      },
+      {
+        "type": "text",
+        "id": "social_tiktok_link",
+        "label": "TikTok",
+        "info": "https://tiktok.com/@shopify"
+      },
+      {
+        "type": "text",
+        "id": "social_pinterest_link",
+        "label": "Pinterest",
+        "info": "https://pinterest.com/shopify"
+      },
+      {
+        "type": "text",
+        "id": "social_youtube_link",
+        "label": "Youtube",
+        "info": "https://www.youtube.com/shopify"
+      },
+      {
+        "type": "text",
+        "id": "social_vimeo_link",
+        "label": "Vimeo",
+        "info": "https://vimeo.com/shopify"
+      },
+      {
+        "type": "text",
+        "id": "social_tumblr_link",
+        "label": "Tumblr",
+        "info": "http://shopify.tumblr.com"
+      },
+      {
+        "type": "text",
+        "id": "social_linkedin_link",
+        "label": "Linkedin",
+        "info": "https://www.linkedin.com/company/shopify"
+      },
+      {
+        "type": "text",
+        "id": "social_medium_link",
+        "label": "Medium",
+        "info": "https://ux.shopify.com/"
+      },
+      {
+        "type": "text",
+        "id": "social_snapchat_link",
+        "label": "Snapchat",
+        "info": "https://snapchat.com/add/shopify"
+      },
+      {
+        "type": "text",
+        "id": "social_soundcloud_link",
+        "label": "SoundCloud"
+      },
+      {
+        "type": "text",
+        "id": "social_spotify_link",
+        "label": "Spotify"
+      },
+      {
+        "type": "header",
+        "content": "Custom icon 1"
+      },
+      {
+        "type": "image_picker",
+        "id": "custom_social_icon_1",
+        "label": "Icon",
+        "info": "100 x 100px .png recommended"
+      },
+      {
+        "type": "text",
+        "id": "custom_social_link_1",
+        "label": "Link",
+        "info": "https://example.com/shopify"
+      },
+      {
+        "type": "header",
+        "content": "Custom icon 2"
+      },
+      {
+        "type": "image_picker",
+        "id": "custom_social_icon_2",
+        "label": "Icon",
+        "info": "100 x 100px .png recommended"
+      },
+      {
+        "type": "text",
+        "id": "custom_social_link_2",
+        "label": "Link",
+        "info": "https://example.com/shopify"
+      },
+      {
+        "type": "header",
+        "content": "Custom icon 3"
+      },
+      {
+        "type": "image_picker",
+        "id": "custom_social_icon_3",
+        "label": "Icon",
+        "info": "100 x 100px .png recommended"
+      },
+      {
+        "type": "text",
+        "id": "custom_social_link_3",
+        "label": "Link",
+        "info": "https://example.com/shopify"
+      }
+    ]
+  },
+  {
+    "name": "Currency",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Country/Region selector",
+        "info": "To add a currency, go to your [markets settings.](/admin/settings/markets)"
+      },
+      {
+        "type": "select",
+        "id": "currency_select_type",
+        "label": "Type",
+        "default": "country",
+        "options": [
+          {
+            "value": "country",
+            "label": "Country"
+          },
+          {
+            "value": "currency",
+            "label": "Currency"
+          }
+        ]
+      },
+      {
+        "type": "header",
+        "content": "Currency codes"
+      },
+      {
+        "type": "paragraph",
+        "content": "Note that cart and checkout totals will always show the currency code, and itemized, unit, and installment prices will not."
+      },
+      {
+        "type": "checkbox",
+        "id": "currency_code_enable",
+        "label": "Show currency codes",
+        "default": false
+      }
+    ]
+  },
+  {
+    "name": "Favicon",
     "settings": [
       {
         "type": "image_picker",
         "id": "favicon",
-        "label": "Favicon",
-        "info": "Square PNG, at least 180×180. Falls back to the August SVG."
+        "label": "Favicon image",
+        "info": "Will be scaled down to 32 x 32px"
+      }
+    ]
+  },
+  {
+    "name": "Advanced",
+    "settings": [
+      {
+        "type": "text",
+        "id": "exclude_collections_strict",
+        "label": "Exclude collections",
+        "default": "all, frontpage",
+        "info": "Use comma to separate the collections"
       },
+      {
+        "type": "text",
+        "id": "exclude_collections_contain",
+        "label": "Exclude collections if they contain",
+        "default": "sibling",
+        "info": "Use comma to separate the collections"
+      }
+    ]
+  },
+  {
+    "name": "August — Home",
+    "settings": [
+      {
+        "type": "select",
+        "id": "home_layout",
+        "label": "Home page layout",
+        "default": "stack",
+        "info": "Card stack: every section on the home page becomes a full-screen card you swipe through (banners, featured brands and slides are one card each; product rows and text are gathered into scrolling cards). Scrolling page: sections stack down the page like the other templates.",
+        "options": [
+          {
+            "value": "stack",
+            "label": "Card stack"
+          },
+          {
+            "value": "scroll",
+            "label": "Scrolling page"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "August — Brand",
+    "settings": [
       {
         "type": "image_picker",
         "id": "og_image",
@@ -27,169 +1195,16 @@
         "id": "avatar_default",
         "label": "Default avatar",
         "info": "Shown in the header and on the account page."
-      }
-    ]
-  },
-  {
-    "name": "Catalog",
-    "settings": [
-      {
-        "type": "paragraph",
-        "content": "Collections that power the home card stack, filters and the Radio card — pre-set to the live store’s handles. Navigation (mega menu, footer) comes from the main-menu, shop and socials menus under Online Store → Navigation. Optional product tags dept:men / dept:women and cat:shoes / cat:apparel / cat:accessories / cat:objects refine filtering (falls back to product type)."
-      },
-      {
-        "type": "collection",
-        "id": "everything_collection",
-        "label": "Everything",
-        "info": "Defaults to all products."
-      },
-      {
-        "type": "collection",
-        "id": "new_collection",
-        "label": "New arrivals",
-        "info": "Live handle: new-arrivals"
-      },
-      {
-        "type": "collection",
-        "id": "sale_collection",
-        "label": "Sale",
-        "info": "Live handle: sale"
-      },
-      {
-        "type": "collection",
-        "id": "footwear_collection",
-        "label": "Footwear",
-        "info": "Live handle: footwear"
-      },
-      {
-        "type": "collection",
-        "id": "apparel_collection",
-        "label": "Apparel",
-        "info": "Live handle: apparel"
-      },
-      {
-        "type": "collection",
-        "id": "accessories_collection",
-        "label": "Accessories",
-        "info": "Live handle: accessories"
-      },
-      {
-        "type": "collection",
-        "id": "objects_collection",
-        "label": "Objects",
-        "info": "Live handle: objects"
       },
       {
         "type": "header",
-        "content": "Editorial"
-      },
-      {
-        "type": "blog",
-        "id": "aux_blog",
-        "label": "AUX mixes blog",
-        "info": "Live handle: august-aux (mixes ≤075; 076–078 are still in “news”)"
-      },
-      {
-        "type": "blog",
-        "id": "events_blog",
-        "label": "Events blog",
-        "info": "Live handle: events"
-      },
-      {
-        "type": "page",
-        "id": "inn_page",
-        "label": "August Inn page",
-        "info": "Assign this page the “August Inn” template too. Leave empty to use the blog below."
-      },
-      {
-        "type": "blog",
-        "id": "inn_blog",
-        "label": "August Inn blog",
-        "info": "The live store runs the Inn as a blog on the “inn” template; this theme renders it with the Inn section."
-      },
-      {
-        "type": "textarea",
-        "id": "soundcloud_map",
-        "label": "SoundCloud track IDs",
-        "info": "One per line, mix number = track id (078=1982757851). Used when an AUX article has no august.soundcloud_track_id metafield."
-      },
-      {
-        "type": "text",
-        "id": "soundcloud_feed_url",
-        "label": "SoundCloud feed URL",
-        "info": "Auto-pickup: URL of the feed Worker (…/soundcloud.js, see cloudflare/soundcloud-feed/). New SoundCloud releases merge into the AUX card/archive on their own; feed-only mixes link to SoundCloud until an article is created for them. Leave empty to disable."
-      },
-      {
-        "type": "header",
-        "content": "Product cards"
-      },
-      {
-        "type": "checkbox",
-        "id": "card_sale_badge",
-        "label": "Show a “Sale” badge on discounted cards",
-        "default": true,
-        "info": "Cards always show theme.badge / Pre-order first (the live store’s metafields)."
-      }
-    ]
-  },
-  {
-    "name": "Social",
-    "settings": [
-      {
-        "type": "url",
-        "id": "social_instagram",
-        "label": "Instagram"
-      },
-      {
-        "type": "url",
-        "id": "social_facebook",
-        "label": "Facebook"
-      },
-      {
-        "type": "url",
-        "id": "social_twitter",
-        "label": "X / Twitter"
-      },
-      {
-        "type": "url",
-        "id": "social_vimeo",
-        "label": "Vimeo"
-      },
-      {
-        "type": "url",
-        "id": "social_soundcloud",
-        "label": "SoundCloud"
-      },
-      {
-        "type": "url",
-        "id": "social_spotify",
-        "label": "Spotify"
-      }
-    ]
-  },
-  {
-    "name": "Colors",
-    "settings": [
-      {
-        "type": "paragraph",
-        "content": "Overrides css/tokens.css at runtime (snippets/css-variables.liquid)."
-      },
-      {
-        "type": "color",
-        "id": "color_ink",
-        "label": "Ink",
-        "default": "#0f0f0f"
-      },
-      {
-        "type": "color",
-        "id": "color_page",
-        "label": "Page",
-        "default": "#ffffff"
+        "content": "Accents",
+        "info": "The August palette used by the chrome, bag and account pages. Section colors come from the Color group above."
       },
       {
         "type": "color",
         "id": "color_muted",
-        "label": "Muted",
+        "label": "Muted text",
         "default": "#6b6b66"
       },
       {
@@ -201,24 +1216,20 @@
       {
         "type": "color",
         "id": "color_verdigris",
-        "label": "Verdigris (buttons)",
+        "label": "Verdigris (primary buttons)",
         "default": "#24382d"
-      },
-      {
-        "type": "header",
-        "content": "Accents"
-      },
-      {
-        "type": "color",
-        "id": "color_madder",
-        "label": "Madder",
-        "default": "#a8432e"
       },
       {
         "type": "color",
         "id": "color_verdigris_soft",
         "label": "Verdigris (soft)",
         "default": "#4a6f5e"
+      },
+      {
+        "type": "color",
+        "id": "color_madder",
+        "label": "Madder",
+        "default": "#a8432e"
       },
       {
         "type": "color",
@@ -237,18 +1248,10 @@
         "id": "color_dot",
         "label": "Live dot",
         "default": "#4fbf7a"
-      }
-    ]
-  },
-  {
-    "name": "Typography & chrome",
-    "settings": [
+      },
       {
-        "type": "text",
-        "id": "font_stack",
-        "label": "Font stack",
-        "info": "CSS font-family list. Leave blank for Helvetica Neue.",
-        "default": ""
+        "type": "header",
+        "content": "Chrome"
       },
       {
         "type": "range",
@@ -277,41 +1280,105 @@
         "max": 24,
         "step": 1,
         "unit": "px",
-        "label": "Chrome radius",
+        "label": "Header / footer radius",
         "default": 8
       }
     ]
   },
   {
-    "name": "Announcement",
+    "name": "August — Catalog",
     "settings": [
       {
-        "type": "checkbox",
-        "id": "announce_enable",
-        "label": "Show announcement chip",
-        "default": true
+        "type": "paragraph",
+        "content": "Collections and blogs behind the menu, filters, search and the Radio card. Navigation comes from the menus chosen in the Header and Footer sections. Optional product tags dept:men / dept:women and cat:shoes / cat:apparel / cat:accessories / cat:objects refine filtering (falls back to product type)."
+      },
+      {
+        "type": "collection",
+        "id": "everything_collection",
+        "label": "Everything",
+        "info": "Defaults to all products."
+      },
+      {
+        "type": "collection",
+        "id": "new_collection",
+        "label": "New arrivals"
+      },
+      {
+        "type": "collection",
+        "id": "sale_collection",
+        "label": "Sale"
+      },
+      {
+        "type": "collection",
+        "id": "footwear_collection",
+        "label": "Footwear"
+      },
+      {
+        "type": "collection",
+        "id": "apparel_collection",
+        "label": "Apparel"
+      },
+      {
+        "type": "collection",
+        "id": "accessories_collection",
+        "label": "Accessories"
+      },
+      {
+        "type": "collection",
+        "id": "objects_collection",
+        "label": "Objects"
+      },
+      {
+        "type": "header",
+        "content": "Editorial"
+      },
+      {
+        "type": "blog",
+        "id": "aux_blog",
+        "label": "AUX mixes blog"
+      },
+      {
+        "type": "blog",
+        "id": "events_blog",
+        "label": "Events blog"
+      },
+      {
+        "type": "page",
+        "id": "inn_page",
+        "label": "August Inn page",
+        "info": "Give this page the “august-inn” template. Leave empty to use the blog below."
+      },
+      {
+        "type": "blog",
+        "id": "inn_blog",
+        "label": "August Inn blog"
+      },
+      {
+        "type": "header",
+        "content": "SoundCloud"
+      },
+      {
+        "type": "textarea",
+        "id": "soundcloud_map",
+        "label": "Mix number → SoundCloud track id",
+        "info": "One per line, e.g. 078=1982757851. Used when a mix post has no august.soundcloud_track_id metafield."
       },
       {
         "type": "text",
-        "id": "announce_text",
-        "label": "Announcement",
-        "default": "Back to school sale"
-      },
-      {
-        "type": "url",
-        "id": "announce_link",
-        "label": "Announcement link"
+        "id": "soundcloud_feed_url",
+        "label": "SoundCloud feed URL",
+        "info": "Optional JSON feed for the Radio card."
       }
     ]
   },
   {
-    "name": "Pickup store",
+    "name": "August — Pickup store",
     "settings": [
       {
         "type": "text",
         "id": "store_name",
         "label": "Store name",
-        "default": "August"
+        "default": "August Shop"
       },
       {
         "type": "text",
@@ -324,7 +1391,7 @@
         "type": "text",
         "id": "store_hours",
         "label": "Hours",
-        "default": "Mon–Sat 11–7 · Sun 12–5"
+        "default": "Mon–Sat 12–7 · Sun 12–5"
       },
       {
         "type": "url",
@@ -346,19 +1413,23 @@
     ]
   },
   {
-    "name": "Offer popup",
+    "name": "August — Welcome offer",
     "settings": [
+      {
+        "type": "paragraph",
+        "content": "A one-time welcome card with an email signup. Off by default — the live store's popups are switched off. The Popups section (Overlay group) has the cookie, text and newsletter popups."
+      },
       {
         "type": "checkbox",
         "id": "offer_enable",
         "label": "Show welcome offer",
-        "default": true
+        "default": false
       },
       {
         "type": "text",
         "id": "offer_eyebrow",
         "label": "Eyebrow",
-        "default": "Welcome offer"
+        "default": "Join the club"
       },
       {
         "type": "text",
@@ -370,26 +1441,26 @@
         "type": "text",
         "id": "offer_lede",
         "label": "Lede",
-        "default": "Your first order — pickup on State Street or checkout."
+        "default": "Join to get special offers, free giveaways, and exclusive drops."
       },
       {
         "type": "text",
         "id": "offer_code",
         "label": "Discount code",
-        "default": "AUGUST10",
+        "default": "CLUB10",
         "info": "Create the matching code under Discounts."
       },
       {
         "type": "text",
         "id": "offer_success",
         "label": "Success message",
-        "default": "Code AUGUST10 — applied at pickup or checkout."
+        "default": "Success! Use code CLUB10 to save 10%."
       },
       {
         "type": "text",
         "id": "offer_fine",
         "label": "Fine print",
-        "default": "One use · new customers"
+        "default": "One use · new subscribers"
       },
       {
         "type": "range",

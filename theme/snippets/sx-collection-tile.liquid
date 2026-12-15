@@ -1,0 +1,31 @@
+{% comment %}
+  Collection tile for "Collections list".
+
+  {% render 'sx-collection-tile', collection: c, image: img, mobile_image: m, overlay_color: '#000', overlay_opacity: 15,
+     text_color: 'text--white', top: '', title: '', bottom: '', hide_top: false, hide_title: false, hide_bottom: false,
+     font: 'body', title_size: 8, accent_size: 3, attrs: block.shopify_attributes %}
+{% endcomment %}
+{%- liquid
+  assign tile_image = image | default: collection.image | default: collection.products.first.featured_image
+  assign tile_title = title | default: collection.title
+  assign count_label = collection.products_count | append: ' products'
+  if collection.products_count == 1
+    assign count_label = '1 product'
+  endif
+  assign tile_bottom = bottom | default: count_label
+-%}
+<a class="sx-tile tile--bottom {{ text_color }}" href="{{ collection.url }}" style="--ov: {{ overlay_opacity | default: 0 | divided_by: 100.0 }}; --ov-color: {{ overlay_color | default: '#000' }}" {{ attrs }}>
+  {%- if tile_image != blank -%}
+    <picture>
+      {%- if mobile_image != blank -%}<source media="(max-width: 900px)" srcset="{{ mobile_image | image_url: width: 800 }}" width="{{ mobile_image.width }}" height="{{ mobile_image.height }}">{%- endif -%}
+      <img src="{{ tile_image | image_url: width: 900 }}" srcset="{{ tile_image | image_url: width: 500 }} 500w, {{ tile_image | image_url: width: 900 }} 900w, {{ tile_image | image_url: width: 1400 }} 1400w" sizes="(min-width: 901px) 40vw, 80vw" alt="{{ tile_image.alt | default: tile_title | escape }}" width="{{ tile_image.width }}" height="{{ tile_image.height }}" loading="lazy">
+    </picture>
+  {%- else -%}
+    {{ 'collection-1' | placeholder_svg_tag: 'sx-tile__ph' }}
+  {%- endif -%}
+  <span class="sx-tile__body font-{{ font | default: 'body' }}">
+    {%- if hide_top != true and top != blank -%}<span class="sx-tile__top sx-fs" style="--fs: {{ accent_size | default: 3 }}">{{ top }}</span>{%- endif -%}
+    {%- unless hide_title -%}<span class="sx-tile__title sx-fs" style="--fs: {{ title_size | default: 8 }}">{{ tile_title }}</span>{%- endunless -%}
+    {%- unless hide_bottom -%}<span class="sx-tile__bottom sx-fs" style="--fs: {{ accent_size | default: 3 }}">{{ tile_bottom }}</span>{%- endunless -%}
+  </span>
+</a>

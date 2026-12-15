@@ -1,0 +1,609 @@
+{% comment %}
+  Article.
+
+  Live controls: date and author · article tags · background · share (+
+  label) · featured image height + position · sidebar (all tags, recent
+  articles with image ratio / author / tags / date / excerpt / read more) ·
+  width · padding.
+
+  August: with "Article design" on Automatic, posts in the AUX blog get the
+  mix layout (cover, custom audio player, more mixes) and posts in the Events
+  blog get the event layout (date, venue, RSVP). Everything else — or any
+  post with "Standard article" chosen — uses the standard article layout.
+  story.js binds the audio player.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign is_events = false
+  assign is_plain = false
+  if blog.handle == settings.events_blog
+    assign is_events = true
+  elsif blog.handle == settings.inn_blog
+    assign is_plain = true
+  elsif blog.handle != settings.aux_blog
+    comment
+      Other blogs (e.g. the live "news" / Editorial blog): only titles that
+      look like a mix get the player layout.
+    endcomment
+    assign is_plain = true
+    if article.title contains 'AUX' or article.metafields.august.mix_number != blank
+      assign is_plain = false
+    endif
+  endif
+  if s.article_design == 'standard'
+    assign is_plain = true
+    assign is_events = false
+  endif
+  assign street = settings.store_address | split: ',' | first
+  assign show_more = true
+  if s.show_more == false
+    assign show_more = false
+  endif
+  assign has_side = false
+  if s.sidebar_tags or s.recent
+    assign has_side = true
+  endif
+-%}
+<div class="sx {{ s.color_bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px" data-section-id="{{ section.id }}">
+<div class="sx-w {{ s.width }}">
+
+
+{%- if is_plain -%}
+  <div class="story story--plain" data-story="plain">
+    <a class="story__back" href="{{ blog.url }}">← {{ blog.title }}</a>
+    {%- if article.image -%}
+      {%- render 'sx-banner', image: article.image, height: s.image_height, position: s.bg_position, overlay_opacity: 0, preload: true, class: 'sx-article__cover' -%}
+    {%- endif -%}
+    <div class="sx-article{% if has_side %} has-side{% endif %}">
+      <article class="sx-article__main">
+        <header class="story__head">
+          <p class="story__kicker">{{ blog.title }}</p>
+          <h1 class="story__title">{{ article.title }}</h1>
+          {%- if s.blog_show_meta -%}
+            <p class="story__meta"><time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%b %-d, %Y' }}</time> · {{ article.author }}</p>
+          {%- endif -%}
+        </header>
+        <div class="story__body rte sx-rte">{{ article.content }}</div>
+        {%- if s.tags and article.tags.size > 0 -%}
+          <div class="sx-tags" aria-label="Tags">
+            {%- for tag in article.tags -%}
+              <a href="{{ blog.url }}/tagged/{{ tag | handle }}">{{ tag }}</a>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+        {%- if s.social -%}
+          {%- render 'sx-share', label: s.share_label, url: article.url, title: article.title, image: article.image -%}
+        {%- endif -%}
+        {%- if blog.comments_enabled? -%}
+          <section class="sx-comments" id="comments" aria-label="Comments">
+            {%- if article.comments_count > 0 -%}
+              <h2 class="sx-heading">{{ article.comments_count }} comment{% if article.comments_count != 1 %}s{% endif %}</h2>
+              {%- for comment in article.comments -%}
+                <div class="sx-comment">
+                  <p class="sx-post__meta"><span>{{ comment.author }}</span><time datetime="{{ comment.created_at | date: '%Y-%m-%d' }}">{{ comment.created_at | date: '%b %-d, %Y' }}</time></p>
+                  <div class="sx-rte">{{ comment.content }}</div>
+                </div>
+              {%- endfor -%}
+            {%- endif -%}
+            {%- form 'new_comment', article, class: 'sx-form' -%}
+              <h2 class="sx-heading">Leave a comment</h2>
+              {%- if form.posted_successfully? -%}
+                <p class="sx-news__msg" role="status">{% if blog.moderated? %}Thanks — your comment will appear once it’s approved.{% else %}Thanks — your comment is posted.{% endif %}</p>
+              {%- endif -%}
+              {%- if form.errors -%}<p class="sx-news__msg sx-news__msg--error" role="alert">{{ form.errors | default_errors }}</p>{%- endif -%}
+              <div class="sx-form__row">
+                <label class="sx-form__field"><span class="sx-form__label">Name</span><input type="text" name="comment[author]" value="{{ form.author }}" autocomplete="name" required></label>
+                <label class="sx-form__field"><span class="sx-form__label">Email</span><input type="email" name="comment[email]" value="{{ form.email }}" autocomplete="email" required></label>
+              </div>
+              <label class="sx-form__field"><span class="sx-form__label">Comment</span><textarea name="comment[body]" rows="5" required>{{ form.body }}</textarea></label>
+              <button type="submit" class="sx-btn btn btn--neutral">Post comment</button>
+            {%- endform -%}
+          </section>
+        {%- endif -%}
+      </article>
+      {%- if has_side -%}
+        <aside class="sx-article__side">
+          {%- if s.sidebar_tags and blog.all_tags.size > 0 -%}
+            <h2 class="sx-kicker">Tags</h2>
+            <div class="sx-tags">
+              {%- for tag in blog.all_tags -%}
+                <a href="{{ blog.url }}/tagged/{{ tag | handle }}">{{ tag }}</a>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          {%- if s.recent -%}
+            <h2 class="sx-kicker">Recent</h2>
+            {%- assign shown = 0 -%}
+            {%- for other in blog.articles -%}
+              {%- if other.id != article.id and shown < 3 -%}
+                {%- render 'sx-post-card', article: other, ratio: s.wh_ratio, show_author: s.show_author, show_tags: s.show_tags, show_date: s.show_date, show_preview: s.show_preview, show_link: s.show_link -%}
+                {%- assign shown = shown | plus: 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        </aside>
+      {%- endif -%}
+    </div>
+  </div>
+{%- elsif is_events -%}
+  {%- liquid
+    assign series = article.metafields.august.series | default: article.tags.first | default: 'Event'
+    assign when = article.metafields.august.event_date | default: article.published_at
+    assign venue = article.metafields.august.venue
+    if venue == blank
+      assign venue = shop.name | append: ', ' | append: settings.store_address
+    endif
+    assign today = 'now' | date: '%s' | plus: 0
+    assign event_ts = when | date: '%s' | plus: 86399
+    assign upcoming = false
+    if event_ts >= today
+      assign upcoming = true
+    endif
+    assign ticket = article.metafields.august.ticket_url
+    assign rsvp_subject = 'RSVP — ' | append: article.title | url_encode
+    assign rsvp_to = s.rsvp_email | default: shop.email
+    assign rsvp = 'mailto:' | append: rsvp_to | append: '?subject=' | append: rsvp_subject
+    assign maps_q = venue | url_encode
+    assign maps = settings.store_map_url
+    if article.metafields.august.venue != blank or maps == blank
+      assign maps = 'https://maps.google.com/?q=' | append: maps_q
+    endif
+  -%}
+  <div class="story story--event" data-story="event" data-story-id="{{ article.handle }}">
+    <a class="story__back" href="{{ blog.url }}">← {{ s.back_events | default: 'All events' }}</a>
+    <article class="story__hero story__hero--event">
+      <div class="story__cover story__cover--event" data-story-cover{% unless article.image %} hidden{% endunless %}>
+        {%- if article.image -%}<img data-story-art src="{{ article.image | image_url: width: 1200 }}" alt="{{ article.title | escape }}" width="1200" height="1200">{%- endif -%}
+      </div>
+      <div class="story__head">
+        <p class="story__kicker" data-story-kicker>{{ series }}</p>
+        <h1 class="story__title" data-story-title>{{ article.title }}</h1>
+        <p class="story__meta" data-story-meta>{{ when | date: '%A, %B %-d, %Y' }} · {{ venue | split: ',' | first }}</p>
+        <dl class="story__facts" data-story-facts>
+          <div class="story__fact"><dt>When</dt><dd>{{ when | date: '%A, %B %-d, %Y' }}</dd></div>
+          <div class="story__fact"><dt>Where</dt><dd>{{ venue }}</dd></div>
+          <div class="story__fact"><dt>Series</dt><dd>{{ series }}</dd></div>
+        </dl>
+        <div class="story__actions" data-story-actions>
+          {%- if upcoming -%}
+            <a class="btn btn--primary" href="{{ ticket | default: rsvp }}"{% if ticket != blank %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ s.rsvp_label | default: 'RSVP' }}</a>
+            <a class="btn btn--ghost" href="{{ maps }}" target="_blank" rel="noopener noreferrer">{{ s.directions_label | default: 'Get directions' }}</a>
+          {%- else -%}
+            <a class="btn btn--primary" href="{{ maps }}" target="_blank" rel="noopener noreferrer">{{ s.visit_label | default: 'Visit' }}</a>
+            <a class="btn btn--ghost" href="{{ rsvp }}">{{ s.list_label | default: 'Get on the list' }}</a>
+          {%- endif -%}
+        </div>
+      </div>
+    </article>
+    <div class="story__body" data-story-body>{{ article.content }}</div>
+    {%- if show_more -%}
+      <section class="story__more" aria-label="{{ s.more_events | default: 'More events' | escape }}">
+        <h2>{{ s.more_events | default: 'More events' }}</h2>
+        <div class="story__list" data-story-more>
+          {%- assign shown = 0 -%}
+          {%- for other in blog.articles -%}
+            {%- if other.id != article.id and shown < 4 -%}
+              {%- render 'event-card', article: other, variant: 'compact' -%}
+              {%- assign shown = shown | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </section>
+    {%- endif -%}
+  </div>
+
+{%- else -%}
+  {%- capture no %}{% render 'mix-meta', article: article, field: 'no' %}{% endcapture -%}
+  {%- capture name %}{% render 'mix-meta', article: article, field: 'name' %}{% endcapture -%}
+  {%- capture genre %}{% render 'mix-meta', article: article, field: 'genre' %}{% endcapture -%}
+  {%- assign src = article.metafields.august.audio_url -%}
+  {%- capture sc %}{% render 'mix-meta', article: article, field: 'soundcloud' %}{% endcapture -%}
+  <div class="story story--mix" data-story="mix" data-story-no="{{ no }}" data-story-src="{{ src }}" data-story-soundcloud="{{ sc }}">
+    <a class="story__back" href="{{ blog.url }}">← {{ s.back_mixes | default: 'All mixes' }}</a>
+    <article class="story__hero">
+      <div class="story__cover">{% if article.image %}<img data-story-art src="{{ article.image | image_url: width: 900 }}" alt="{{ name | escape }}" width="900" height="900">{% endif %}</div>
+      <div class="story__head">
+        <p class="story__kicker" data-story-kicker>{{ s.mix_kicker | default: 'August AUX' }}</p>
+        <h1 class="story__title" data-story-title>{{ name }}</h1>
+        <p class="story__meta" data-story-meta>{{ no }}{% if genre != blank %} · {{ genre }}{% endif %} · {{ article.published_at | date: '%b %-d, %Y' }}</p>
+        {%- if s.mix_context != blank -%}<p class="story__context" data-story-context>{{ s.mix_context | replace: '[address]', street }}</p>{%- endif -%}
+        {%- comment %}
+          One custom player for both sources: js/sc-player.js plays a
+          SoundCloud track through a hidden Widget iframe (no SC
+          branding) and falls back to august.audio_url as a direct file.
+        {% endcomment -%}
+        {%- if src != blank or sc != blank -%}
+          <div class="story-player" data-story-player>
+            <button class="story-player__play" type="button" aria-label="Play" data-story-play>
+              <svg class="story-player__play-icon" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="23" stroke="currentColor" stroke-width="1.5"/><path d="M19 15.5L33 24L19 32.5V15.5Z" fill="currentColor"/></svg>
+              <svg class="story-player__pause-icon" viewBox="0 0 48 48" fill="none" hidden><circle cx="24" cy="24" r="23" stroke="currentColor" stroke-width="1.5"/><rect x="17" y="15" width="4.5" height="18" rx="1.2" fill="currentColor"/><rect x="26.5" y="15" width="4.5" height="18" rx="1.2" fill="currentColor"/></svg>
+            </button>
+            <div class="story-player__seek" data-story-seek role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+              <div class="story-player__track"><div class="story-player__fill" data-story-fill></div></div>
+            </div>
+            <span class="story-player__time" data-story-time>0:00 / 0:00</span>
+          </div>
+        {%- endif -%}
+      </div>
+    </article>
+    <div class="story__body" data-story-body>{{ article.content }}</div>
+    {%- if show_more -%}
+      <section class="story__more" aria-label="{{ s.more_mixes | default: 'More from August AUX' | escape }}">
+        <h2>{{ s.more_mixes | default: 'More from August AUX' }}</h2>
+        <div class="story__grid" data-story-more>
+          {%- assign shown = 0 -%}
+          {%- for other in blog.articles -%}
+            {%- if other.id != article.id and shown < 6 -%}
+              {%- assign fallback_no = blog.articles_count | minus: forloop.index0 -%}
+              {%- render 'mix-tile', article: other, fallback_no: fallback_no -%}
+              {%- assign shown = shown | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </section>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+</div>
+</div>
+
+{% schema %}
+{
+  "name": "Article",
+  "settings": [
+    {
+      "type": "select",
+      "id": "article_design",
+      "label": "Article design",
+      "default": "auto",
+      "info": "Automatic: posts in the AUX blog get the mix layout (cover, audio player) and posts in the Events blog get the event layout. Both blogs are chosen in Theme settings → August catalog.",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Automatic"
+        },
+        {
+          "value": "standard",
+          "label": "Standard article"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Article"
+    },
+    {
+      "type": "checkbox",
+      "id": "blog_show_meta",
+      "label": "Show date and author",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "tags",
+      "label": "Show article tags"
+    },
+    {
+      "type": "select",
+      "id": "color_bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Share"
+    },
+    {
+      "type": "checkbox",
+      "id": "social",
+      "label": "Show social sharing"
+    },
+    {
+      "type": "text",
+      "id": "share_label",
+      "label": "Text",
+      "default": "Share"
+    },
+    {
+      "type": "header",
+      "content": "Featured Image"
+    },
+    {
+      "type": "select",
+      "id": "image_height",
+      "label": "Image height",
+      "default": "use_screen_one_third",
+      "options": [
+        {
+          "value": "use_screen_full",
+          "label": "Full screen height"
+        },
+        {
+          "value": "use_screen_three_quarters",
+          "label": "Three quarters of screen height"
+        },
+        {
+          "value": "use_screen_two_thirds",
+          "label": "Two thirds of screen height"
+        },
+        {
+          "value": "use_screen_one_half",
+          "label": "One half of screen height"
+        },
+        {
+          "value": "use_screen_one_third",
+          "label": "One third of screen height"
+        },
+        {
+          "value": "use_screen_one_fifth",
+          "label": "One fifth of screen height"
+        },
+        {
+          "value": "use_pixels_800",
+          "label": "800px"
+        },
+        {
+          "value": "use_pixels_650",
+          "label": "650px"
+        },
+        {
+          "value": "use_pixels_500",
+          "label": "500px"
+        },
+        {
+          "value": "use_image",
+          "label": "Image height"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "bg_position",
+      "label": "Position",
+      "default": "center-center",
+      "options": [
+        {
+          "label": "Top",
+          "value": "center-top"
+        },
+        {
+          "label": "Right",
+          "value": "right-center"
+        },
+        {
+          "label": "Center",
+          "value": "center-center"
+        },
+        {
+          "label": "Left",
+          "value": "left-center"
+        },
+        {
+          "label": "Bottom",
+          "value": "center-bottom"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Sidebar"
+    },
+    {
+      "type": "checkbox",
+      "id": "sidebar_tags",
+      "label": "Show all tags"
+    },
+    {
+      "type": "checkbox",
+      "id": "recent",
+      "default": true,
+      "label": "Show recent articles"
+    },
+    {
+      "type": "range",
+      "id": "wh_ratio",
+      "min": 0.5,
+      "max": 5,
+      "step": 0.1,
+      "unit": ":1",
+      "label": "Image scaling ratio",
+      "info": "Tall to wide",
+      "default": 1.7
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show tags",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_preview",
+      "label": "Show article excerpt",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_link",
+      "label": "Show read more link",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "August — Mix and event posts",
+      "info": "Mix posts read article metafields august.mix_number, august.mix_title, august.genre, august.audio_url, august.soundcloud_track_id. Event posts read august.series, august.event_date, august.venue, august.ticket_url."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_more",
+      "label": "Show more posts",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "August — Mixes"
+    },
+    {
+      "type": "text",
+      "id": "back_mixes",
+      "label": "Back link",
+      "default": "All mixes"
+    },
+    {
+      "type": "text",
+      "id": "mix_kicker",
+      "label": "Kicker",
+      "default": "August AUX"
+    },
+    {
+      "type": "text",
+      "id": "mix_context",
+      "label": "Context line",
+      "default": "Play from the archive — recorded for the shop floor at [address]."
+    },
+    {
+      "type": "text",
+      "id": "more_mixes",
+      "label": "More heading",
+      "default": "More from August AUX"
+    },
+    {
+      "type": "header",
+      "content": "August — Events"
+    },
+    {
+      "type": "text",
+      "id": "back_events",
+      "label": "Back link",
+      "default": "All events"
+    },
+    {
+      "type": "text",
+      "id": "rsvp_email",
+      "label": "RSVP email",
+      "info": "Defaults to the store email."
+    },
+    {
+      "type": "text",
+      "id": "rsvp_label",
+      "label": "RSVP button",
+      "default": "RSVP"
+    },
+    {
+      "type": "text",
+      "id": "directions_label",
+      "label": "Directions button",
+      "default": "Get directions"
+    },
+    {
+      "type": "text",
+      "id": "visit_label",
+      "label": "Past event button",
+      "default": "Visit"
+    },
+    {
+      "type": "text",
+      "id": "list_label",
+      "label": "Past event secondary",
+      "default": "Get on the list"
+    },
+    {
+      "type": "text",
+      "id": "more_events",
+      "label": "More heading",
+      "default": "More events"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--none",
+          "label": "Full width"
+        },
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "class": "shopify-section-story"
+}
+{% endschema %}

@@ -1,0 +1,149 @@
+{% comment %}
+  Section Four (August Inn) — merchandise: a title, three products and four
+  supporting images.
+  product 1–3 · left images (image, image1) · right images (image2, image3) ·
+  title + size · width · padding.
+{% endcomment %}
+{%- assign s = section.settings -%}
+<div class="sx" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    {%- if s.title != blank -%}
+      <div class="sx-head sx-head--center"><h2 class="sx-title sx-fs sx-fs--tight" style="--fs: {{ s.text_size | plus: 1 }}">{{ s.title }}</h2></div>
+    {%- endif -%}
+    <div class="inn-quad">
+      {%- if s.image != blank -%}<img src="{{ s.image | image_url: width: 900 }}" alt="{{ s.image.alt | escape }}" width="{{ s.image.width }}" height="{{ s.image.height }}" loading="lazy">{%- endif -%}
+      {%- if s.image1 != blank -%}<img src="{{ s.image1 | image_url: width: 900 }}" alt="{{ s.image1.alt | escape }}" width="{{ s.image1.width }}" height="{{ s.image1.height }}" loading="lazy">{%- endif -%}
+      {%- if s.image2 != blank -%}<img src="{{ s.image2 | image_url: width: 900 }}" alt="{{ s.image2.alt | escape }}" width="{{ s.image2.width }}" height="{{ s.image2.height }}" loading="lazy">{%- endif -%}
+      {%- if s.image3 != blank -%}<img src="{{ s.image3 | image_url: width: 900 }}" alt="{{ s.image3.alt | escape }}" width="{{ s.image3.width }}" height="{{ s.image3.height }}" loading="lazy">{%- endif -%}
+    </div>
+    <div class="sx-row is-mobile-slider" data-shelf style="--cols-d: 3; --cols-t: 3; --cols-m: 1.2">
+      {%- if s.home_product != blank -%}{%- render 'product-card', product: s.home_product -%}{%- endif -%}
+      {%- if s.home_product1 != blank -%}{%- render 'product-card', product: s.home_product1 -%}{%- endif -%}
+      {%- if s.home_product2 != blank -%}{%- render 'product-card', product: s.home_product2 -%}{%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Section Four",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Left Section Image"
+    },
+    {
+      "type": "product",
+      "id": "home_product",
+      "label": "Product"
+    },
+    {
+      "type": "product",
+      "id": "home_product1",
+      "label": "Product 1"
+    },
+    {
+      "type": "product",
+      "id": "home_product2",
+      "label": "Product 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image1",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Right Section Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image2",
+      "label": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image3",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "News"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Text size",
+      "min": 1,
+      "max": 15,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Description"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Section Four",
+      "category": "Text"
+    }
+  ]
+}
+{% endschema %}

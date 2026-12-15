@@ -1,10 +1,18 @@
 {
   "sections": {
     "main": {
-      "type": "main-cart",
-      "settings": {},
+      "type": "cart",
+      "settings": {
+        "bg": "palette--light bg--neutral",
+        "width": "wrapper",
+        "padding_top": 10,
+        "padding_bottom": 10
+      }
+    },
+    "1686265097c95bae67": {
+      "type": "apps",
       "blocks": {
-        "sezzle_checkout": {
+        "4e586d8e-905b-4a66-9dea-7178b45a8ccb": {
           "type": "shopify://apps/sezzle-widget/blocks/checkout-block/f3a53793-e118-4764-a86b-a79bfedb0d5f",
           "settings": {
             "heading": "Sezzle Checkout Button",
@@ -13,7 +21,7 @@
             "default_placement": true
           }
         },
-        "afterpay": {
+        "b40ac90b-6678-4f1e-8564-1b37602d5078": {
           "type": "shopify://apps/afterpay-on-site-messaging/blocks/payments-messaging/f45a5524-d177-4475-bf59-281efd2215a8",
           "settings": {
             "text_align": "right",
@@ -40,12 +48,20 @@
         }
       },
       "block_order": [
-        "sezzle_checkout",
-        "afterpay"
-      ]
+        "4e586d8e-905b-4a66-9dea-7178b45a8ccb",
+        "b40ac90b-6678-4f1e-8564-1b37602d5078"
+      ],
+      "settings": {
+        "text_color": "text--neutral",
+        "bg": "palette--light bg--neutral",
+        "width": "wrapper",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "1686265097c95bae67"
   ]
 }

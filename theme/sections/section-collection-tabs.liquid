@@ -1,0 +1,243 @@
+{% comment %}
+  Product slider tabs — one tab per collection block, each a product slider.
+
+  title · progress bar · products per row (desktop / tablet / mobile) ·
+  product limit · background · width · padding.
+  Blocks: collection + tab heading.
+{% endcomment %}
+{%- assign s = section.settings -%}
+<div class="sx sx-shelf sx-shelf--fit {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px; --shelf-cols: {{ s.grid_large }}">
+  <div class="sx-w {{ s.width }}" data-sx-tabs>
+    <div class="sx-head">
+      {%- if s.title != blank -%}<h2 class="sx-title sx-shelf__title">{{ s.title }}</h2>{%- endif -%}
+      {%- if section.blocks.size > 1 -%}
+        <div class="sx-tabs__bar" role="tablist">
+          {%- for block in section.blocks -%}
+            <button class="sx-tabs__tab{% if forloop.first %} is-active{% endif %}" type="button" role="tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" data-tab="{{ block.id }}" {{ block.shopify_attributes }}>{{ block.settings.title | default: block.settings.collection.title | default: 'Collection' }}</button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+    {%- for block in section.blocks -%}
+      {%- assign shelf = block.settings.collection -%}
+      <div class="sx-tabs__panel{% if forloop.first %} is-active{% endif %}" role="tabpanel" data-tab-panel="{{ block.id }}"{% unless forloop.first %} hidden{% endunless %}>
+        {%- if shelf != blank and shelf.products.size > 0 -%}
+          <div class="sx-row sx-row--slider bar-{{ s.progress_bar | default: 'hidden' }}" data-shelf style="--cols-d: {{ s.grid_large }}; --cols-t: {{ s.grid_medium }}; --cols-m: {{ s.grid_mobile }}">
+            {%- for product in shelf.products limit: s.limit -%}
+              {%- render 'product-card', product: product -%}
+            {%- endfor -%}
+          </div>
+          {% render 'catalog-json', products: shelf.products, limit: s.limit, lite: true %}
+        {%- else -%}
+          <p class="sx-empty">Choose a collection for this tab in the theme editor.</p>
+        {%- endif -%}
+      </div>
+    {%- else -%}
+      <p class="sx-empty">Add a collection block.</p>
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product slider tabs",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Featured products"
+    },
+    {
+      "type": "select",
+      "id": "progress_bar",
+      "label": "Progress bar style",
+      "default": "mobile",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "mobile",
+          "label": "Mobile only"
+        },
+        {
+          "value": "desktop",
+          "label": "Desktop only"
+        },
+        {
+          "value": "both",
+          "label": "Mobile and desktop"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Products per row"
+    },
+    {
+      "type": "range",
+      "id": "grid_large",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "label": "Desktop",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "grid_medium",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "label": "Tablet",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "grid_mobile",
+      "min": 1,
+      "max": 3,
+      "step": 0.1,
+      "label": "Mobile",
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "default": 6,
+      "label": "Product limit",
+      "info": "Loading a large number of products can affect page speed"
+    },
+    {
+      "type": "select",
+      "id": "bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        {
+          "label": "Collection",
+          "id": "collection",
+          "type": "collection"
+        },
+        {
+          "label": "Tab heading",
+          "id": "title",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "category": "Collection",
+      "name": "Product slider tabs",
+      "blocks": [
+        {
+          "type": "collection",
+          "settings": {
+            "title": "First collection"
+          }
+        },
+        {
+          "type": "collection",
+          "settings": {
+            "title": "Second collection"
+          }
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

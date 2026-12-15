@@ -1,0 +1,734 @@
+{% comment %}
+  Mosaic — up to three tiles (collection, product, image or article).
+
+  first tile height (short / tall) · ratio · split (left / center / right) ·
+  background · width · padding. Every tile: kicker + size, title + size +
+  alignment / position, link or price text + size, custom image, overlay.
+{% endcomment %}
+{%- assign s = section.settings -%}
+<div class="sx {{ s.color_bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    <div class="sx-mosaic first--{{ s.first_block_height }} split--{{ s.split }} count-{{ section.blocks.size }}" style="--sx-ratio: {{ s.wh_ratio }}">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign bs = block.settings
+          assign tile_url = ''
+          assign tile_image = bs.image
+          assign tile_kicker = ''
+          assign tile_kicker_size = 3
+          assign tile_title = ''
+          assign tile_sub = ''
+          assign tile_sub_size = 3
+          assign tile_desc = ''
+          assign tile_ph = 'image'
+          case block.type
+            when 'collection'
+              assign tile_url = bs.collection.url
+              assign tile_image = bs.image | default: bs.collection.image | default: bs.collection.products.first.featured_image
+              assign tile_kicker = bs.kicker
+              assign tile_kicker_size = bs.kicker_size
+              if bs.show_title
+                assign tile_title = bs.title | default: bs.collection.title
+              endif
+              assign tile_sub = bs.link_text
+              assign tile_sub_size = bs.link_size
+              assign tile_ph = 'collection-1'
+            when 'product'
+              assign tile_url = bs.product.url
+              assign tile_image = bs.image | default: bs.product.featured_image
+              assign tile_kicker = bs.kicker_text
+              assign tile_kicker_size = bs.kicker_size
+              if bs.show_title
+                assign tile_title = bs.custom_title | default: bs.product.title
+              endif
+              if bs.show_price and bs.product != blank
+                assign tile_sub = bs.product.price | money
+              endif
+              assign tile_sub_size = bs.price_size
+              assign tile_ph = 'product-1'
+            when 'image'
+              assign tile_url = bs.link_url
+              assign tile_kicker = bs.kicker_text
+              assign tile_kicker_size = bs.kicker_size
+              assign tile_title = bs.title_text
+              assign tile_sub = bs.link_text
+              assign tile_sub_size = bs.link_size
+            when 'post'
+              assign tile_url = bs.article.url
+              assign tile_image = bs.image | default: bs.article.image
+              if bs.show_tag
+                assign tile_kicker = bs.article.tags.first
+              endif
+              assign tile_kicker_size = bs.tag_size
+              if bs.show_title
+                assign tile_title = bs.custom_title | default: bs.article.title
+              endif
+              if bs.show_description
+                assign excerpt = bs.article.excerpt_or_content | strip_html | truncatewords: 22
+                assign tile_desc = bs.custom_description | default: excerpt
+              endif
+              assign tile_sub = bs.link_text
+              assign tile_sub_size = bs.link_size
+          endcase
+          assign tile_tag = 'div'
+          if tile_url != blank
+            assign tile_tag = 'a'
+          endif
+        -%}
+        <{{ tile_tag }} class="sx-tile {{ bs.text_align }}"{% if tile_url != blank %} href="{{ tile_url }}"{% endif %} style="--ov: {{ bs.overlay_opacity | divided_by: 100.0 }}" {{ block.shopify_attributes }}>
+          {%- if tile_image != blank -%}
+            <img src="{{ tile_image | image_url: width: 1200 }}" srcset="{{ tile_image | image_url: width: 600 }} 600w, {{ tile_image | image_url: width: 1200 }} 1200w, {{ tile_image | image_url: width: 1800 }} 1800w" sizes="(min-width: 901px) 50vw, 100vw" alt="{{ tile_image.alt | default: tile_title | escape }}" width="{{ tile_image.width }}" height="{{ tile_image.height }}" loading="lazy">
+          {%- else -%}
+            {{ tile_ph | placeholder_svg_tag: 'sx-tile__ph' }}
+          {%- endif -%}
+          <span class="sx-tile__body">
+            {%- if tile_kicker != blank -%}<span class="sx-tile__top sx-fs" style="--fs: {{ tile_kicker_size }}">{{ tile_kicker }}</span>{%- endif -%}
+            {%- if tile_title != blank -%}<span class="sx-tile__title sx-fs" style="--fs: {{ bs.title_size }}">{{ tile_title }}</span>{%- endif -%}
+            {%- if tile_desc != blank -%}<span class="sx-tile__desc sx-fs" style="--fs: {{ bs.description_size | default: 4 }}">{{ tile_desc }}</span>{%- endif -%}
+            {%- if tile_sub != blank -%}<span class="sx-tile__bottom sx-fs" style="--fs: {{ tile_sub_size }}">{{ tile_sub }}</span>{%- endif -%}
+          </span>
+        </{{ tile_tag }}>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Mosaic",
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "first_block_height",
+      "label": "First block height",
+      "default": "short",
+      "options": [
+        {
+          "value": "short",
+          "label": "Short"
+        },
+        {
+          "value": "tall",
+          "label": "Tall"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "wh_ratio",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1,
+      "unit": ":1",
+      "label": "Section scaling ratio",
+      "info": "Tall to wide",
+      "default": 1.3
+    },
+    {
+      "type": "select",
+      "id": "split",
+      "label": "Split",
+      "default": "center",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "color_bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        {
+          "label": "Collection",
+          "id": "collection",
+          "type": "collection"
+        },
+        {
+          "type": "header",
+          "content": "Kicker"
+        },
+        {
+          "type": "text",
+          "id": "kicker",
+          "label": "Kicker"
+        },
+        {
+          "type": "range",
+          "id": "kicker_size",
+          "label": "Kicker size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "type": "header",
+          "content": "Title"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_title",
+          "label": "Show title",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "text_align",
+          "label": "Title placement",
+          "default": "text-left tile--bottom",
+          "options": [
+            {
+              "value": "text-left",
+              "label": "Left"
+            },
+            {
+              "value": "text-center",
+              "label": "Center"
+            },
+            {
+              "value": "text-left tile--bottom",
+              "label": "Bottom left"
+            },
+            {
+              "value": "text-center tile--bottom",
+              "label": "Botttom center"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Custom title"
+        },
+        {
+          "type": "range",
+          "id": "title_size",
+          "label": "Title size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 8
+        },
+        {
+          "type": "header",
+          "content": "Link"
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Link text"
+        },
+        {
+          "type": "range",
+          "id": "link_size",
+          "label": "Title size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "type": "header",
+          "content": "Image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "label": "Image overlay opacity",
+          "info": "Increase contrast for legible text.",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "header",
+          "content": "Title"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_title",
+          "label": "Show title",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "text_align",
+          "label": "Title placement",
+          "default": "text-left tile--bottom",
+          "options": [
+            {
+              "value": "text-left",
+              "label": "Left"
+            },
+            {
+              "value": "text-center",
+              "label": "Center"
+            },
+            {
+              "value": "text-left tile--bottom",
+              "label": "Bottom left"
+            },
+            {
+              "value": "text-center tile--bottom",
+              "label": "Botttom center"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "custom_title",
+          "label": "Custom title"
+        },
+        {
+          "type": "range",
+          "id": "title_size",
+          "label": "Title size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 8
+        },
+        {
+          "type": "header",
+          "content": "Kicker"
+        },
+        {
+          "type": "text",
+          "id": "kicker_text",
+          "label": "Kicker"
+        },
+        {
+          "type": "range",
+          "id": "kicker_size",
+          "label": "Kicker size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "type": "header",
+          "content": "Price"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_price",
+          "label": "Show price",
+          "default": false
+        },
+        {
+          "type": "range",
+          "id": "price_size",
+          "label": "Price size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "type": "header",
+          "content": "Image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "info": "Override product image"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "label": "Image overlay opacity",
+          "info": "Increase contrast for legible text.",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "label": "Image overlay opacity",
+          "info": "Increase contrast for legible text.",
+          "default": 20
+        },
+        {
+          "type": "header",
+          "content": "Title"
+        },
+        {
+          "type": "text",
+          "id": "title_text",
+          "label": "Title",
+          "default": "Image"
+        },
+        {
+          "type": "range",
+          "id": "title_size",
+          "label": "Title size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 8
+        },
+        {
+          "type": "select",
+          "id": "text_align",
+          "label": "Title placement",
+          "default": "text-left tile--bottom",
+          "options": [
+            {
+              "value": "text-left",
+              "label": "Left"
+            },
+            {
+              "value": "text-center",
+              "label": "Center"
+            },
+            {
+              "value": "text-left tile--bottom",
+              "label": "Bottom left"
+            },
+            {
+              "value": "text-center tile--bottom",
+              "label": "Botttom center"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Kicker"
+        },
+        {
+          "type": "text",
+          "id": "kicker_text",
+          "label": "Kicker"
+        },
+        {
+          "type": "range",
+          "id": "kicker_size",
+          "label": "Kicker size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "type": "header",
+          "content": "Link"
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Link Text"
+        },
+        {
+          "type": "url",
+          "id": "link_url",
+          "label": "Link url"
+        },
+        {
+          "type": "range",
+          "id": "link_size",
+          "label": "Link size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 3
+        }
+      ]
+    },
+    {
+      "type": "post",
+      "name": "Article",
+      "settings": [
+        {
+          "type": "article",
+          "id": "article",
+          "label": "Article"
+        },
+        {
+          "type": "header",
+          "content": "Tag"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_tag",
+          "label": "Show tags",
+          "default": false
+        },
+        {
+          "type": "range",
+          "id": "tag_size",
+          "label": "Tag size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "type": "header",
+          "content": "Title"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_title",
+          "label": "Show title",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "text_align",
+          "label": "Title placement",
+          "default": "text-left tile--bottom",
+          "options": [
+            {
+              "value": "text-left",
+              "label": "Left"
+            },
+            {
+              "value": "text-center",
+              "label": "Center"
+            },
+            {
+              "value": "text-left tile--bottom",
+              "label": "Bottom left"
+            },
+            {
+              "value": "text-center tile--bottom",
+              "label": "Botttom center"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "custom_title",
+          "label": "Custom title"
+        },
+        {
+          "type": "range",
+          "id": "title_size",
+          "label": "Title size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 8
+        },
+        {
+          "type": "header",
+          "content": "Description"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_description",
+          "label": "Show description",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "custom_description",
+          "label": "Custom description"
+        },
+        {
+          "type": "range",
+          "id": "description_size",
+          "label": "Description size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "type": "header",
+          "content": "Link"
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Link text"
+        },
+        {
+          "type": "range",
+          "id": "link_size",
+          "label": "Link size",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "type": "header",
+          "content": "Image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom image"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "label": "Image overlay opacity",
+          "info": "Increase contrast for legible text.",
+          "default": 20
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Mosaic",
+      "category": "Image",
+      "blocks": [
+        {
+          "type": "product"
+        },
+        {
+          "type": "image"
+        },
+        {
+          "type": "post"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

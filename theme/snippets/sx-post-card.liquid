@@ -1,0 +1,26 @@
+{% comment %}
+  Article card for blog grids ("Blog posts", blog template, article sidebar).
+
+  {% render 'sx-post-card', article: article, ratio: 1.7, show_author: true, show_tags: true, show_date: true, show_preview: true, show_link: true %}
+{% endcomment %}
+<article class="sx-post" style="--sx-ratio: {{ ratio | default: 1.7 }}">
+  <a class="sx-post__media" href="{{ article.url }}" aria-label="{{ article.title | escape }}">
+    {%- if article.image -%}
+      <img src="{{ article.image | image_url: width: 800 }}" srcset="{{ article.image | image_url: width: 400 }} 400w, {{ article.image | image_url: width: 800 }} 800w, {{ article.image | image_url: width: 1200 }} 1200w" sizes="(min-width: 901px) 30vw, 80vw" alt="{{ article.image.alt | default: article.title | escape }}" width="{{ article.image.width }}" height="{{ article.image.height }}" loading="lazy">
+    {%- endif -%}
+  </a>
+  {%- if show_tags or show_date or show_author -%}
+    <div class="sx-post__meta">
+      {%- if show_tags and article.tags.size > 0 -%}<span>{{ article.tags.first }}</span>{%- endif -%}
+      {%- if show_date -%}<time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">{{ article.published_at | date: '%b %-d, %Y' }}</time>{%- endif -%}
+      {%- if show_author -%}<span>{{ article.author }}</span>{%- endif -%}
+    </div>
+  {%- endif -%}
+  <h3 class="sx-post__title"><a href="{{ article.url }}">{{ article.title }}</a></h3>
+  {%- if show_preview -%}
+    <p class="sx-post__excerpt">{{ article.excerpt_or_content | strip_html | truncate: 150 }}</p>
+  {%- endif -%}
+  {%- if show_link -%}
+    <a class="sx-post__more" href="{{ article.url }}">{{ link_label | default: 'Read more' }}</a>
+  {%- endif -%}
+</article>

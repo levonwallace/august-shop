@@ -1,0 +1,51 @@
+{% comment %}
+  Gift card — logo + logo width (live controls); code, balance, QR, print.
+{% endcomment %}
+{%- assign s = section.settings -%}
+<main class="account-page">
+  <div class="account-gate">
+    <div class="glass-panel account-gate__card">
+      {%- if s.logo != blank -%}
+        <img class="account-gate__logo" src="{{ s.logo | image_url: width: 990 }}" alt="{{ s.logo.alt | default: shop.name | escape }}" width="{{ s.logo.width }}" height="{{ s.logo.height }}" style="width: {{ s.logo_max_limit }}px">
+      {%- else -%}
+        <p class="story__kicker">{{ shop.name }}</p>
+      {%- endif -%}
+      <h1>{{ gift_card.initial_value | money }} gift card</h1>
+      {%- if gift_card.enabled == false or gift_card.expired -%}
+        <p class="account-gate__why">This gift card is no longer valid.</p>
+      {%- else -%}
+        <p class="account-gate__why">Balance: {{ gift_card.balance | money }}{% if gift_card.expires_on %} · Expires {{ gift_card.expires_on | date: '%b %-d, %Y' }}{% endif %}</p>
+      {%- endif -%}
+      <p class="story__title gift-card__code" data-gift-code>{{ gift_card.code | format_code }}</p>
+      <div class="gift-card__qr" data-gift-card-qr data-identifier="{{ gift_card.qr_identifier }}"></div>
+      {%- if gift_card.pass_url -%}
+        <a class="btn btn--ghost btn--block" href="{{ gift_card.pass_url }}">Add to Apple Wallet</a>
+      {%- endif -%}
+      <a class="btn btn--primary btn--block" href="{{ shop.url }}">Shop {{ shop.name }}</a>
+      <button class="btn btn--ghost btn--block" type="button" data-gift-print>Print</button>
+    </div>
+  </div>
+</main>
+
+{% schema %}
+{
+  "name": "Gift card",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "range",
+      "id": "logo_max_limit",
+      "min": 5,
+      "max": 495,
+      "step": 5,
+      "unit": "px",
+      "label": "Logo width",
+      "default": 120
+    }
+  ]
+}
+{% endschema %}

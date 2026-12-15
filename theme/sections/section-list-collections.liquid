@@ -1,0 +1,469 @@
+{% comment %}
+  Collections list — image tiles for collections.
+
+  title · background · carousel on desktop + progress bar · image ratio ·
+  tiles per row (desktop / tablet / mobile) · font · title size · accent
+  size · width · padding.
+  Blocks: "All collections" (every collection, minus the ones hidden in Theme
+  settings → Advanced; overlay + text color) or hand-picked "Collection"
+  blocks (custom image / mobile image, overlay, top text, title, bottom text —
+  each can be hidden — and text color).
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign row_class = 'sx-row is-mobile-slider'
+  if s.enable_carousel
+    assign row_class = 'sx-row sx-row--slider'
+  endif
+-%}
+<div class="sx {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    {%- if s.title != blank -%}
+      <div class="sx-head">
+        {%- if request.page_type == 'list-collections' -%}<h1 class="sx-heading">{{ s.title }}</h1>{%- else -%}<h2 class="sx-heading">{{ s.title }}</h2>{%- endif -%}
+      </div>
+    {%- endif -%}
+    <div class="{{ row_class }} bar-{{ s.progress_bar | default: 'hidden' }}" style="--cols-d: {{ s.grid_large }}; --cols-t: {{ s.grid_medium }}; --cols-m: {{ s.grid_mobile }}; --sx-ratio: {{ s.wh_ratio }}">
+      {%- for block in section.blocks -%}
+        {%- assign bs = block.settings -%}
+        {%- case block.type -%}
+          {%- when 'all_collections' -%}
+            {%- for item in collections -%}
+              {%- capture skip -%}{%- render 'sx-collection-skip', handle: item.handle -%}{%- endcapture -%}
+              {%- unless skip == 'skip' -%}
+                {%- if forloop.first -%}
+                  {%- render 'sx-collection-tile', collection: item, overlay_color: bs.overlay_color, overlay_opacity: bs.overlay_opacity, text_color: bs.text_color, font: s.font_family, title_size: s.title_size, accent_size: s.accent_size, attrs: block.shopify_attributes -%}
+                {%- else -%}
+                  {%- render 'sx-collection-tile', collection: item, overlay_color: bs.overlay_color, overlay_opacity: bs.overlay_opacity, text_color: bs.text_color, font: s.font_family, title_size: s.title_size, accent_size: s.accent_size -%}
+                {%- endif -%}
+              {%- endunless -%}
+            {%- endfor -%}
+          {%- when 'collection' -%}
+            {%- if bs.collection != blank -%}
+              {%- render 'sx-collection-tile', collection: bs.collection, image: bs.image, mobile_image: bs.mobile_image, overlay_color: bs.overlay_color, overlay_opacity: bs.overlay_opacity, text_color: bs.text_color, top: bs.top_text, title: bs.title, bottom: bs.bottom_text, hide_top: bs.top_text_disabled, hide_title: bs.title_disabled, hide_bottom: bs.bottom_text_disabled, font: s.font_family, title_size: s.title_size, accent_size: s.accent_size, attrs: block.shopify_attributes -%}
+            {%- elsif request.design_mode -%}
+              <div class="sx-tile tile--bottom" {{ block.shopify_attributes }}>
+                {{ 'collection-1' | placeholder_svg_tag: 'sx-tile__ph' }}
+                <span class="sx-tile__body"><span class="sx-tile__title sx-fs" style="--fs: {{ s.title_size }}">Choose a collection</span></span>
+              </div>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collections list",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "All of your collections are listed by default. To customize your list, add specific collections."
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Collection list"
+    },
+    {
+      "type": "select",
+      "id": "bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_carousel",
+      "label": "Enable desktop carousel",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "progress_bar",
+      "label": "Progress bar style",
+      "default": "mobile",
+      "options": [
+        {
+          "value": "hidden",
+          "label": "Hidden"
+        },
+        {
+          "value": "mobile",
+          "label": "Mobile only"
+        },
+        {
+          "value": "desktop",
+          "label": "Desktop only"
+        },
+        {
+          "value": "both",
+          "label": "Mobile and desktop"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Grid"
+    },
+    {
+      "type": "range",
+      "id": "wh_ratio",
+      "min": 0.5,
+      "max": 4,
+      "step": 0.1,
+      "unit": ":1",
+      "label": "Image scaling ratio",
+      "info": "Tall to wide",
+      "default": 1.5
+    },
+    {
+      "type": "range",
+      "id": "grid_large",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "label": "Desktop",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "grid_medium",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "label": "Tablet",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "grid_mobile",
+      "min": 1,
+      "max": 3,
+      "step": 0.1,
+      "label": "Mobile",
+      "default": 1.2
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "select",
+      "id": "font_family",
+      "label": "Title font",
+      "default": "body",
+      "options": [
+        {
+          "value": "heading",
+          "label": "Heading"
+        },
+        {
+          "value": "body",
+          "label": "Body"
+        },
+        {
+          "value": "accent",
+          "label": "Accent "
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title text size",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "accent_size",
+      "label": "Accent text size",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "all_collections",
+      "name": "All collections",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "color",
+          "id": "overlay_color",
+          "label": "Overlay color",
+          "default": "#000000"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "label": "Overlay opacity",
+          "info": "Increase contrast for legible text",
+          "default": 15
+        },
+        {
+          "type": "select",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "text--white",
+          "options": [
+            {
+              "value": "text--neutral",
+              "label": "Normal text"
+            },
+            {
+              "value": "text--white",
+              "label": "White"
+            },
+            {
+              "value": "text--primary",
+              "label": "Primary accent"
+            },
+            {
+              "value": "text--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "text--black",
+              "label": "Black"
+            },
+            {
+              "value": "text--invert--primary",
+              "label": "Primary dark accent"
+            },
+            {
+              "value": "text--invert--secondary",
+              "label": "Secondary dark accent"
+            },
+            {
+              "value": "text--invert",
+              "label": "Inverted text color"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        {
+          "label": "Collection",
+          "id": "collection",
+          "type": "collection"
+        },
+        {
+          "type": "header",
+          "content": "Image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Override image"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile image"
+        },
+        {
+          "type": "color",
+          "id": "overlay_color",
+          "label": "Overlay color",
+          "default": "#000000"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "label": "Overlay opacity",
+          "default": 15
+        },
+        {
+          "type": "header",
+          "content": "Text"
+        },
+        {
+          "type": "text",
+          "id": "top_text",
+          "label": "Override product count text"
+        },
+        {
+          "type": "checkbox",
+          "id": "top_text_disabled",
+          "label": "Hide product count",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Override collection name"
+        },
+        {
+          "type": "checkbox",
+          "id": "title_disabled",
+          "label": "Hide collection title",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "bottom_text",
+          "label": "Override link text"
+        },
+        {
+          "type": "checkbox",
+          "id": "bottom_text_disabled",
+          "label": "Hide link text",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "text--white",
+          "options": [
+            {
+              "value": "text--neutral",
+              "label": "Normal text"
+            },
+            {
+              "value": "text--white",
+              "label": "White"
+            },
+            {
+              "value": "text--primary",
+              "label": "Primary accent"
+            },
+            {
+              "value": "text--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "text--black",
+              "label": "Black"
+            },
+            {
+              "value": "text--invert--primary",
+              "label": "Primary dark accent"
+            },
+            {
+              "value": "text--invert--secondary",
+              "label": "Secondary dark accent"
+            },
+            {
+              "value": "text--invert",
+              "label": "Inverted text color"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection list",
+      "category": "Collection",
+      "blocks": [
+        {
+          "type": "collection"
+        },
+        {
+          "type": "collection"
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

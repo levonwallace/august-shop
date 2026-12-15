@@ -1,0 +1,1241 @@
+{
+  "header": {
+    "set": {
+      "class": "shopify-section-header"
+    },
+    "add_settings": [
+      {
+        "settings": [
+          {
+            "type": "header",
+            "content": "August — Labels"
+          },
+          {
+            "type": "text",
+            "id": "wordmark",
+            "label": "Wordmark text",
+            "default": "August",
+            "info": "Shown when no logo image is set."
+          },
+          {
+            "type": "text",
+            "id": "menu_label",
+            "label": "Menu button label",
+            "default": "Menu"
+          },
+          {
+            "type": "text",
+            "id": "search_placeholder",
+            "label": "Search placeholder",
+            "default": "Search"
+          },
+          {
+            "type": "link_list",
+            "id": "mobile_extra_menu",
+            "label": "Extra links in the mobile menu",
+            "info": "Optional second list under the main menu."
+          }
+        ]
+      }
+    ],
+    "add_blocks": [
+      {
+        "type": "mega_panel",
+        "name": "Menu item extras",
+        "limit": 8,
+        "settings": [
+          {
+            "type": "paragraph",
+            "content": "Adds product tiles, an editorial card or a “view all” link to one item of the navigation menu. Links themselves live in Online Store → Navigation."
+          },
+          {
+            "type": "text",
+            "id": "title",
+            "label": "Menu item label (must match)",
+            "default": "New Arrivals"
+          },
+          {
+            "type": "select",
+            "id": "directory",
+            "label": "Panel content",
+            "default": "none",
+            "options": [
+              {
+                "value": "none",
+                "label": "Sub-links from the navigation menu"
+              },
+              {
+                "value": "brands",
+                "label": "Brand directory (all vendors, A–Z)"
+              },
+              {
+                "value": "categories",
+                "label": "Category directory (from product tags)"
+              },
+              {
+                "value": "colors",
+                "label": "Color picker (swatches match the colourway in product titles)"
+              }
+            ]
+          },
+          {
+            "type": "link_list",
+            "id": "menu",
+            "label": "Replace sub-links with this menu"
+          },
+          {
+            "type": "text",
+            "id": "all_label",
+            "label": "“View all” label"
+          },
+          {
+            "type": "url",
+            "id": "all_link",
+            "label": "“View all” link"
+          },
+          {
+            "type": "header",
+            "content": "Product tiles"
+          },
+          {
+            "type": "collection",
+            "id": "products_collection",
+            "label": "Collection for the product tiles (three rows of four)"
+          },
+          {
+            "type": "header",
+            "content": "Editorial card"
+          },
+          {
+            "type": "text",
+            "id": "editorial_label",
+            "label": "Eyebrow",
+            "default": "Editorial"
+          },
+          {
+            "type": "textarea",
+            "id": "editorial_title",
+            "label": "Title"
+          },
+          {
+            "type": "text",
+            "id": "editorial_cta",
+            "label": "Call to action",
+            "default": "Explore →"
+          },
+          {
+            "type": "url",
+            "id": "editorial_link",
+            "label": "Link"
+          }
+        ]
+      },
+      {
+        "type": "promo",
+        "name": "Mobile featured tile",
+        "limit": 6,
+        "settings": [
+          {
+            "type": "text",
+            "id": "label",
+            "label": "Label"
+          },
+          {
+            "type": "image_picker",
+            "id": "image",
+            "label": "Image"
+          },
+          {
+            "type": "collection",
+            "id": "collection",
+            "label": "Collection",
+            "info": "Fallback image + label when the fields above are empty."
+          },
+          {
+            "type": "url",
+            "id": "link",
+            "label": "Link"
+          }
+        ]
+      }
+    ],
+    "unset": [
+      "enabled_on"
+    ]
+  },
+  "marquee": {
+    "set": {
+      "class": "shopify-section-marquee"
+    },
+    "unset": [
+      "presets"
+    ],
+    "add_settings": [
+      {
+        "settings": [
+          {
+            "type": "select",
+            "id": "motion",
+            "label": "Movement",
+            "default": "auto",
+            "info": "The announcement sits in the header as a chip. Automatic scrolls it only when the text is too long to fit.",
+            "options": [
+              {
+                "value": "auto",
+                "label": "Automatic"
+              },
+              {
+                "value": "always",
+                "label": "Always scroll"
+              },
+              {
+                "value": "never",
+                "label": "Never scroll"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "set": {
+      "class": "shopify-section-footer"
+    },
+    "add_settings": [
+      {
+        "before": "width",
+        "settings": [
+          {
+            "type": "header",
+            "content": "August — Footer bar",
+            "info": "The footer is a floating bar; every block also appears in the \"more\" sheet it opens."
+          },
+          {
+            "type": "text",
+            "id": "tagline",
+            "label": "Tagline",
+            "default": "Madison, WI"
+          },
+          {
+            "type": "text",
+            "id": "more_label",
+            "label": "More button label",
+            "default": "Info"
+          },
+          {
+            "type": "text",
+            "id": "sheet_title",
+            "label": "Sheet title",
+            "default": "Info & help"
+          }
+        ]
+      }
+    ]
+  },
+  "subfooter": {
+    "add_settings": [
+      {
+        "before": "width",
+        "settings": [
+          {
+            "type": "text",
+            "id": "credit",
+            "label": "Site credit",
+            "info": "Small line beside the copyright."
+          }
+        ]
+      }
+    ]
+  },
+  "announcement": {
+    "set": {
+      "class": "shopify-section-announce"
+    }
+  },
+  "404": {
+    "set": {
+      "name": "404 page"
+    },
+    "prepend_settings": [
+      {
+        "type": "header",
+        "content": "Message"
+      },
+      {
+        "type": "text",
+        "id": "title",
+        "label": "Title",
+        "default": "Page not found"
+      },
+      {
+        "type": "text",
+        "id": "sub",
+        "label": "Subtitle",
+        "default": "That link went somewhere we don't stock."
+      },
+      {
+        "type": "text",
+        "id": "cta",
+        "label": "Button",
+        "default": "Back to the shop"
+      },
+      {
+        "type": "url",
+        "id": "link",
+        "label": "Button link"
+      }
+    ]
+  },
+  "cart": {
+    "set": {
+      "name": "Bag",
+      "class": "shopify-section-cart"
+    },
+    "prepend_settings": [
+      {
+        "type": "paragraph",
+        "content": "Quantity selectors, vendor, notes, shipping estimates, the free shipping message, the custom message and the empty-bag link are in Theme settings → Cart."
+      },
+      {
+        "type": "text",
+        "id": "heading",
+        "label": "Heading",
+        "default": "Bag"
+      },
+      {
+        "type": "text",
+        "id": "swipe_hint",
+        "label": "Swipe hint",
+        "default": "Swipe left to save or remove"
+      },
+      {
+        "type": "text",
+        "id": "checkout_label",
+        "label": "Checkout button",
+        "default": "Checkout"
+      },
+      {
+        "type": "header",
+        "content": "Pickup / ship",
+        "info": "[address] is replaced with the street from Theme settings → Pickup store."
+      },
+      {
+        "type": "checkbox",
+        "id": "show_fulfill",
+        "label": "Show pickup / ship toggle",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "pickup_label",
+        "label": "Pickup label",
+        "default": "Pickup"
+      },
+      {
+        "type": "text",
+        "id": "ship_label",
+        "label": "Ship label",
+        "default": "Ship"
+      },
+      {
+        "type": "text",
+        "id": "pickup_note",
+        "label": "Pickup note",
+        "default": "Ready at [address]. Usually same day."
+      },
+      {
+        "type": "text",
+        "id": "ship_note",
+        "label": "Ship note",
+        "default": "1–2 business days from [address]."
+      },
+      {
+        "type": "header",
+        "content": "Empty bag"
+      },
+      {
+        "type": "text",
+        "id": "empty_title",
+        "label": "Title",
+        "default": "Bag is empty"
+      },
+      {
+        "type": "text",
+        "id": "empty_sub",
+        "label": "Subtitle",
+        "default": "Pickup at [address] or ship nationwide."
+      },
+      {
+        "type": "text",
+        "id": "empty_cta",
+        "label": "Button",
+        "default": "Shop"
+      }
+    ],
+    "add_blocks": [
+      {
+        "type": "@app"
+      }
+    ]
+  },
+  "collection": {
+    "set": {
+      "class": "shopify-section-plp"
+    },
+    "add_settings": [
+      {
+        "before": "width",
+        "settings": [
+          {
+            "type": "header",
+            "content": "August — Copy"
+          },
+          {
+            "type": "text",
+            "id": "everything_text",
+            "label": "Intro for the Everything collection",
+            "default": "New arrivals from Nike, Adidas, Carhartt WIP, and more"
+          },
+          {
+            "type": "text",
+            "id": "empty_text",
+            "label": "Empty message",
+            "default": "Nothing here yet — check back soon."
+          },
+          {
+            "type": "header",
+            "content": "August — Filter & sort sheet",
+            "info": "Quick filters that refine the products on the page. The live \"Filters\" block (Search & Discovery filters) appears above them in the same sheet."
+          },
+          {
+            "type": "text",
+            "id": "filter_label",
+            "label": "Filter button",
+            "default": "Filter & sort"
+          },
+          {
+            "type": "checkbox",
+            "id": "show_brands",
+            "label": "Brand chips",
+            "default": true
+          },
+          {
+            "type": "checkbox",
+            "id": "show_dept",
+            "label": "Department (Men / Women)",
+            "default": true,
+            "info": "Products need dept:men / dept:women tags."
+          },
+          {
+            "type": "checkbox",
+            "id": "show_cats",
+            "label": "Category chips",
+            "default": true,
+            "info": "Uses cat:shoes / cat:apparel / cat:accessories / cat:objects tags, else product type."
+          },
+          {
+            "type": "checkbox",
+            "id": "show_price",
+            "label": "Price bands",
+            "default": true
+          },
+          {
+            "type": "number",
+            "id": "price_band_1",
+            "label": "Price band 1 ($)",
+            "default": 50
+          },
+          {
+            "type": "number",
+            "id": "price_band_2",
+            "label": "Price band 2 ($)",
+            "default": 100
+          },
+          {
+            "type": "number",
+            "id": "price_band_3",
+            "label": "Price band 3 ($)",
+            "default": 150
+          },
+          {
+            "type": "checkbox",
+            "id": "show_sale",
+            "label": "Sale toggle",
+            "default": true
+          }
+        ]
+      }
+    ]
+  },
+  "collection-no-usf": {
+    "set": {
+      "class": "shopify-section-plp"
+    },
+    "add_settings": [
+      {
+        "before": "width",
+        "settings": [
+          {
+            "type": "header",
+            "content": "August — Copy"
+          },
+          {
+            "type": "text",
+            "id": "everything_text",
+            "label": "Intro for the Everything collection",
+            "default": "New arrivals from Nike, Adidas, Carhartt WIP, and more"
+          },
+          {
+            "type": "text",
+            "id": "empty_text",
+            "label": "Empty message",
+            "default": "Nothing here yet — check back soon."
+          },
+          {
+            "type": "header",
+            "content": "August — Filter & sort sheet",
+            "info": "Quick filters that refine the products on the page. The live \"Filters\" block (Search & Discovery filters) appears above them in the same sheet."
+          },
+          {
+            "type": "text",
+            "id": "filter_label",
+            "label": "Filter button",
+            "default": "Filter & sort"
+          },
+          {
+            "type": "checkbox",
+            "id": "show_brands",
+            "label": "Brand chips",
+            "default": true
+          },
+          {
+            "type": "checkbox",
+            "id": "show_dept",
+            "label": "Department (Men / Women)",
+            "default": true,
+            "info": "Products need dept:men / dept:women tags."
+          },
+          {
+            "type": "checkbox",
+            "id": "show_cats",
+            "label": "Category chips",
+            "default": true,
+            "info": "Uses cat:shoes / cat:apparel / cat:accessories / cat:objects tags, else product type."
+          },
+          {
+            "type": "checkbox",
+            "id": "show_price",
+            "label": "Price bands",
+            "default": true
+          },
+          {
+            "type": "number",
+            "id": "price_band_1",
+            "label": "Price band 1 ($)",
+            "default": 50
+          },
+          {
+            "type": "number",
+            "id": "price_band_2",
+            "label": "Price band 2 ($)",
+            "default": 100
+          },
+          {
+            "type": "number",
+            "id": "price_band_3",
+            "label": "Price band 3 ($)",
+            "default": 150
+          },
+          {
+            "type": "checkbox",
+            "id": "show_sale",
+            "label": "Sale toggle",
+            "default": true
+          }
+        ]
+      }
+    ]
+  },
+  "search": {
+    "set": {
+      "class": "shopify-section-plp"
+    },
+    "add_settings": [
+      {
+        "before": "width",
+        "settings": [
+          {
+            "type": "header",
+            "content": "August — Copy"
+          },
+          {
+            "type": "text",
+            "id": "heading",
+            "label": "Heading (screen readers)",
+            "default": "Search"
+          },
+          {
+            "type": "text",
+            "id": "idle_text",
+            "label": "Intro before searching",
+            "default": "Search the shop — brands, products, mixes"
+          },
+          {
+            "type": "text",
+            "id": "placeholder",
+            "label": "Placeholder",
+            "default": "Search"
+          },
+          {
+            "type": "text",
+            "id": "empty_text",
+            "label": "No results",
+            "default": "Nothing matches — try another search or clear a filter."
+          },
+          {
+            "type": "header",
+            "content": "August — Filter & sort sheet",
+            "info": "Quick filters that refine the products on the page. The live \"Filters\" block (Search & Discovery filters) appears above them in the same sheet."
+          },
+          {
+            "type": "text",
+            "id": "filter_label",
+            "label": "Filter button",
+            "default": "Filter & sort"
+          },
+          {
+            "type": "checkbox",
+            "id": "show_brands",
+            "label": "Brand chips",
+            "default": true
+          },
+          {
+            "type": "checkbox",
+            "id": "show_dept",
+            "label": "Department (Men / Women)",
+            "default": true,
+            "info": "Products need dept:men / dept:women tags."
+          },
+          {
+            "type": "checkbox",
+            "id": "show_cats",
+            "label": "Category chips",
+            "default": true,
+            "info": "Uses cat:shoes / cat:apparel / cat:accessories / cat:objects tags, else product type."
+          },
+          {
+            "type": "checkbox",
+            "id": "show_price",
+            "label": "Price bands",
+            "default": true
+          },
+          {
+            "type": "number",
+            "id": "price_band_1",
+            "label": "Price band 1 ($)",
+            "default": 50
+          },
+          {
+            "type": "number",
+            "id": "price_band_2",
+            "label": "Price band 2 ($)",
+            "default": 100
+          },
+          {
+            "type": "number",
+            "id": "price_band_3",
+            "label": "Price band 3 ($)",
+            "default": 150
+          },
+          {
+            "type": "checkbox",
+            "id": "show_sale",
+            "label": "Sale toggle",
+            "default": true
+          }
+        ]
+      }
+    ]
+  },
+  "search-no-usf": {
+    "set": {
+      "class": "shopify-section-plp"
+    },
+    "add_settings": [
+      {
+        "before": "width",
+        "settings": [
+          {
+            "type": "header",
+            "content": "August — Copy"
+          },
+          {
+            "type": "text",
+            "id": "heading",
+            "label": "Heading (screen readers)",
+            "default": "Search"
+          },
+          {
+            "type": "text",
+            "id": "idle_text",
+            "label": "Intro before searching",
+            "default": "Search the shop — brands, products, mixes"
+          },
+          {
+            "type": "text",
+            "id": "placeholder",
+            "label": "Placeholder",
+            "default": "Search"
+          },
+          {
+            "type": "text",
+            "id": "empty_text",
+            "label": "No results",
+            "default": "Nothing matches — try another search or clear a filter."
+          },
+          {
+            "type": "header",
+            "content": "August — Filter & sort sheet",
+            "info": "Quick filters that refine the products on the page. The live \"Filters\" block (Search & Discovery filters) appears above them in the same sheet."
+          },
+          {
+            "type": "text",
+            "id": "filter_label",
+            "label": "Filter button",
+            "default": "Filter & sort"
+          },
+          {
+            "type": "checkbox",
+            "id": "show_brands",
+            "label": "Brand chips",
+            "default": true
+          },
+          {
+            "type": "checkbox",
+            "id": "show_dept",
+            "label": "Department (Men / Women)",
+            "default": true,
+            "info": "Products need dept:men / dept:women tags."
+          },
+          {
+            "type": "checkbox",
+            "id": "show_cats",
+            "label": "Category chips",
+            "default": true,
+            "info": "Uses cat:shoes / cat:apparel / cat:accessories / cat:objects tags, else product type."
+          },
+          {
+            "type": "checkbox",
+            "id": "show_price",
+            "label": "Price bands",
+            "default": true
+          },
+          {
+            "type": "number",
+            "id": "price_band_1",
+            "label": "Price band 1 ($)",
+            "default": 50
+          },
+          {
+            "type": "number",
+            "id": "price_band_2",
+            "label": "Price band 2 ($)",
+            "default": 100
+          },
+          {
+            "type": "number",
+            "id": "price_band_3",
+            "label": "Price band 3 ($)",
+            "default": 150
+          },
+          {
+            "type": "checkbox",
+            "id": "show_sale",
+            "label": "Sale toggle",
+            "default": true
+          }
+        ]
+      }
+    ]
+  },
+  "password": {
+    "add_settings": [
+      {
+        "settings": [
+          {
+            "type": "header",
+            "content": "August — Copy"
+          },
+          {
+            "type": "text",
+            "id": "heading",
+            "label": "Heading",
+            "default": "Opening soon"
+          },
+          {
+            "type": "text",
+            "id": "button",
+            "label": "Button",
+            "default": "Enter"
+          },
+          {
+            "type": "checkbox",
+            "id": "show_newsletter",
+            "label": "Show newsletter",
+            "default": true
+          },
+          {
+            "type": "text",
+            "id": "newsletter_heading",
+            "label": "Newsletter heading",
+            "default": "Get notified"
+          }
+        ]
+      }
+    ]
+  },
+  "product": {
+    "set": {
+      "class": "shopify-section-pdp"
+    },
+    "add_settings": [
+      {
+        "before": "width",
+        "settings": [
+          {
+            "type": "header",
+            "content": "August — Labels"
+          },
+          {
+            "type": "text",
+            "id": "atb_label",
+            "label": "Add to bag label",
+            "default": "Add to bag"
+          },
+          {
+            "type": "text",
+            "id": "soldout_label",
+            "label": "Sold out label",
+            "default": "Sold out"
+          },
+          {
+            "type": "text",
+            "id": "preorder_label",
+            "label": "Pre-order label",
+            "default": "Pre-order",
+            "info": "Shown when the product's theme.preorder metafield is true (same flag the live theme uses)."
+          },
+          {
+            "type": "text",
+            "id": "siblings_label",
+            "label": "Colorway label",
+            "default": "Color"
+          },
+          {
+            "type": "text",
+            "id": "note",
+            "label": "Note under button",
+            "default": "Free local pickup in Madison  ·  Ships nationwide"
+          },
+          {
+            "type": "header",
+            "content": "August — Added-to-bag sheet"
+          },
+          {
+            "type": "text",
+            "id": "atb_badge",
+            "label": "Badge",
+            "default": "Added to bag"
+          },
+          {
+            "type": "text",
+            "id": "atb_heading",
+            "label": "Heading",
+            "default": "Nice pick"
+          },
+          {
+            "type": "text",
+            "id": "atb_continue",
+            "label": "Continue button",
+            "default": "Continue shopping"
+          },
+          {
+            "type": "text",
+            "id": "atb_view_bag",
+            "label": "View bag button",
+            "default": "View bag"
+          }
+        ]
+      }
+    ],
+    "add_blocks": [
+      {
+        "type": "ask_ai",
+        "name": "Ask anything",
+        "limit": 1,
+        "settings": [
+          {
+            "type": "text",
+            "id": "placeholder",
+            "label": "Prompt",
+            "default": "Ask anything about this product"
+          },
+          {
+            "type": "text",
+            "id": "chip_1",
+            "label": "Chip 1",
+            "default": "When will my order ship?"
+          },
+          {
+            "type": "text",
+            "id": "chip_2",
+            "label": "Chip 2",
+            "default": "Will these fit comfortably?"
+          },
+          {
+            "type": "text",
+            "id": "chip_3",
+            "label": "Chip 3",
+            "default": "Are they good for daily wear?"
+          },
+          {
+            "type": "textarea",
+            "id": "legal",
+            "label": "Legal line",
+            "default": "Chats are recorded and processed by us and our service providers. By continuing, you consent to this recording."
+          }
+        ]
+      }
+    ]
+  },
+  "section-product": {
+    "add_settings": [
+      {
+        "before": "width",
+        "settings": [
+          {
+            "type": "header",
+            "content": "August — Labels"
+          },
+          {
+            "type": "text",
+            "id": "atb_label",
+            "label": "Add to bag label",
+            "default": "Add to bag"
+          },
+          {
+            "type": "text",
+            "id": "soldout_label",
+            "label": "Sold out label",
+            "default": "Sold out"
+          },
+          {
+            "type": "text",
+            "id": "preorder_label",
+            "label": "Pre-order label",
+            "default": "Pre-order",
+            "info": "Shown when the product's theme.preorder metafield is true (same flag the live theme uses)."
+          },
+          {
+            "type": "text",
+            "id": "siblings_label",
+            "label": "Colorway label",
+            "default": "Color"
+          },
+          {
+            "type": "text",
+            "id": "note",
+            "label": "Note under button",
+            "default": "Free local pickup in Madison  ·  Ships nationwide"
+          },
+          {
+            "type": "header",
+            "content": "August — Added-to-bag sheet"
+          },
+          {
+            "type": "text",
+            "id": "atb_badge",
+            "label": "Badge",
+            "default": "Added to bag"
+          },
+          {
+            "type": "text",
+            "id": "atb_heading",
+            "label": "Heading",
+            "default": "Nice pick"
+          },
+          {
+            "type": "text",
+            "id": "atb_continue",
+            "label": "Continue button",
+            "default": "Continue shopping"
+          },
+          {
+            "type": "text",
+            "id": "atb_view_bag",
+            "label": "View bag button",
+            "default": "View bag"
+          }
+        ]
+      }
+    ],
+    "add_blocks": [
+      {
+        "type": "ask_ai",
+        "name": "Ask anything",
+        "limit": 1,
+        "settings": [
+          {
+            "type": "text",
+            "id": "placeholder",
+            "label": "Prompt",
+            "default": "Ask anything about this product"
+          },
+          {
+            "type": "text",
+            "id": "chip_1",
+            "label": "Chip 1",
+            "default": "When will my order ship?"
+          },
+          {
+            "type": "text",
+            "id": "chip_2",
+            "label": "Chip 2",
+            "default": "Will these fit comfortably?"
+          },
+          {
+            "type": "text",
+            "id": "chip_3",
+            "label": "Chip 3",
+            "default": "Are they good for daily wear?"
+          },
+          {
+            "type": "textarea",
+            "id": "legal",
+            "label": "Legal line",
+            "default": "Chats are recorded and processed by us and our service providers. By continuing, you consent to this recording."
+          }
+        ]
+      }
+    ]
+  },
+  "article": {
+    "set": {
+      "class": "shopify-section-story"
+    },
+    "prepend_settings": [
+      {
+        "type": "select",
+        "id": "article_design",
+        "label": "Article design",
+        "default": "auto",
+        "info": "Automatic: posts in the AUX blog get the mix layout (cover, audio player) and posts in the Events blog get the event layout. Both blogs are chosen in Theme settings → August catalog.",
+        "options": [
+          {
+            "value": "auto",
+            "label": "Automatic"
+          },
+          {
+            "value": "standard",
+            "label": "Standard article"
+          }
+        ]
+      }
+    ],
+    "add_settings": [
+      {
+        "before": "width",
+        "settings": [
+          {
+            "type": "header",
+            "content": "August — Mix and event posts",
+            "info": "Mix posts read article metafields august.mix_number, august.mix_title, august.genre, august.audio_url, august.soundcloud_track_id. Event posts read august.series, august.event_date, august.venue, august.ticket_url."
+          },
+          {
+            "type": "checkbox",
+            "id": "show_more",
+            "label": "Show more posts",
+            "default": true
+          },
+          {
+            "type": "header",
+            "content": "August — Mixes"
+          },
+          {
+            "type": "text",
+            "id": "back_mixes",
+            "label": "Back link",
+            "default": "All mixes"
+          },
+          {
+            "type": "text",
+            "id": "mix_kicker",
+            "label": "Kicker",
+            "default": "August AUX"
+          },
+          {
+            "type": "text",
+            "id": "mix_context",
+            "label": "Context line",
+            "default": "Play from the archive — recorded for the shop floor at [address]."
+          },
+          {
+            "type": "text",
+            "id": "more_mixes",
+            "label": "More heading",
+            "default": "More from August AUX"
+          },
+          {
+            "type": "header",
+            "content": "August — Events"
+          },
+          {
+            "type": "text",
+            "id": "back_events",
+            "label": "Back link",
+            "default": "All events"
+          },
+          {
+            "type": "text",
+            "id": "rsvp_email",
+            "label": "RSVP email",
+            "info": "Defaults to the store email."
+          },
+          {
+            "type": "text",
+            "id": "rsvp_label",
+            "label": "RSVP button",
+            "default": "RSVP"
+          },
+          {
+            "type": "text",
+            "id": "directions_label",
+            "label": "Directions button",
+            "default": "Get directions"
+          },
+          {
+            "type": "text",
+            "id": "visit_label",
+            "label": "Past event button",
+            "default": "Visit"
+          },
+          {
+            "type": "text",
+            "id": "list_label",
+            "label": "Past event secondary",
+            "default": "Get on the list"
+          },
+          {
+            "type": "text",
+            "id": "more_events",
+            "label": "More heading",
+            "default": "More events"
+          }
+        ]
+      }
+    ]
+  },
+  "blog": {
+    "set": {
+      "class": "shopify-section-story"
+    },
+    "prepend_settings": [
+      {
+        "type": "select",
+        "id": "archive_design",
+        "label": "Archive design",
+        "default": "auto",
+        "info": "Automatic: the AUX blog shows the mix grid and the Events blog the events list (both chosen in Theme settings → August catalog). Other blogs use the article grid.",
+        "options": [
+          {
+            "value": "auto",
+            "label": "Automatic"
+          },
+          {
+            "value": "grid",
+            "label": "Article grid"
+          }
+        ]
+      }
+    ],
+    "add_settings": [
+      {
+        "before": "width",
+        "settings": [
+          {
+            "type": "header",
+            "content": "August — Masthead"
+          },
+          {
+            "type": "text",
+            "id": "kicker",
+            "label": "Kicker override"
+          },
+          {
+            "type": "text",
+            "id": "lead",
+            "label": "Lead override"
+          },
+          {
+            "type": "header",
+            "content": "August — AUX defaults"
+          },
+          {
+            "type": "text",
+            "id": "aux_kicker",
+            "label": "Kicker",
+            "default": "August AUX"
+          },
+          {
+            "type": "text",
+            "id": "aux_lead",
+            "label": "Lead",
+            "default": "Staff and guest sessions from 414 State Street. Play from the archive."
+          },
+          {
+            "type": "header",
+            "content": "August — Events defaults"
+          },
+          {
+            "type": "text",
+            "id": "events_kicker",
+            "label": "Kicker",
+            "default": "414 State St · The Side Door"
+          },
+          {
+            "type": "text",
+            "id": "events_lead",
+            "label": "Lead",
+            "default": "Live sets, art installs, nights at the shop. Madison."
+          }
+        ]
+      }
+    ]
+  },
+  "customer-account": {
+    "set": {
+      "name": "Account"
+    }
+  },
+  "customer-addresses": {
+    "set": {
+      "name": "Addresses"
+    }
+  },
+  "customer-order": {
+    "set": {
+      "name": "Order"
+    }
+  },
+  "section-one": {
+    "set": {
+      "name": "Section One"
+    }
+  },
+  "section-two": {
+    "set": {
+      "name": "Section Two"
+    }
+  }
+}

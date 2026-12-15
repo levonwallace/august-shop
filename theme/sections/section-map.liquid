@@ -1,0 +1,305 @@
+{% comment %}
+  Map — address panel beside a map.
+
+  height · heading · address · directions button + style · map style · zoom ·
+  background · Google Maps API key · map address · fallback image ·
+  latitude / longitude correction · width · padding.
+
+  With an API key the map is Google's embed; without one it falls back to the
+  image (or a keyless Google embed of the address). Map style tints the embed.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign query = s.map_address
+  if s.enable_latlong and s.lat != blank and s.long != blank
+    assign query = s.lat | append: ',' | append: s.long
+  endif
+  assign query_encoded = query | url_encode
+-%}
+<div class="sx" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
+  <div class="sx-w {{ s.width }}">
+    <div class="sx-map {{ s.height }} sx-map--{{ s.style }}">
+      <div class="sx-map__info sx-pal {{ s.bg }}">
+        {%- if s.heading != blank -%}<h2 class="sx-title">{{ s.heading }}</h2>{%- endif -%}
+        {%- if s.address != blank -%}<div class="sx-rte">{{ s.address }}</div>{%- endif -%}
+        {%- if s.button != blank and query != blank -%}
+          {%- capture directions -%}https://www.google.com/maps/dir/?api=1&destination={{ query_encoded }}{%- endcapture -%}
+          {%- render 'sx-button', label: s.button, url: directions, style: s.button_style, color: 'btn--neutral', attrs: 'target="_blank" rel="noopener noreferrer"' -%}
+        {%- endif -%}
+      </div>
+      <div class="sx-map__canvas">
+        {%- if query != blank and s.api_key != blank -%}
+          <iframe title="Map" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps/embed/v1/place?key={{ s.api_key | url_encode }}&q={{ query_encoded }}&zoom={{ s.zoom }}"></iframe>
+        {%- elsif s.image != blank -%}
+          <img src="{{ s.image | image_url: width: 1800 }}" alt="{{ s.image.alt | default: s.heading | escape }}" width="{{ s.image.width }}" height="{{ s.image.height }}" loading="lazy">
+        {%- elsif query != blank -%}
+          <iframe title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q={{ query_encoded }}&z={{ s.zoom }}&output=embed"></iframe>
+        {%- else -%}
+          {{ 'image' | placeholder_svg_tag }}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Map",
+  "settings": [
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Section height",
+      "default": "use_screen_one_half",
+      "options": [
+        {
+          "value": "use_screen_full",
+          "label": "Full screen height"
+        },
+        {
+          "value": "use_screen_two_thirds",
+          "label": "Two thirds of screen height"
+        },
+        {
+          "value": "use_screen_one_half",
+          "label": "One half of screen height"
+        },
+        {
+          "value": "use_screen_one_third",
+          "label": "One third of screen height"
+        },
+        {
+          "value": "use_image",
+          "label": "Image height"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Address and directions"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Title",
+      "default": "Our store"
+    },
+    {
+      "type": "richtext",
+      "id": "address",
+      "label": "Address and hours",
+      "default": "<p>123 Fake St.<br>Whistler, Canada</p><p>Mon - Fri, 10am - 9pm<br>Weekends, 11am - 4pm</p>"
+    },
+    {
+      "type": "text",
+      "id": "button",
+      "label": "Map link label",
+      "default": "Directions"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "btn",
+      "options": [
+        {
+          "value": "btn",
+          "label": "Solid button"
+        },
+        {
+          "value": "btn--soft",
+          "label": "Soft button"
+        },
+        {
+          "value": "btn--outline",
+          "label": "Outlined button"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Map style",
+      "default": "light",
+      "options": [
+        {
+          "value": "default",
+          "label": "Default"
+        },
+        {
+          "value": "light",
+          "label": "Desaturated"
+        },
+        {
+          "value": "light_blank",
+          "label": "Desaturated without labels"
+        },
+        {
+          "value": "white_label",
+          "label": "White"
+        },
+        {
+          "value": "white_blank",
+          "label": "White without labels"
+        },
+        {
+          "value": "dark_label",
+          "label": "Black"
+        },
+        {
+          "value": "dark_blank",
+          "label": "Black without labels"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "zoom",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "label": "Zoom",
+      "info": "Low numbers are less zoomed",
+      "default": 11
+    },
+    {
+      "type": "select",
+      "id": "bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Map"
+    },
+    {
+      "id": "api_key",
+      "type": "text",
+      "label": "Google Maps API key",
+      "info": "You’ll need to [register a Google Maps API Key](https://help.shopify.com/manual/using-themes/troubleshooting/map-section-api-key) to display the map"
+    },
+    {
+      "id": "map_address",
+      "type": "text",
+      "label": "Map address",
+      "info": "Google Maps will find the exact location",
+      "default": "4300 Main St, Whistler"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "Displayed if the map isn’t loaded"
+    },
+    {
+      "type": "header",
+      "content": "Location correction"
+    },
+    {
+      "type": "paragraph",
+      "content": "Correct the pin position if Google shows an incorrect location for your address."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_latlong",
+      "label": "Enable location correction",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "lat",
+      "label": "Latitude",
+      "info": "Example: 21.6640"
+    },
+    {
+      "type": "text",
+      "id": "long",
+      "label": "Longitude",
+      "info": "Example: -158.0539"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper--none",
+      "options": [
+        {
+          "value": "wrapper--none",
+          "label": "Full width"
+        },
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Map",
+      "category": "Image"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "aside"
+    ]
+  }
+}
+{% endschema %}

@@ -1,0 +1,583 @@
+{% comment %}
+  The August header: floating glass islands, the morph (mega) menu and the
+  mobile menu. All of the header's markup lives here so two callers can share it:
+
+    sections/header.liquid   render 'site-header', section: section
+    layout/theme.liquid      render 'site-header', fallback: true
+
+  `fallback: true` renders a basic header with no section behind it (menu,
+  search, account, bag; no product tiles). The layout keeps it in a
+  <template> and only uses it when the Header section did not render.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign full_width = s.full_width
+  assign enable_search = s.enable_search
+  assign enable_account = s.enable_account
+  assign use_icons = s.use_icons
+  assign header_sticky = s.header_sticky
+  assign logo_text_size = s.logo_text_size | default: 5
+  if fallback
+    assign full_width = true
+    assign enable_search = true
+    assign enable_account = true
+    assign use_icons = true
+    assign header_sticky = 'sticky'
+  endif
+  assign avatar_src = 'avatar-demo.jpg' | asset_url
+  if settings.avatar_default != blank
+    assign avatar_src = settings.avatar_default | image_url: width: 66
+  endif
+  assign panel_blocks = section.blocks | where: 'type', 'mega_panel'
+  assign promo_blocks = section.blocks | where: 'type', 'promo'
+  assign toolbar = section.blocks | where: 'type', 'toolbar' | first
+  assign nav_menu = s.main_menu_linklist
+  if nav_menu == blank or nav_menu.links.size == 0
+    assign nav_menu = linklists['main-menu']
+  endif
+  assign mobile_menu = s.mobile_menu_linklist
+  if mobile_menu == blank or mobile_menu.links.size == 0
+    assign mobile_menu = nav_menu
+  endif
+
+  assign transparent = false
+  case request.page_type
+    when 'index'
+      assign transparent = s.transparent_home
+    when 'collection' or 'list-collections'
+      assign transparent = s.transparent_collection
+    when 'blog'
+      assign transparent = s.transparent_blog
+    when 'article'
+      assign transparent = s.transparent_article
+    when 'page'
+      assign transparent = s.transparent_page
+  endcase
+
+  comment
+    Which top-level links open a panel. "panel_keys" is a pipe-separated
+    list of handleized labels; the first one seeds the server-rendered panel.
+  endcomment
+  assign panel_keys = ''
+  for link in nav_menu.links
+    assign key = link.title | handleize
+    if key == 'shop-by-color'
+      continue
+    endif
+    assign position = forloop.index | append: ''
+    assign has_panel = false
+    if link.links.size > 0
+      assign has_panel = true
+    endif
+    for block in panel_blocks
+      assign block_key = block.settings.title | handleize
+      if block_key == key
+        if block.settings.directory != 'none' or block.settings.menu != blank or block.settings.products_collection != blank or block.settings.editorial_title != blank
+          assign has_panel = true
+        endif
+      endif
+    endfor
+    for block in section.blocks
+      if block.type == 'image' or block.type == 'product' or block.type == 'collection'
+        if block.settings.position == position and block.settings.display != 'mobile'
+          assign has_panel = true
+        endif
+      endif
+    endfor
+    if has_panel
+      assign panel_keys = panel_keys | append: key | append: '|'
+    endif
+  endfor
+  assign panel_key_list = panel_keys | split: '|'
+  assign first_key = panel_key_list | first
+
+  assign first_link = nil
+  assign first_block = nil
+  for link in nav_menu.links
+    assign key = link.title | handleize
+    if key == 'shop-by-color'
+      continue
+    endif
+    if key == first_key
+      assign first_link = link
+      for block in panel_blocks
+        assign block_key = block.settings.title | handleize
+        if block_key == key
+          assign first_block = block
+        endif
+      endfor
+    endif
+  endfor
+-%}
+{%- capture first_title -%}{%- render 'nav-label', title: first_link.title -%}{%- endcapture -%}
+{%- liquid
+  assign first_title = first_title | strip
+  assign first_href = first_block.settings.all_link | default: first_link.url | default: routes.all_products_collection_url
+  assign first_all = first_block.settings.all_label
+  if first_all == blank
+    assign lowered = first_title | downcase
+    assign first_all = 'Shop all ' | append: lowered | append: ' →'
+  endif
+  assign first_links = first_block.settings.menu.links | default: first_link.links
+  assign mega_source = first_block.settings.products_collection
+  if mega_source == blank and first_link.type == 'collection_link'
+    assign mega_source = first_link.object
+  endif
+
+  assign header_class = 'site-header'
+  if s.header_style == 'drawer'
+    assign header_class = header_class | append: ' site-header--drawer'
+  endif
+  unless full_width
+    assign header_class = header_class | append: ' is-contained'
+  endunless
+  if s.underline_current
+    assign header_class = header_class | append: ' underline-current'
+  endif
+  if transparent
+    assign header_class = header_class | append: ' is-transparent'
+  endif
+-%}
+{%- capture logo_html -%}
+  {%- if s.logo != blank -%}
+    <img class="wordmark__img" src="{{ s.logo | image_url: width: 600 }}" alt="{{ s.logo.alt | default: shop.name | escape }}" width="{{ s.logo.width }}" height="{{ s.logo.height }}">
+    {%- if s.transparent_logo != blank -%}
+      <img class="wordmark__alt" src="{{ s.transparent_logo | image_url: width: 600 }}" alt="" width="{{ s.transparent_logo.width }}" height="{{ s.transparent_logo.height }}">
+    {%- else -%}
+      <img class="wordmark__alt" src="{{ s.logo | image_url: width: 600 }}" alt="" width="{{ s.logo.width }}" height="{{ s.logo.height }}">
+    {%- endif -%}
+  {%- else -%}
+    {{- s.wordmark | default: shop.name -}}
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture logo_style -%}
+  {%- if s.logo != blank -%}
+    --logo-w: {{ s.logo_max_limit }}px; --logo-pad: {{ s.logo_padding }}px
+  {%- elsif logo_text_size != 5 -%}
+    font-size: {{ logo_text_size | times: 2 | plus: 12 }}px
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture selectors_html -%}
+  {%- if toolbar -%}
+    {%- if localization.available_languages.size > 1 -%}
+      {%- form 'localization', class: 'sx-localization sx-localization--locale' -%}
+        <label class="sx-select">
+          <span class="sr-only">Language</span>
+          <select name="locale_code" data-autosubmit aria-label="Language">
+            {%- for language in localization.available_languages -%}
+              <option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | capitalize }}</option>
+            {%- endfor -%}
+          </select>
+        </label>
+      {%- endform -%}
+    {%- endif -%}
+    {%- if localization.available_countries.size > 1 -%}
+      {%- form 'localization', class: 'sx-localization sx-localization--currency' -%}
+        <label class="sx-select">
+          <span class="sr-only">Country/region</span>
+          <select name="country_code" data-autosubmit aria-label="Country/region">
+            {%- for country in localization.available_countries -%}
+              <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>
+                {%- if settings.currency_select_type == 'country' -%}
+                  {{ country.name }} ({{ country.currency.iso_code }} {{ country.currency.symbol }})
+                {%- else -%}
+                  {{ country.currency.iso_code }} {{ country.currency.symbol }}
+                {%- endif -%}
+              </option>
+            {%- endfor -%}
+          </select>
+        </label>
+      {%- endform -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+<header
+  class="{{ header_class }}"
+  data-header
+  data-header-sticky="{{ header_sticky }}"{% if fallback %} data-header-fallback{% endif %}
+  data-section-id="{{ section.id }}"
+  style="--header-clear-ink: {{ s.transparent_text_color | default: '#ffffff' }}; --col-ratio: {{ s.collection_wh_ratio | default: 2.5 }}"
+>
+  {%- if toolbar -%}
+    {%- assign ts = toolbar.settings -%}
+    <div class="header-toolbar hidden-mobile" {{ toolbar.shopify_attributes }}>
+      {%- if ts.announcement_text != blank -%}
+        <div class="header-toolbar__text sx-rte">{{ ts.announcement_text }}</div>
+      {%- endif -%}
+      {%- if ts.show_menu_desktop and ts.secondary_linklist.links.size > 0 -%}
+        <nav class="header-toolbar__links" aria-label="Secondary">
+          {%- for link in ts.secondary_linklist.links -%}
+            <a href="{{ link.url }}">{{ link.title }}</a>
+          {%- endfor -%}
+        </nav>
+      {%- endif -%}
+      {%- if ts.show_locale_desktop or ts.show_currency_desktop -%}
+        <div class="header-toolbar__select{% unless ts.show_locale_desktop %} hide-locale{% endunless %}{% unless ts.show_currency_desktop %} hide-currency{% endunless %}">{{ selectors_html }}</div>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  <div class="header-mobile">
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" data-nav-toggle>{{ s.menu_label | default: 'Menu' }}</button>
+    <a class="wordmark" href="{{ routes.root_url }}"{% if logo_style != blank %} style="{{ logo_style | strip }}"{% endif %}>{{ logo_html }}</a>
+    <div class="header-mobile__actions">
+      {%- if enable_account and shop.customer_accounts_enabled -%}
+        <img class="avatar" src="{{ avatar_src }}" width="33" height="33" alt="">
+      {%- endif -%}
+      <a href="{{ routes.cart_url }}" aria-label="Bag"><img class="icon-bag" src="{{ 'icon-bag.svg' | asset_url }}" alt="" width="600" height="600"></a>
+    </div>
+  </div>
+
+  <div class="header-desktop">
+    <div class="header-island header-nav" data-header-nav>
+      <button class="nav-toggle" type="button" aria-label="Open menu" data-nav-toggle-extra>{{ s.menu_label | default: 'Menu' }}</button>
+      <a class="wordmark" href="{{ routes.root_url }}"{% if logo_style != blank %} style="{{ logo_style | strip }}"{% endif %}>{{ logo_html }}</a>
+      <nav class="nav-links" aria-label="Primary">
+        {%- for link in nav_menu.links -%}
+          {%- assign key = link.title | handleize -%}
+          {%- if key == 'shop-by-color' -%}{%- continue -%}{%- endif -%}
+          {%- if panel_key_list contains key -%}
+            <button type="button" aria-expanded="false" data-mega-trigger="{{ key }}"{% if link.active or link.child_active %} class="is-active"{% endif %}>{% render 'nav-label', title: link.title %}</button>
+          {%- else -%}
+            <a href="{{ link.url }}"{% if link.active %} class="is-active" aria-current="page"{% endif %}>{% render 'nav-label', title: link.title %}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      </nav>
+    </div>
+
+    {%- comment %} The scrolling promotion (static "Marquee" section) fills this slot {% endcomment -%}
+    <div class="announce-wrap" data-announce-slot></div>
+
+    <div class="header-island header-utilities">
+      {%- if enable_search -%}
+        <form class="search-field" action="{{ routes.search_url }}" method="get" role="search">
+          <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.25" stroke="currentColor" stroke-width="1.4"/><path d="M9.2 9.2L12 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <input type="search" name="q" placeholder="{{ s.search_placeholder | default: 'Search' }}" aria-label="Search" value="{{ search.terms | escape }}" autocomplete="off">
+          <input type="hidden" name="type" value="product">
+        </form>
+      {%- endif -%}
+      <div class="util-actions">
+        {%- if use_icons -%}
+          <a href="{{ routes.cart_url }}" aria-label="Bag"><img class="icon-bag" src="{{ 'icon-bag.svg' | asset_url }}" alt="" width="600" height="600"></a>
+          {%- if enable_account and shop.customer_accounts_enabled -%}
+            <img class="avatar" src="{{ avatar_src }}" width="33" height="33" alt="">
+          {%- endif -%}
+        {%- else -%}
+          {%- if enable_account and shop.customer_accounts_enabled -%}
+            <a class="util-text" href="{{ routes.account_url }}">{% if customer %}Account{% else %}Sign in{% endif %}</a>
+          {%- endif -%}
+          <a class="util-text" href="{{ routes.cart_url }}">Bag (<span data-cart-count>{{ cart.item_count }}</span>)</a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  {%- comment %} Expanding mega menu — morph card {% endcomment -%}
+  <div class="morph-menu" id="morph-menu" data-morph-menu aria-hidden="true">
+    <div class="morph-menu__bar">
+      <div class="morph-menu__cluster">
+        <a class="wordmark" href="{{ routes.root_url }}"{% if logo_style != blank %} style="{{ logo_style | strip }}"{% endif %}>{{ logo_html }}</a>
+        <nav class="morph-menu__nav" aria-label="Mega menu sections">
+          {%- for link in nav_menu.links -%}
+            {%- assign key = link.title | handleize -%}
+            {%- if key == 'shop-by-color' -%}{%- continue -%}{%- endif -%}
+            {%- if panel_key_list contains key -%}
+              <button type="button" aria-expanded="false" data-mega-trigger="{{ key }}">{% render 'nav-label', title: link.title %}</button>
+            {%- endif -%}
+          {%- endfor -%}
+        </nav>
+      </div>
+      <button class="morph-menu__close" type="button" aria-label="Close menu" data-mega-close>
+        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="morph-menu__divider" aria-hidden="true"></div>
+    <div class="morph-menu__body">
+      <div class="morph-links" data-mega-panel>
+        <p class="morph-links__label" data-mega-label>{{ first_title }}</p>
+        <div class="morph-links__list" data-mega-links>
+          {%- for link in first_links -%}
+            <a href="{{ link.url }}">{{ link.title }}</a>
+          {%- endfor -%}
+        </div>
+        <a class="morph-links__all" href="{{ first_href }}" data-mega-all>{{ first_all }}</a>
+      </div>
+      <div class="morph-products">
+        {%- liquid
+          if mega_source == blank or mega_source.products_count == 0
+            assign mega_source = collections[settings.new_collection]
+          endif
+          if mega_source == blank or mega_source.products_count == 0
+            assign mega_source = collections[settings.everything_collection]
+          endif
+          if mega_source == blank or mega_source.products_count == 0
+            assign mega_source = collections.all
+          endif
+        -%}
+        {%- assign mega_limit = 12 -%}
+        {%- if fallback -%}{%- assign mega_limit = 0 -%}{%- endif -%}
+        {%- for product in mega_source.products limit: mega_limit -%}
+          <a class="mega-product" href="{{ product.url }}">
+            <div class="mega-product__media">
+              {%- if product.featured_image -%}
+                <img src="{{ product.featured_image | image_url: width: 360 }}" alt="{{ product.title | escape }}" width="178" height="118" loading="lazy">
+              {%- endif -%}
+            </div>
+            <span class="mega-product__price">{{ product.price | money }}</span>
+            <span class="mega-product__title">{{ product.title }}</span>
+          </a>
+        {%- endfor -%}
+      </div>
+      <a class="morph-editorial" href="{{ first_block.settings.editorial_link | default: first_href }}" data-mega-editorial>
+        <span class="morph-editorial__label" data-mega-editorial-label>{{ first_block.settings.editorial_label | default: 'Editorial' }}</span>
+        <span class="morph-editorial__title" data-mega-editorial-title>{{ first_block.settings.editorial_title | default: first_title }}</span>
+        <span class="morph-editorial__cta" data-mega-editorial-cta>{{ first_block.settings.editorial_cta | default: 'Explore →' }}</span>
+      </a>
+    </div>
+  </div>
+
+  {%- comment %} Mobile menu / drawer {% endcomment -%}
+  <div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
+    <div data-announce-slot data-announce-variant="mobile"></div>
+    {%- if enable_search -%}
+      <form class="search-field search-field--mobile" action="{{ routes.search_url }}" method="get" role="search">
+        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="4.25" stroke="currentColor" stroke-width="1.4"/><path d="M9.2 9.2L12 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input type="search" name="q" placeholder="{{ s.search_placeholder | default: 'Search' }}" aria-label="Search" autocomplete="off">
+        <input type="hidden" name="type" value="product">
+      </form>
+    {%- endif -%}
+    <nav class="mobile-nav__links" aria-label="Mobile primary">
+      {%- for link in mobile_menu.links -%}
+        {%- assign key = link.title | handleize -%}
+        {%- if key == 'shop-by-color' -%}{%- continue -%}{%- endif -%}
+        <a href="{{ link.url }}"{% if panel_key_list contains key %} data-mobile-dir="{{ key }}"{% endif %}{% if link.active %} class="is-active"{% endif %}>{% render 'nav-label', title: link.title %}</a>
+      {%- endfor -%}
+      {%- for link in s.mobile_extra_menu.links -%}
+        <a href="{{ link.url }}">{% render 'nav-label', title: link.title %}</a>
+      {%- endfor -%}
+      {%- if toolbar and toolbar.settings.show_menu_mobile -%}
+        {%- for link in toolbar.settings.secondary_linklist.links -%}
+          <a href="{{ link.url }}">{% render 'nav-label', title: link.title %}</a>
+        {%- endfor -%}
+      {%- endif -%}
+      {%- if enable_account and shop.customer_accounts_enabled -%}
+        <a href="{{ routes.account_url }}">{% if customer %}Account{% else %}Sign in{% endif %}</a>
+      {%- endif -%}
+      <a href="{{ routes.cart_url }}">Bag</a>
+    </nav>
+
+    {%- comment %} Featured strip: August promo tiles + the live theme's image / product / collection blocks {% endcomment -%}
+    {%- capture promos -%}
+      {%- for block in promo_blocks -%}
+        <a class="mobile-nav__promo" href="{{ block.settings.link | default: block.settings.collection.url | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>
+          {%- if block.settings.image -%}
+            <img src="{{ block.settings.image | image_url: width: 480 }}" alt="" loading="lazy" width="480" height="480">
+          {%- elsif block.settings.collection.featured_image -%}
+            <img src="{{ block.settings.collection.featured_image | image_url: width: 480 }}" alt="" loading="lazy" width="480" height="480">
+          {%- endif -%}
+          <span>{{ block.settings.label | default: block.settings.collection.title }}</span>
+        </a>
+      {%- endfor -%}
+      {%- for block in section.blocks -%}
+        {%- if block.settings.display == 'desktop' -%}{%- continue -%}{%- endif -%}
+        {%- case block.type -%}
+          {%- when 'image' -%}
+            {%- if block.settings.image != blank -%}
+              <a class="mobile-nav__promo" href="{{ block.settings.link | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>
+                <img src="{{ block.settings.image | image_url: width: 480 }}" alt="{{ block.settings.image.alt | escape }}" loading="lazy" width="480" height="480">
+                <span>{{ block.settings.title | default: block.settings.link_text }}</span>
+              </a>
+            {%- endif -%}
+          {%- when 'product' -%}
+            {%- assign promo_product = block.settings.product -%}
+            {%- if promo_product != blank -%}
+              <a class="mobile-nav__promo" href="{{ promo_product.url }}" {{ block.shopify_attributes }}>
+                {%- if promo_product.featured_image -%}
+                  <img src="{{ promo_product.featured_image | image_url: width: 480 }}" alt="" loading="lazy" width="480" height="480">
+                {%- endif -%}
+                <span>{{ promo_product.title }}</span>
+              </a>
+            {%- endif -%}
+          {%- when 'collection' -%}
+            {%- assign promo_collection = block.settings.collection -%}
+            {%- if promo_collection != blank -%}
+              <a class="mobile-nav__promo" href="{{ promo_collection.url }}" {{ block.shopify_attributes }}>
+                {%- if promo_collection.featured_image -%}
+                  <img src="{{ promo_collection.featured_image | image_url: width: 480 }}" alt="" loading="lazy" width="480" height="480">
+                {%- elsif promo_collection.products.first.featured_image -%}
+                  <img src="{{ promo_collection.products.first.featured_image | image_url: width: 480 }}" alt="" loading="lazy" width="480" height="480">
+                {%- endif -%}
+                <span>{{ promo_collection.title }}</span>
+              </a>
+            {%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if promos != blank %}
+      <div class="mobile-nav__promos" aria-label="Featured">{{ promos }}</div>
+    {%- endif %}
+
+    {%- if toolbar -%}
+      {%- assign ts = toolbar.settings -%}
+      {%- if ts.show_locale_mobile or ts.show_currency_mobile -%}
+        <div class="mobile-nav__extra{% unless ts.show_locale_mobile %} hide-locale{% endunless %}{% unless ts.show_currency_mobile %} hide-currency{% endunless %}">{{ selectors_html }}</div>
+      {%- endif -%}
+    {%- endif -%}
+    <button class="mobile-nav__more" type="button" data-sheet-open="footer-sheet">Info, help &amp; newsletter</button>
+  </div>
+</header>
+
+{%- comment %} Mega menu data for main.js {% endcomment -%}
+<script>
+  window.AugustMegaPanels = {
+    {%- assign emitted = 0 -%}
+    {%- for link in nav_menu.links -%}
+      {%- assign key = link.title | handleize -%}
+      {%- if key == 'shop-by-color' -%}{%- continue -%}{%- endif -%}
+      {%- assign position = forloop.index | append: '' -%}
+      {%- if panel_key_list contains key -%}
+        {%- liquid
+          assign ov = nil
+          for block in panel_blocks
+            assign block_key = block.settings.title | handleize
+            if block_key == key
+              assign ov = block
+            endif
+          endfor
+          assign image_block = nil
+          assign collection_block = nil
+          for block in section.blocks
+            if block.settings.position == position and block.settings.display != 'mobile'
+              if block.type == 'image'
+                if image_block == nil
+                  assign image_block = block
+                endif
+              endif
+              if block.type == 'collection'
+                if collection_block == nil
+                  assign collection_block = block
+                endif
+              endif
+            endif
+          endfor
+        -%}
+        {%- capture nav_label -%}{%- render 'nav-label', title: link.title -%}{%- endcapture -%}
+        {%- liquid
+          assign nav_label = nav_label | strip
+          assign all_label = ov.settings.all_label
+          if all_label == blank
+            assign lowered = nav_label | downcase
+            assign all_label = 'Shop all ' | append: lowered | append: ' →'
+          endif
+          assign all_href = ov.settings.all_link | default: link.url | default: routes.all_products_collection_url
+          assign panel_links = ov.settings.menu.links | default: link.links
+          assign has_columns = false
+          for child in link.links
+            if child.links.size > 0
+              assign has_columns = true
+            endif
+          endfor
+          assign tiles = ov.settings.products_collection
+          assign tiles_limit = 12
+          if collection_block and collection_block.settings.collection != blank
+            assign tiles = collection_block.settings.collection
+            if collection_block.settings.wide_element
+              assign tiles_limit = 12
+            else
+              assign tiles_limit = collection_block.settings.limit | default: 4 | times: 2 | at_most: 12
+            endif
+          endif
+          if tiles == blank and link.type == 'collection_link'
+            assign tiles = link.object
+          endif
+
+          assign ed_label = ov.settings.editorial_label | default: 'Editorial'
+          assign ed_title = ov.settings.editorial_title | default: nav_label
+          assign ed_cta = ov.settings.editorial_cta | default: 'Explore →'
+          assign ed_href = ov.settings.editorial_link | default: all_href
+          assign ed_image = ''
+          assign ed_overlay = 0
+          assign ed_overlay_color = '#000'
+          assign ed_ratio = 0
+          assign ed_title_color = ''
+          assign ed_button_style = ''
+          assign ed_button_color = ''
+          if image_block
+            assign ibs = image_block.settings
+            assign ed_ratio = ibs.wh_ratio
+            assign ed_title_color = ibs.title_color
+            assign ed_button_style = ibs.button_style
+            assign ed_button_color = ibs.button_color
+            assign ed_label = ''
+            assign ed_title = ibs.title | default: nav_label
+            assign ed_cta = ibs.link_text | default: 'Explore →'
+            assign ed_href = ibs.link | default: all_href
+            assign ed_overlay = ibs.overlay_opacity | divided_by: 100.0
+            assign ed_overlay_color = ibs.overlay_color
+            if ibs.image != blank
+              assign ed_image = ibs.image | image_url: width: 900
+            endif
+          endif
+        -%}
+        {%- if emitted > 0 %},{% endif -%}
+        {%- assign emitted = emitted | plus: 1 -%}
+        {{ key | json }}: {
+          label: {{ nav_label | json }},
+          all: {{ all_label | json }},
+          href: {{ all_href | json }},
+          directory: {{ ov.settings.directory | default: 'none' | json }},
+          links: [
+            {%- for child in panel_links -%}
+              { label: {{ child.title | json }}, href: {{ child.url | json }} }{% unless forloop.last %},{% endunless %}
+            {%- endfor -%}
+          ],
+          columns: [
+            {%- if has_columns -%}
+              {%- for child in link.links -%}
+                {%- assign col_image = '' -%}
+                {%- if s.show_collection_images and child.type == 'collection_link' and child.object.featured_image -%}
+                  {%- assign col_image = child.object.featured_image | image_url: width: 500 -%}
+                {%- endif -%}
+                { head: {{ child.title | json }}, href: {{ child.url | json }}, image: {{ col_image | json }}, items: [
+                  {%- for grandchild in child.links -%}
+                    { label: {{ grandchild.title | json }}, href: {{ grandchild.url | json }} }{% unless forloop.last %},{% endunless %}
+                  {%- endfor -%}
+                ] }{% unless forloop.last %},{% endunless %}
+              {%- endfor -%}
+            {%- endif -%}
+          ],
+          editorial: {
+            label: {{ ed_label | json }},
+            title: {{ ed_title | json }},
+            cta: {{ ed_cta | json }},
+            href: {{ ed_href | json }},
+            image: {{ ed_image | json }},
+            overlay: {{ ed_overlay | json }},
+            overlayColor: {{ ed_overlay_color | json }},
+            ratio: {{ ed_ratio | json }},
+            titleColor: {{ ed_title_color | json }},
+            buttonStyle: {{ ed_button_style | json }},
+            buttonColor: {{ ed_button_color | json }}
+          },
+          products: [
+            {%- assign tile_count = 0 -%}
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'product' and block.settings.position == position and block.settings.display != 'mobile' and block.settings.product != blank -%}
+                {%- if tile_count > 0 %},{% endif -%}
+                {%- render 'product-json-lite', product: block.settings.product -%}
+                {%- assign tile_count = tile_count | plus: 1 -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if fallback -%}{%- assign tiles_limit = 0 -%}{%- endif -%}
+            {%- for product in tiles.products limit: tiles_limit -%}
+              {%- if tile_count > 0 %},{% endif -%}
+              {%- render 'product-json-lite', product: product -%}
+              {%- assign tile_count = tile_count | plus: 1 -%}
+            {%- endfor -%}
+          ]
+        }
+      {%- endif -%}
+    {%- endfor -%}
+  };
+</script>

@@ -1,0 +1,761 @@
+{% comment %}
+  Popups (overlay group) — glass cards that slide in over the page.
+
+  Blocks
+    text        title, text, button · position left / right / center · delay
+    newsletter  email signup with a success message (discount code)
+    cookie      cookie consent — uses Shopify's customer privacy API; Accept
+                grants tracking consent, the card stays away once answered
+  Every block can target a page, a referrer path or a device, and remembers
+  when a visitor closed it. sections.js owns the behaviour.
+{% endcomment %}
+{%- for block in section.blocks -%}
+  {%- assign bs = block.settings -%}
+  {%- case block.type -%}
+    {%- when 'text' -%}
+      <aside class="sx-popup {{ bs.position | default: 'popup--left' }} {{ bs.bg }} {{ bs.text_color }}" data-popup="{{ block.id }}" data-trigger="{{ bs.trigger }}" {% render 'sx-target', s: bs %} role="dialog" aria-label="{{ bs.title | escape }}" {{ block.shopify_attributes }}>
+        <button class="sx-popup__close" type="button" aria-label="Close" data-popup-close>&times;</button>
+        <div class="sx-popup__body">
+          {%- if bs.title != blank -%}<h2 class="sx-popup__title">{{ bs.title }}</h2>{%- endif -%}
+          {%- if bs.text != blank -%}<div class="sx-popup__text sx-rte">{{ bs.text }}</div>{%- endif -%}
+        </div>
+        {%- if bs.link_text != blank -%}
+          <div class="sx-btns">{% render 'sx-button', label: bs.link_text, url: bs.link, color: bs.button_color, style: bs.button_style, size: 'btn--small' %}</div>
+        {%- endif -%}
+      </aside>
+
+    {%- when 'newsletter' -%}
+      {%- assign form_id = 'popup-' | append: block.id -%}
+      <aside class="sx-popup {{ bs.position | default: 'popup--right' }} {{ bs.bg }} {{ bs.text_color }}" data-popup="{{ block.id }}" data-trigger="{{ bs.trigger }}" {% render 'sx-target', s: bs %} role="dialog" aria-label="{{ bs.title | escape }}" {{ block.shopify_attributes }}>
+        <button class="sx-popup__close" type="button" aria-label="Close" data-popup-close>&times;</button>
+        <div class="sx-popup__body">
+          {%- if bs.title != blank -%}<h2 class="sx-popup__title">{{ bs.title }}</h2>{%- endif -%}
+          {%- form 'customer', id: form_id, class: 'sx-news' -%}
+            {%- if form.posted_successfully? -%}
+              <p class="sx-news__msg" role="status" data-popup-success>{{ bs.success }}</p>
+            {%- else -%}
+              {%- if bs.text != blank -%}<div class="sx-popup__text sx-rte">{{ bs.text }}</div>{%- endif -%}
+              <input type="hidden" name="contact[tags]" value="newsletter, popup">
+              <input type="email" name="contact[email]" placeholder="Email" aria-label="Email" autocomplete="email" required>
+              {%- render 'sx-button', label: 'Join', tag: 'button', type: 'submit', color: 'btn--neutral', style: 'btn', size: 'btn--small' -%}
+              {%- if form.errors -%}<p class="sx-news__msg sx-news__msg--error" role="alert">{{ form.errors | default_errors }}</p>{%- endif -%}
+            {%- endif -%}
+          {%- endform -%}
+        </div>
+      </aside>
+
+    {%- when 'cookie' -%}
+      {%- if bs.show_cookies_popup -%}
+        <aside class="sx-popup {{ bs.position | default: 'popup--bottom' }} {{ bs.bg }} {{ bs.text_color }}" data-popup="cookie" data-popup-cookie data-trigger="always" role="dialog" aria-label="{{ bs.text_title | escape }}" {{ block.shopify_attributes }}>
+          <div class="sx-popup__body">
+            {%- if bs.text_title != blank -%}<h2 class="sx-popup__title">{{ bs.text_title }}</h2>{%- endif -%}
+            {%- if bs.text_body != blank -%}<div class="sx-popup__text sx-rte">{{ bs.text_body }}</div>{%- endif -%}
+          </div>
+          <div class="sx-btns">
+            {%- render 'sx-button', label: bs.text_accept, tag: 'button', color: bs.button_color, style: bs.button_style, size: 'btn--small', attrs: 'data-cookie-accept' -%}
+            {%- if bs.text_learn != blank and bs.learn_url != blank -%}
+              {%- render 'sx-button', label: bs.text_learn, url: bs.learn_url, color: bs.button_color, style: 'btn-text-thick-line', size: 'btn--small' -%}
+            {%- endif -%}
+            <button class="sx-popup__decline" type="button" data-cookie-decline>Decline</button>
+          </div>
+        </aside>
+      {%- endif -%}
+  {%- endcase -%}
+{%- endfor -%}
+
+{% schema %}
+{
+  "name": "Popups",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Create popups by adding a block."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "name": "Text popup",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Text block"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Use this block to promote a sale or target a specific audience with the filters below.</p>"
+        },
+        {
+          "type": "header",
+          "content": "Colors"
+        },
+        {
+          "type": "select",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "text--neutral",
+          "options": [
+            {
+              "value": "text--neutral",
+              "label": "Normal text"
+            },
+            {
+              "value": "text--white",
+              "label": "White"
+            },
+            {
+              "value": "text--primary",
+              "label": "Primary accent"
+            },
+            {
+              "value": "text--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "text--black",
+              "label": "Black"
+            },
+            {
+              "value": "text--invert--primary",
+              "label": "Primary dark accent"
+            },
+            {
+              "value": "text--invert--secondary",
+              "label": "Secondary dark accent"
+            },
+            {
+              "value": "text--invert",
+              "label": "Inverted text color"
+            },
+            {
+              "value": "text--bright--primary",
+              "label": "Primary bright accent"
+            },
+            {
+              "value": "text--bright--secondary",
+              "label": "Secondary bright accent"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "bg",
+          "label": "Background color",
+          "default": "palette--light bg--neutral",
+          "options": [
+            {
+              "value": "palette--light bg--neutral",
+              "label": "Default"
+            },
+            {
+              "value": "palette--light bg--accent",
+              "label": "Light"
+            },
+            {
+              "value": "palette--dark bg--invert",
+              "label": "Dark"
+            },
+            {
+              "value": "palette--dark bg--invert--accent",
+              "label": "Dark accent"
+            },
+            {
+              "value": "palette--bright bg--bright",
+              "label": "Bright"
+            },
+            {
+              "value": "palette--bright bg--bright--accent",
+              "label": "Bright accent"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Button"
+        },
+        {
+          "type": "text",
+          "id": "link_text",
+          "label": "Text",
+          "default": "Learn more"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "button_color",
+          "label": "Color",
+          "default": "btn--neutral",
+          "options": [
+            {
+              "value": "btn--primary",
+              "label": "Bright accent"
+            },
+            {
+              "value": "btn--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "btn--neutral",
+              "label": "Text color"
+            },
+            {
+              "value": "btn--black",
+              "label": "Black"
+            },
+            {
+              "value": "btn--white",
+              "label": "White"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "btn--soft",
+          "options": [
+            {
+              "value": "btn-text-thick-line",
+              "label": "Capitalized text"
+            },
+            {
+              "value": "btn",
+              "label": "Solid button"
+            },
+            {
+              "value": "btn--soft",
+              "label": "Soft button"
+            },
+            {
+              "value": "btn--outline",
+              "label": "Outlined button"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Popup behavior"
+        },
+        {
+          "type": "select",
+          "id": "position",
+          "label": "Position",
+          "options": [
+            {
+              "value": "popup--left",
+              "label": "Left"
+            },
+            {
+              "value": "popup--right",
+              "label": "Right"
+            },
+            {
+              "value": "popup--center",
+              "label": "Center"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "trigger",
+          "label": "Delay appearance",
+          "default": "always",
+          "options": [
+            {
+              "value": "always",
+              "label": "Show immediately"
+            },
+            {
+              "value": "delayed",
+              "label": "Show 10 seconds after page load"
+            },
+            {
+              "value": "bottom",
+              "label": "Show after user scrolls to page bottom"
+            },
+            {
+              "value": "idle",
+              "label": "Show after user has been idle for 1 minute"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Target page"
+        },
+        {
+          "id": "target_url_enabled",
+          "type": "checkbox",
+          "label": "Limit to specific page"
+        },
+        {
+          "id": "target_url",
+          "type": "url",
+          "label": "Targeted page"
+        },
+        {
+          "type": "header",
+          "content": "Target referrer"
+        },
+        {
+          "id": "target_referrer_enabled",
+          "type": "checkbox",
+          "label": "Limit to specific referrer path"
+        },
+        {
+          "id": "target_referrer",
+          "type": "text",
+          "label": "Targeted referrer"
+        },
+        {
+          "type": "header",
+          "content": "Target device"
+        },
+        {
+          "id": "target_device_enabled",
+          "type": "checkbox",
+          "label": "Limit to desktop or mobile"
+        },
+        {
+          "type": "select",
+          "id": "target_device",
+          "label": "Device ",
+          "default": "mobile",
+          "options": [
+            {
+              "value": "mobile",
+              "label": "Only show on mobile"
+            },
+            {
+              "value": "desktop",
+              "label": "Only show on desktop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter popup",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Join the club"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Enter your email to save 10% on your next order</p>"
+        },
+        {
+          "type": "textarea",
+          "id": "success",
+          "label": "Success message",
+          "default": "Success! Use code CLUB10 to save 10%",
+          "info": "Include your discount code and a message to be displayed."
+        },
+        {
+          "type": "header",
+          "content": "Colors"
+        },
+        {
+          "type": "select",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "text--neutral",
+          "options": [
+            {
+              "value": "text--neutral",
+              "label": "Normal text"
+            },
+            {
+              "value": "text--white",
+              "label": "White"
+            },
+            {
+              "value": "text--primary",
+              "label": "Primary accent"
+            },
+            {
+              "value": "text--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "text--black",
+              "label": "Black"
+            },
+            {
+              "value": "text--invert--primary",
+              "label": "Primary dark accent"
+            },
+            {
+              "value": "text--invert--secondary",
+              "label": "Secondary dark accent"
+            },
+            {
+              "value": "text--invert",
+              "label": "Inverted text color"
+            },
+            {
+              "value": "text--bright--primary",
+              "label": "Primary bright accent"
+            },
+            {
+              "value": "text--bright--secondary",
+              "label": "Secondary bright accent"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "bg",
+          "label": "Background color",
+          "default": "palette--light bg--neutral",
+          "options": [
+            {
+              "value": "palette--light bg--neutral",
+              "label": "Default"
+            },
+            {
+              "value": "palette--light bg--accent",
+              "label": "Light"
+            },
+            {
+              "value": "palette--dark bg--invert",
+              "label": "Dark"
+            },
+            {
+              "value": "palette--dark bg--invert--accent",
+              "label": "Dark accent"
+            },
+            {
+              "value": "palette--bright bg--bright",
+              "label": "Bright"
+            },
+            {
+              "value": "palette--bright bg--bright--accent",
+              "label": "Bright accent"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Popup behavior"
+        },
+        {
+          "type": "select",
+          "id": "position",
+          "label": "Position",
+          "default": "popup--right",
+          "options": [
+            {
+              "value": "popup--left",
+              "label": "Left"
+            },
+            {
+              "value": "popup--right",
+              "label": "Right"
+            },
+            {
+              "value": "popup--center",
+              "label": "Center"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "trigger",
+          "label": "Delay appearance",
+          "default": "always",
+          "options": [
+            {
+              "value": "always",
+              "label": "Show immediately"
+            },
+            {
+              "value": "delayed",
+              "label": "Show 10 seconds after page load"
+            },
+            {
+              "value": "bottom",
+              "label": "Show after user scrolls to page bottom"
+            },
+            {
+              "value": "idle",
+              "label": "Show after user has been idle for 1 minute"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Target page"
+        },
+        {
+          "id": "target_url_enabled",
+          "type": "checkbox",
+          "label": "Limit to specific page"
+        },
+        {
+          "id": "target_url",
+          "type": "url",
+          "label": "Targeted page"
+        },
+        {
+          "type": "header",
+          "content": "Target referrer"
+        },
+        {
+          "id": "target_referrer_enabled",
+          "type": "checkbox",
+          "label": "Limit to specific referrer path"
+        },
+        {
+          "id": "target_referrer",
+          "type": "text",
+          "label": "Targeted referrer"
+        },
+        {
+          "type": "header",
+          "content": "Target device"
+        },
+        {
+          "id": "target_device_enabled",
+          "type": "checkbox",
+          "label": "Limit to desktop or mobile"
+        },
+        {
+          "type": "select",
+          "id": "target_device",
+          "label": "Device ",
+          "default": "mobile",
+          "options": [
+            {
+              "value": "mobile",
+              "label": "Only show on mobile"
+            },
+            {
+              "value": "desktop",
+              "label": "Only show on desktop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "cookie",
+      "name": "Cookie consent popup",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_cookies_popup",
+          "label": "Enable cookie tracking popup",
+          "info": "This feature uses the Shopify [consent tracking API](https://help.shopify.com/en/manual/your-account/privacy/cookies) and will not show in all regions.  Customer privacy tracking limits must be enabled in your [online store settings](/admin/online_store/preferences).  [Learn More](https://groupthought.com/link/pipeline/docs/cookies)",
+          "default": true
+        },
+        {
+          "id": "text_title",
+          "type": "text",
+          "label": "Title",
+          "default": "Are Cookies OK?"
+        },
+        {
+          "id": "text_body",
+          "type": "richtext",
+          "label": "Text",
+          "default": "<p>We use cookies to improve your browsing experience</p>"
+        },
+        {
+          "id": "text_accept",
+          "type": "text",
+          "label": "Accept button",
+          "default": "Accept"
+        },
+        {
+          "id": "text_learn",
+          "type": "text",
+          "label": "Learn more button",
+          "default": "Learn More"
+        },
+        {
+          "id": "learn_url",
+          "type": "url",
+          "label": "Learn more link"
+        },
+        {
+          "type": "header",
+          "content": "Colors"
+        },
+        {
+          "type": "select",
+          "id": "text_color",
+          "label": "Text color",
+          "default": "text--neutral",
+          "options": [
+            {
+              "value": "text--neutral",
+              "label": "Normal text"
+            },
+            {
+              "value": "text--white",
+              "label": "White"
+            },
+            {
+              "value": "text--primary",
+              "label": "Primary accent"
+            },
+            {
+              "value": "text--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "text--black",
+              "label": "Black"
+            },
+            {
+              "value": "text--invert--primary",
+              "label": "Primary dark accent"
+            },
+            {
+              "value": "text--invert--secondary",
+              "label": "Secondary dark accent"
+            },
+            {
+              "value": "text--invert",
+              "label": "Inverted text color"
+            },
+            {
+              "value": "text--bright--primary",
+              "label": "Primary bright accent"
+            },
+            {
+              "value": "text--bright--secondary",
+              "label": "Secondary bright accent"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_color",
+          "label": "Button color",
+          "default": "btn--neutral",
+          "options": [
+            {
+              "value": "btn--primary",
+              "label": "Bright accent"
+            },
+            {
+              "value": "btn--secondary",
+              "label": "Secondary accent"
+            },
+            {
+              "value": "btn--neutral",
+              "label": "Text color"
+            },
+            {
+              "value": "btn--black",
+              "label": "Black"
+            },
+            {
+              "value": "btn--white",
+              "label": "White"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "default": "btn--soft",
+          "options": [
+            {
+              "value": "btn-text-thick-line",
+              "label": "Capitalized text"
+            },
+            {
+              "value": "btn",
+              "label": "Solid button"
+            },
+            {
+              "value": "btn--soft",
+              "label": "Soft button"
+            },
+            {
+              "value": "btn--outline",
+              "label": "Outlined button"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "bg",
+          "label": "Background color",
+          "default": "palette--light bg--neutral",
+          "options": [
+            {
+              "value": "palette--light bg--neutral",
+              "label": "Default"
+            },
+            {
+              "value": "palette--light bg--accent",
+              "label": "Light"
+            },
+            {
+              "value": "palette--dark bg--invert",
+              "label": "Dark"
+            },
+            {
+              "value": "palette--dark bg--invert--accent",
+              "label": "Dark accent"
+            },
+            {
+              "value": "palette--bright bg--bright",
+              "label": "Bright"
+            },
+            {
+              "value": "palette--bright bg--bright--accent",
+              "label": "Bright accent"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "position",
+          "label": "Position",
+          "default": "popup--bottom",
+          "options": [
+            {
+              "value": "popup--left",
+              "label": "Left"
+            },
+            {
+              "value": "popup--right",
+              "label": "Right"
+            },
+            {
+              "value": "popup--bottom",
+              "label": "Bottom"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "enabled_on": {
+    "groups": [
+      "aside"
+    ]
+  }
+}
+{% endschema %}

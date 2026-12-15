@@ -1,9 +1,74 @@
 {
   "sections": {
+    "hero": {
+      "type": "collection-hero",
+      "settings": {
+        "text_align": "align--middle-left",
+        "show_title": false,
+        "show_title_below": true,
+        "show_description": true,
+        "show_description_below": false,
+        "color_bg": "palette--light bg--neutral",
+        "show_image": false,
+        "bg_position": "center-center",
+        "image_height": "use_screen_one_third",
+        "overlay_opacity": 20,
+        "overlay_color": "#000000",
+        "enable_overlay_text": false,
+        "text_color": "text--white",
+        "width": "wrapper--none",
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "width_text": "wrapper--none",
+        "padding_top_text": 0,
+        "padding_bottom_text": 0
+      }
+    },
     "main": {
-      "type": "main-collection",
-      "settings": {}
+      "type": "collection",
+      "settings": {
+        "product_limit": 16,
+        "grid_large": 4,
+        "grid_mobile": "2",
+        "enable_layout_toggle": true,
+        "color_bg": "palette--light bg--neutral",
+        "collection_sorting": false,
+        "hide_sidebar": false,
+        "collapse_filters": false,
+        "show_products_count": false,
+        "width": "wrapper--none",
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    },
+    "subcollections": {
+      "type": "collection-sub",
+      "disabled": true,
+      "settings": {
+        "subcollections": [
+          "19-69",
+          "clearance",
+          "a-p-c"
+        ],
+        "limit": 6,
+        "color_bg": "palette--light bg--neutral",
+        "text_color": "text--white",
+        "text_align": "align--middle-center",
+        "select_image": "product",
+        "bg_position": "center-center",
+        "wh_ratio": 1.1,
+        "overlay_opacity": 20,
+        "overlay_color": "#000000",
+        "grid_mobile": 1.5,
+        "width": "wrapper",
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
     }
   },
-  "order": ["main"]
+  "order": [
+    "hero",
+    "main",
+    "subcollections"
+  ]
 }

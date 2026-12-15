@@ -1,9 +1,90 @@
 {
   "sections": {
+    "feature": {
+      "type": "section-custom-content",
+      "blocks": {
+        "image": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/AUGUST_AUX_060_SC_COVER_c6314a5d-b988-4242-bc85-9cb0c15feedf.png",
+            "overlay_opacity": 15,
+            "overlay_color": "#000000",
+            "enable_overlay_text": false,
+            "kicker": "",
+            "title": "AUGUST AUX :: 060",
+            "richtext": "",
+            "text_align": "align--middle-center",
+            "text_color": "text--white",
+            "link_text": "",
+            "link": "shopify://blogs/august-aux/august-aux-060-tr-909-g-house-tribute-mix-by-samuel-wallner-house",
+            "button_color": "btn--white",
+            "button_style": "btn"
+          }
+        },
+        "article": {
+          "type": "article",
+          "settings": {
+            "article": "august-aux/august-aux-060-tr-909-g-house-tribute-mix-by-samuel-wallner-house",
+            "show_tag": false,
+            "show_date": false,
+            "font_size": 5,
+            "show_excerpt": false,
+            "align_text": "text-left",
+            "placement_text": "middle",
+            "show_author_name": false,
+            "show_author_image": false,
+            "button_text": "Read more",
+            "button_color": "btn--neutral",
+            "button_style": "btn-text-thick-line",
+            "text_color": "text--neutral",
+            "bg_color": "#f7f7f7"
+          }
+        }
+      },
+      "block_order": [
+        "image",
+        "article"
+      ],
+      "disabled": true,
+      "settings": {
+        "height": "use_screen_one_half",
+        "brick_gutter": 0,
+        "borders": false,
+        "bg_color": "",
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
     "main": {
-      "type": "main-blog",
-      "settings": {}
+      "type": "blog",
+      "settings": {
+        "heading": "",
+        "show_heading": true,
+        "tag_label": "",
+        "tags": false,
+        "text_align": "text-left",
+        "post_grid": 3,
+        "rows": 3,
+        "wh_ratio": 1,
+        "show_author": false,
+        "show_tags": false,
+        "show_date": false,
+        "show_preview": false,
+        "show_link": false,
+        "overlay_opacity": 30,
+        "overlay_color": "#000000",
+        "enable_overlay_text": false,
+        "image_height": "use_screen_one_half",
+        "text_color": "text--white",
+        "width": "wrapper",
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
     }
   },
-  "order": ["main"]
+  "order": [
+    "feature",
+    "main"
+  ]
 }

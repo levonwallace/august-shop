@@ -1,0 +1,176 @@
+{% comment %}
+  Search results. Markup + control notes: snippets/sx-search.liquid
+{% endcomment %}
+{% render 'sx-search', section: section %}
+
+{% schema %}
+{
+  "name": "Search",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Search"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_filters",
+      "default": true,
+      "label": "Show product filters"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_products_count",
+      "label": "Show products count",
+      "info": "Product count will be shown when filters are active",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "pagination_count",
+      "min": 3,
+      "max": 50,
+      "step": 1,
+      "label": "Results per page",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "August — Copy"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading (screen readers)",
+      "default": "Search"
+    },
+    {
+      "type": "text",
+      "id": "idle_text",
+      "label": "Intro before searching",
+      "default": "Search the shop — brands, products, mixes"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Placeholder",
+      "default": "Search"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "No results",
+      "default": "Nothing matches — try another search or clear a filter."
+    },
+    {
+      "type": "header",
+      "content": "August — Filter & sort sheet",
+      "info": "Quick filters that refine the products on the page. The live \"Filters\" block (Search & Discovery filters) appears above them in the same sheet."
+    },
+    {
+      "type": "text",
+      "id": "filter_label",
+      "label": "Filter button",
+      "default": "Filter & sort"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_brands",
+      "label": "Brand chips",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dept",
+      "label": "Department (Men / Women)",
+      "default": true,
+      "info": "Products need dept:men / dept:women tags."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cats",
+      "label": "Category chips",
+      "default": true,
+      "info": "Uses cat:shoes / cat:apparel / cat:accessories / cat:objects tags, else product type."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Price bands",
+      "default": true
+    },
+    {
+      "type": "number",
+      "id": "price_band_1",
+      "label": "Price band 1 ($)",
+      "default": 50
+    },
+    {
+      "type": "number",
+      "id": "price_band_2",
+      "label": "Price band 2 ($)",
+      "default": 100
+    },
+    {
+      "type": "number",
+      "id": "price_band_3",
+      "label": "Price band 3 ($)",
+      "default": 150
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sale",
+      "label": "Sale toggle",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "class": "shopify-section-plp"
+}
+{% endschema %}

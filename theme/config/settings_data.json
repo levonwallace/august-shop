@@ -1,27 +1,107 @@
 {
   "current": {
-    "color_ink": "#0f0f0f",
-    "color_page": "#ffffff",
+    "color_announcement_bg": "#ffffff",
+    "color_announcement_text": "#0f0f0f",
+    "color_header_bg": "#ffffff",
+    "color_header_text": "#0f0f0f",
+    "color_nav_border": "#0f0f0f",
+    "color_highlight_link": "#b62516",
+    "color_body_bg": "#ffffff",
+    "color_body_text": "#0f0f0f",
+    "color_primary": "#e4984f",
+    "color_secondary": "#567e73",
+    "color_bg_light": "#f6f4ef",
+    "color_bg_inverse": "#242426",
+    "color_text_inverse": "#fefefe",
+    "color_primary_inverse": "#e4984f",
+    "color_secondary_inverse": "#dff3fd",
+    "color_bg_accent_inverse": "#142b26",
+    "color_bg_bright": "#e7caac",
+    "color_text_bright": "#616161",
+    "color_primary_bright": "#ff4b00",
+    "color_secondary_bright": "#3f9f85",
+    "color_bg_accent_bright": "#ff4b00",
+    "color_footer_bg": "#ffffff",
+    "color_footer_text": "#0f0f0f",
+    "color_sub_footer_bg": "#ffffff",
+    "color_sub_footer_text": "#6b6b66",
+    "font_heading_family": "helvetica_n4",
+    "font_body_family": "helvetica_n4",
+    "font_accent_family": "helvetica_n4",
+    "type_nav_font": "body_normal",
+    "type_button_font": "body_normal",
+    "type_kicker_font": "accent_bold",
+    "font_uppercase_spacing": 100,
+    "font_heading_uppercase": false,
+    "font_body_uppercase": false,
+    "type_nav_uppercase": false,
+    "font_accent_size": 100,
+    "layout_site_width": 1200,
+    "layout_gutter": 20,
+    "layout_outer": 32,
+    "button_radius": 30,
+    "animations_scroll_enable": true,
+    "predictive_search_enabled": true,
+    "collection_text_alignment": "text-left",
+    "product_grid_image": "crop",
+    "product_card_wh_ratio": 0.9,
+    "product_background_grey": false,
+    "swatches_enable": true,
+    "quickview_enable": true,
+    "instant_add_enable": true,
+    "swatches_squares": true,
+    "swatches_collection_enable": true,
+    "badge_sale_discount": false,
+    "badge_sale_type": "percentage",
+    "variant_form": "button",
+    "cart_style": "drawer",
+    "cart_vendor_enable": false,
+    "cart_notes_enable": false,
+    "cart_custom_message_enable": true,
+    "cart_custom_message_text": "<p>PROMOTIONS, FREE SHIPPING PROGRESS, AND ELIGIBLE GIFTS APPEAR HERE BEFORE CHECKOUT. SALE ITEMS ARE FINAL SALE. NO RETURNS.</p>",
+    "cart_show_additional_buttons": false,
+    "social_twitter_link": "https://twitter.com/_AugustShop",
+    "social_facebook_link": "https://www.facebook.com/August-Shop-703151799896118/",
+    "social_instagram_link": "https://www.instagram.com/_augustshop/",
+    "social_vimeo_link": "https://vimeo.com/user81625463",
+    "favicon": "shopify://shop_images/A_ICON_32x32_44778c5e-a5b4-4f0f-b71b-ff0710a84135.jpg",
+    "font_accent_uppercase": true,
+    "type_button_uppercase": false,
+    "type_kicker_uppercase": true,
+    "font_heading_size": 100,
+    "font_body_size": 100,
+    "color_badge": "#0f0f0f",
+    "color_badge_text": "#ffffff",
+    "home_layout": "stack",
     "color_muted": "#6b6b66",
     "color_link": "#2b55a8",
     "color_verdigris": "#24382d",
-    "color_madder": "#a8432e",
     "color_verdigris_soft": "#4a6f5e",
+    "color_madder": "#a8432e",
     "color_cognac": "#b0703a",
     "color_ochre": "#d9a326",
     "color_dot": "#4fbf7a",
-    "font_stack": "",
     "ui_scale": 75,
     "radius_card": 6,
     "radius_chrome": 8,
-    "announce_enable": true,
-    "announce_text": "Free shipping on orders $225+",
-    "store_name": "August",
+    "everything_collection": "all",
+    "new_collection": "new-arrivals",
+    "sale_collection": "sale",
+    "footwear_collection": "footwear",
+    "apparel_collection": "apparel",
+    "accessories_collection": "accessories",
+    "objects_collection": "objects",
+    "aux_blog": "august-aux",
+    "events_blog": "events",
+    "inn_blog": "august-inn",
+    "soundcloud_map": "078=1982757851\n077=1963030907\n076=1942371275",
+    "store_name": "August Shop",
     "store_address": "414 State St, Madison, WI 53703",
     "store_hours": "Mon–Sat 12–7 · Sun 12–5",
+    "store_map_url": "https://maps.google.com/?q=414+State+St,+Madison,+WI+53703",
     "store_lat": "43.07492",
     "store_lng": "-89.38755",
-    "offer_enable": true,
+    "offer_enable": false,
     "offer_eyebrow": "Join the club",
     "offer_heading": "10% off",
     "offer_lede": "Join to get special offers, free giveaways, and exclusive drops.",
@@ -29,28 +109,160 @@
     "offer_success": "Success! Use code CLUB10 to save 10%.",
     "offer_fine": "One use · new subscribers",
     "offer_delay": 1500,
-    "aux_blog": "august-aux",
-    "events_blog": "events",
-    "inn_page": "",
-    "sale_collection": "sale",
-    "new_collection": "new-arrivals",
-    "favicon": "shopify://shop_images/A_ICON_32x32_44778c5e-a5b4-4f0f-b71b-ff0710a84135.jpg",
     "og_image": "shopify://shop_images/AUGUST-logo_Friz_Quadrata_526a41c6-ee41-4ba4-ad76-f1a926d7296c.png",
-    "announce_link": "shopify://collections/sale",
-    "store_map_url": "https://maps.google.com/?q=414+State+St,+Madison,+WI+53703",
-    "everything_collection": "all",
-    "footwear_collection": "footwear",
-    "apparel_collection": "apparel",
-    "accessories_collection": "accessories",
-    "objects_collection": "objects",
-    "inn_blog": "august-inn",
-    "soundcloud_map": "078=1982757851\n077=1963030907\n076=1942371275",
-    "soundcloud_feed_url": "",
-    "social_instagram": "https://www.instagram.com/_augustshop/",
-    "social_facebook": "https://www.facebook.com/August-Shop-703151799896118/",
-    "social_twitter": "https://twitter.com/_AugustShop",
-    "social_vimeo": "https://vimeo.com/user81625463",
-    "social_soundcloud": "https://soundcloud.com/augustshop",
-    "card_sale_badge": true
+    "social_soundcloud_link": "https://soundcloud.com/augustshop",
+    "blocks": {
+      "11468047240823483236": {
+        "type": "shopify://apps/sezzle-widget/blocks/checkout-embed/f3a53793-e118-4764-a86b-a79bfedb0d5f",
+        "disabled": true,
+        "settings": {
+          "heading": "Sezzle Checkout Button",
+          "template": "Checkout with %%logo%%",
+          "mode": "light"
+        }
+      },
+      "855628211100114053": {
+        "type": "shopify://apps/klaviyo-email-marketing-sms/blocks/klaviyo-onsite-embed/2632fe16-c075-4321-a88b-50b567f42507",
+        "disabled": false,
+        "settings": {}
+      },
+      "4252583770683550135": {
+        "type": "shopify://apps/redo/blocks/redo_app_embed/c613644b-6df4-4d11-b336-43a5c06745a1",
+        "disabled": false,
+        "settings": {}
+      }
+    },
+    "sections": {
+      "marquee": {
+        "type": "marquee",
+        "settings": {
+          "text": "FREE SHIPPING ON ALL ORDERS ABOVE $225 !!",
+          "link": "",
+          "text_size": "text-lg",
+          "font": "heading",
+          "speed": 200,
+          "direction": "",
+          "color_scheme": "secondary",
+          "motion": "auto"
+        }
+      },
+      "header": {
+        "type": "header",
+        "settings": {
+          "header_style": "split",
+          "logo_max_limit": 120,
+          "logo_padding": 10,
+          "logo_text_size": 5,
+          "main_menu_linklist": "main-menu",
+          "mobile_menu_linklist": "",
+          "full_width": true,
+          "underline_current": false,
+          "enable_search": true,
+          "enable_account": true,
+          "use_icons": true,
+          "header_sticky": "sticky",
+          "transparent_home": false,
+          "transparent_collection": false,
+          "transparent_blog": false,
+          "transparent_article": false,
+          "transparent_page": false,
+          "transparent_text_color": "#242426",
+          "show_collection_images": false,
+          "collection_wh_ratio": 2.5,
+          "wordmark": "August Shop",
+          "menu_label": "Menu",
+          "search_placeholder": "Search"
+        },
+        "blocks": {
+          "new": {
+            "type": "mega_panel",
+            "settings": {
+              "title": "New Arrivals",
+              "directory": "none",
+              "products_collection": "new-arrivals",
+              "editorial_label": "Editorial",
+              "editorial_title": "New\narrivals",
+              "editorial_cta": "Explore →",
+              "editorial_link": "shopify://collections/new-arrivals"
+            }
+          },
+          "brands": {
+            "type": "mega_panel",
+            "settings": {
+              "title": "Brands",
+              "directory": "none",
+              "all_label": "View all brands →",
+              "all_link": "shopify://collections/all",
+              "products_collection": "stussy"
+            }
+          },
+          "categories": {
+            "type": "mega_panel",
+            "settings": {
+              "title": "Categories",
+              "directory": "none",
+              "all_label": "Shop everything →",
+              "all_link": "shopify://collections/all",
+              "products_collection": "footwear"
+            }
+          },
+          "sale": {
+            "type": "mega_panel",
+            "settings": {
+              "title": "Sale",
+              "directory": "none",
+              "products_collection": "sale",
+              "editorial_label": "Editorial",
+              "editorial_title": "Sale",
+              "editorial_cta": "Explore →",
+              "editorial_link": "shopify://collections/sale"
+            }
+          },
+          "promo_new": {
+            "type": "promo",
+            "settings": {
+              "label": "Stüssy",
+              "image": "shopify://shop_images/STUSSY_Q4_HOMEPAGE.jpg",
+              "collection": "stussy",
+              "link": "shopify://collections/stussy"
+            }
+          },
+          "promo_arc": {
+            "type": "promo",
+            "settings": {
+              "label": "Arc'teryx",
+              "image": "shopify://shop_images/MOBILE_HOMEPAGE.jpg",
+              "link": "shopify://collections/arcteryx"
+            }
+          },
+          "promo_aux": {
+            "type": "promo",
+            "settings": {
+              "label": "August AUX",
+              "image": "shopify://shop_images/soundcloud_cover_78_a7da4fcc-2384-4103-8718-55168b02a1ed.png",
+              "link": "shopify://blogs/august-aux"
+            }
+          },
+          "promo_inn": {
+            "type": "promo",
+            "settings": {
+              "label": "August Inn",
+              "image": "shopify://shop_images/2095_Wigwam_St-3.jpg",
+              "link": "shopify://blogs/august-inn"
+            }
+          }
+        },
+        "block_order": [
+          "new",
+          "brands",
+          "categories",
+          "sale",
+          "promo_new",
+          "promo_arc",
+          "promo_aux",
+          "promo_inn"
+        ]
+      }
+    }
   }
 }

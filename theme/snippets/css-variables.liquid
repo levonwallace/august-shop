@@ -1,13 +1,129 @@
 {% comment %}
-  Theme settings → CSS custom properties. Overrides css/tokens.css :root
-  at runtime so the editor's Colors / Chrome groups actually restyle the shop.
-  Only tokens with a setting are emitted; everything else keeps the prototype value.
+  Theme settings → CSS custom properties. Rendered after the stylesheets so
+  these values win over the prototype tokens (css/tokens.css) and the section
+  defaults (css/sections.css).
+
+  Color                 page / ink, header, footer, the three palettes,
+                        announcement bar, sale text, badges
+  Typography            heading / body / accent fonts (+ @font-face)
+  Typography - Advanced fonts and weights for navigation, buttons, kickers;
+                        uppercase spacing; size rebalance (the uppercase
+                        toggles are body classes, see layout/theme.liquid)
+  Layout                page width, column spacing, page spacing, button radius
+  Product card          photo aspect ratio
+  August — Brand        accents, UI scale, radii
 {% endcomment %}
+{%- liquid
+  assign heading_font = settings.font_heading_family
+  assign body_font = settings.font_body_family
+  assign accent_font = settings.font_accent_family
+  assign august_stack = '"Helvetica Neue", Helvetica, Arial, sans-serif'
+
+  assign heading_bold = heading_font | font_modify: 'weight', 'bolder'
+  assign body_bold = body_font | font_modify: 'weight', 'bolder'
+  assign body_italic = body_font | font_modify: 'style', 'italic'
+  assign accent_bold = accent_font | font_modify: 'weight', 'bolder'
+
+  if heading_font.family == 'Helvetica'
+    assign heading_stack = august_stack
+  else
+    assign heading_stack = heading_font.family | json | append: ', ' | append: heading_font.fallback_families
+  endif
+  if body_font.family == 'Helvetica'
+    assign body_stack = august_stack
+  else
+    assign body_stack = body_font.family | json | append: ', ' | append: body_font.fallback_families
+  endif
+  if accent_font.family == 'Helvetica'
+    assign accent_stack = august_stack
+  else
+    assign accent_stack = accent_font.family | json | append: ', ' | append: accent_font.fallback_families
+  endif
+
+  assign nav_type = settings.type_nav_font | split: '_'
+  assign button_type = settings.type_button_font | split: '_'
+  assign kicker_type = settings.type_kicker_font | split: '_'
+
+  assign card_ratio = settings.product_card_wh_ratio
+-%}
 {% style %}
+  {{ heading_font | font_face: font_display: 'swap' }}
+  {{ heading_bold | font_face: font_display: 'swap' }}
+  {{ body_font | font_face: font_display: 'swap' }}
+  {{ body_bold | font_face: font_display: 'swap' }}
+  {{ body_italic | font_face: font_display: 'swap' }}
+  {{ accent_font | font_face: font_display: 'swap' }}
+  {{ accent_bold | font_face: font_display: 'swap' }}
+
   :root {
-    --color-ink: {{ settings.color_ink }};
-    --color-page: {{ settings.color_page }};
-    --color-surface: {{ settings.color_page }};
+    /* Color — page */
+    --color-page: {{ settings.color_body_bg }};
+    --color-surface: {{ settings.color_body_bg }};
+    --color-page-plp: {{ settings.color_body_bg }};
+    --color-page-plp-end: {{ settings.color_body_bg }};
+    --color-ink: {{ settings.color_body_text }};
+    --color-sale: {{ settings.color_highlight_link }};
+
+    /* Color — chrome (glass tints of the header / footer colors) */
+    --color-island: {{ settings.color_header_bg | color_modify: 'alpha', 0.62 }};
+    --color-glass: {{ settings.color_header_bg | color_modify: 'alpha', 0.66 }};
+    --color-island-border: {{ settings.color_nav_border | color_modify: 'alpha', 0.06 }};
+    --header-ink: {{ settings.color_header_text }};
+    --footer-glass: {{ settings.color_footer_bg | color_modify: 'alpha', 0.62 }};
+    --footer-bg: {{ settings.color_footer_bg }};
+    --footer-ink: {{ settings.color_footer_text }};
+    --subfooter-bg: {{ settings.color_sub_footer_bg }};
+    --subfooter-ink: {{ settings.color_sub_footer_text }};
+    --announce-bg: {{ settings.color_announcement_bg }};
+    --announce-ink: {{ settings.color_announcement_text }};
+
+    /* Color — palettes */
+    --pal-light-bg: {{ settings.color_body_bg }};
+    --pal-light-text: {{ settings.color_body_text }};
+    --pal-light-primary: {{ settings.color_primary }};
+    --pal-light-secondary: {{ settings.color_secondary }};
+    --pal-light-accent: {{ settings.color_bg_light }};
+    --pal-dark-bg: {{ settings.color_bg_inverse }};
+    --pal-dark-text: {{ settings.color_text_inverse }};
+    --pal-dark-primary: {{ settings.color_primary_inverse }};
+    --pal-dark-secondary: {{ settings.color_secondary_inverse }};
+    --pal-dark-accent: {{ settings.color_bg_accent_inverse }};
+    --pal-bright-bg: {{ settings.color_bg_bright }};
+    --pal-bright-text: {{ settings.color_text_bright }};
+    --pal-bright-primary: {{ settings.color_primary_bright }};
+    --pal-bright-secondary: {{ settings.color_secondary_bright }};
+    --pal-bright-accent: {{ settings.color_bg_accent_bright }};
+
+    /* Product card */
+    --badge-bg: {{ settings.color_badge }};
+    --badge-ink: {{ settings.color_badge_text }};
+    {%- if card_ratio > 0 %}
+    --card-ratio: {{ card_ratio }};
+    {%- endif %}
+    --cycle-delay: {{ settings.cycle_images_hover_delay }}s;
+
+    /* Typography */
+    --font: {{ body_stack }};
+    --font-body: {{ body_stack }};
+    --font-heading: {{ heading_stack }};
+    --font-accent: {{ accent_stack }};
+    --font-body-weight: {{ body_font.weight }};
+    --font-heading-weight: {{ heading_font.weight }};
+    --font-accent-weight: {{ accent_font.weight }};
+    --font-nav: var(--font-{{ nav_type[0] }});
+    --font-btn: var(--font-{{ button_type[0] }});
+    --font-kicker: var(--font-{{ kicker_type[0] }});
+    --up-spacing: {{ settings.font_uppercase_spacing | divided_by: 1000.0 }}em;
+    --fs-scale-heading: {{ settings.font_heading_size | divided_by: 100.0 }};
+    --fs-scale-body: {{ settings.font_body_size | divided_by: 100.0 }};
+    --fs-scale-accent: {{ settings.font_accent_size | divided_by: 100.0 }};
+
+    /* Layout */
+    --sx-site-width: {{ settings.layout_site_width }}px;
+    --sx-gutter: {{ settings.layout_gutter }}px;
+    --sx-btn-radius: {{ settings.button_radius }}px;
+
+    /* August — Brand */
     --color-muted: {{ settings.color_muted }};
     --color-link: {{ settings.color_link }};
     --color-cobalt: {{ settings.color_link }};
@@ -21,8 +137,19 @@
     --ui-scale: {{ settings.ui_scale | default: 75 | divided_by: 100.0 }};
     --radius-card: {{ settings.radius_card }}px;
     --radius-chrome: {{ settings.radius_chrome }}px;
-    {%- if settings.font_stack != blank %}
-    --font: {{ settings.font_stack }};
-    {%- endif %}
+  }
+  @media (min-width: 901px) {
+    :root {
+      --sx-outer: {{ settings.layout_outer }}px;
+    }
+  }
+  @media (max-width: 900px) {
+    :root {
+      --sx-outer: {{ settings.layout_outer | divided_by: 2 | at_least: 12 }}px;
+      --sx-gutter: {{ settings.layout_gutter | at_most: 14 }}px;
+    }
+  }
+  html {
+    background: {{ settings.color_body_bg }};
   }
 {% endstyle %}

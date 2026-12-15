@@ -1,0 +1,2957 @@
+{% comment %}
+  Product page.
+
+  Section: gallery layout (stacked / two columns / mosaic / thumbnails left /
+  thumbnails below) · image width (wide / half) · image spacing · text
+  alignment · breadcrumbs · background · mobile gallery (carousel / slideshow /
+  thumbnails) · video looping · zoom · image description chip + icon · width ·
+  padding.
+
+  Blocks (drag to reorder, every one has its own spacing): title · vendor ·
+  price · variant options · quantity · form buttons · sizes and remaining ·
+  subscriptions · siblings · description (plain / tabs / accordions with five
+  extra sections) · upsell · complimentary products · sharing · local pickup ·
+  text · liquid · icon · image · spacer · app blocks. August extra: Ask
+  anything.
+
+  august-live.js (wirePdp) handles variant selection, the gallery, quantity
+  and Ajax add-to-bag with the confirmation sheet.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign variant = product.selected_or_first_available_variant
+  assign layout_bits = s.layout | split: '@'
+  assign thumbs_pos = layout_bits[0]
+  assign arrangement = layout_bits[1] | default: 'single'
+  assign gallery_mode = 'stack'
+  if arrangement == 'slides'
+    assign gallery_mode = 'slides'
+  endif
+  assign cutline = product.metafields.theme.cutline.value
+  assign preorder = false
+  if product.metafields.theme.preorder.value == true
+    assign preorder = true
+  endif
+  assign atb_label = s.atb_label | default: 'Add to bag'
+  if preorder
+    assign atb_label = s.preorder_label | default: 'Pre-order'
+  endif
+  assign soldout_label = s.soldout_label | default: 'Sold out'
+  assign sibs_handle = product.metafields.theme.siblings.value
+  assign add_cutline_property = false
+  if cutline != blank and sibs_handle != blank
+    assign title_down = product.title | downcase
+    assign cutline_down = cutline | downcase
+    unless title_down contains cutline_down
+      assign add_cutline_property = true
+    endunless
+  endif
+  assign active_media = variant.featured_media | default: product.featured_media
+  comment
+    Theme settings → Cart → Cart type. pop / drawer: stay on the page and
+    confirm in a sheet. page: add, then go to the bag. compatible: a plain form
+    post (for apps that need the standard cart flow).
+  endcomment
+  assign ajax_cart = true
+  if settings.cart_style == 'page' or settings.cart_style == 'compatible'
+    assign ajax_cart = false
+  endif
+  assign free_limit = settings.free_shipping_limit | times: 100
+  assign free_left = free_limit | minus: cart.total_price | at_least: 0
+  assign free_left_money = free_left | money_without_trailing_zeros
+  assign free_pct = 100
+  if free_limit > 0
+    assign free_pct = cart.total_price | times: 100 | divided_by: free_limit | at_most: 100
+  endif
+  assign extended = ''
+-%}
+
+<script>
+  window.AugustBootstrap.product = {
+    id: {{ product.id }},
+    handle: {{ product.handle | json }},
+    url: {{ product.url | json }},
+    sectionId: {{ section.id | json }},
+    title: {{ product.title | json }},
+    brand: {{ product.vendor | json }},
+    img: {% if product.featured_image %}{{ product.featured_image | image_url: width: 600 | json }}{% else %}""{% endif %},
+    options: {{ product.options | json }},
+    variants: [
+      {%- for v in product.variants -%}
+        { id: {{ v.id }}, title: {{ v.title | json }}, available: {{ v.available }}, price: {{ v.price | divided_by: 100.0 }}, compare: {{ v.compare_at_price | default: 0 | divided_by: 100.0 }}, options: {{ v.options | json }}, img: {% if v.featured_image %}{{ v.featured_image | image_url: width: 600 | json }}{% else %}null{% endif %}, mediaId: {{ v.featured_media.id | default: 0 | json }} }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  };
+</script>
+
+<div class="sx sx--top {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px" data-section-id="{{ section.id }}">
+  <div class="sx-w {{ s.width }}">
+    <section class="pdp-main{% if s.image_width == 'half' %} is-half{% endif %}" data-pdp>
+      <div
+        class="pdp-gallery pdp-gallery--{{ gallery_mode }} is-{{ arrangement }} mobile--{{ s.mobile_layout }}{% if s.zoom_enable %} is-zoomable{% endif %}"
+        data-pdp-gallery="{{ gallery_mode }}"
+        style="--img-gap: {{ s.image_spacing }}px"
+      >
+        <div class="pdp-gallery__track" data-pdp-track>
+          {%- for media in product.media -%}
+            <div class="pdp-gallery__cell{% if media.id == active_media.id %} is-active{% endif %}" data-media-id="{{ media.id }}" data-media-type="{{ media.media_type }}">
+              {%- case media.media_type -%}
+                {%- when 'image' -%}
+                  <img
+                    class="pdp-gallery__image"
+                    src="{{ media | image_url: width: 1200 }}"
+                    srcset="{{ media | image_url: width: 700 }} 700w, {{ media | image_url: width: 1200 }} 1200w, {{ media | image_url: width: 1800 }} 1800w"
+                    sizes="(min-width: 901px) {% if s.image_width == 'half' %}50vw{% else %}60vw{% endif %}, 100vw"
+                    alt="{{ media.alt | default: product.title | escape }}"
+                    width="{{ media.width }}"
+                    height="{{ media.height }}"
+                    {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                    {% if s.zoom_enable %}data-lightbox-src="{{ media | image_url: width: 2400 }}"{% endif %}
+                    {% if media.id == active_media.id %}data-pdp-image{% endif %}
+                  >
+                {%- when 'video' -%}
+                  {{ media | video_tag: controls: true, loop: s.enable_video_looping, playsinline: true, preload: 'metadata', image_size: '1200x', class: 'pdp-gallery__video' }}
+                {%- when 'external_video' -%}
+                  {{ media | external_video_url: loop: s.enable_video_looping | external_video_tag: class: 'pdp-gallery__video', loading: 'lazy' }}
+                {%- when 'model' -%}
+                  {{ media | model_viewer_tag: class: 'pdp-gallery__video', reveal: 'interaction', toggleable: true }}
+              {%- endcase -%}
+              {%- if s.alt_text_enable and media.alt != blank and media.alt != product.title -%}
+                <button class="pdp-gallery__alt" type="button" data-alt-toggle aria-label="Image description">
+                  {%- render 'sx-icon', name: s.alt_text_icon, size: 16 -%}
+                  <span>{{ media.alt | escape }}</span>
+                </button>
+              {%- endif -%}
+            </div>
+          {%- else -%}
+            <div class="pdp-gallery__cell is-active">{{ 'product-1' | placeholder_svg_tag: 'pdp-gallery__image' }}</div>
+          {%- endfor -%}
+        </div>
+        {%- if product.media.size > 1 -%}
+          <div class="pdp-thumbs{% if thumbs_pos == 'thumbnails-left' %} pdp-thumbs--left{% endif %}" aria-label="Product views" data-pdp-thumbs>
+            {%- for media in product.media -%}
+              <button type="button" class="pdp-thumbs__btn{% if media.id == active_media.id %} is-active{% endif %}" data-thumb-media="{{ media.id }}" aria-label="View {{ forloop.index }}">
+                <img src="{{ media.preview_image | image_url: width: 160 }}" alt="" loading="lazy" width="160" height="160">
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="glass-panel buy-box{% if s.align == 'center' %} text-center{% endif %}">
+        {%- if s.product_breadcrumbs -%}
+          <nav class="buy-box__crumbs" aria-label="Breadcrumb">
+            <a href="{{ routes.root_url }}">Home</a>
+            {%- if collection -%}<a href="{{ collection.url }}">{{ collection.title }}</a>{%- endif -%}
+            <span aria-current="page">{{ product.title }}</span>
+          </nav>
+        {%- endif -%}
+
+        {%- form 'product', product, class: 'buy-box__form', data-pdp-form: '', novalidate: 'novalidate' -%}
+          <input type="hidden" name="id" value="{{ variant.id }}" data-pdp-variant>
+          {%- comment -%} Same line-item properties the live theme writes, so orders look identical in admin. {%- endcomment -%}
+          {%- if preorder -%}<input type="hidden" name="properties[Sale type]" value="Pre-order">{%- endif -%}
+          {%- if add_cutline_property -%}<input type="hidden" name="properties[Color]" value="{{ cutline | escape }}">{%- endif -%}
+
+          {%- for block in section.blocks -%}
+            {%- assign bs = block.settings -%}
+            {%- case block.type -%}
+              {%- when '@app' -%}
+                <div class="buy-box__block buy-box__app" {{ block.shopify_attributes }}>{% render block %}</div>
+
+              {%- when 'title' -%}
+                <div class="buy-box__block buy-box__heading" style="--pb: {{ bs.padding_bottom }}px" {{ block.shopify_attributes }}>
+                  <h1 class="buy-box__title sx-fs sx-fs--tight" style="--fs: {{ bs.text_size }}">{{ product.title }}</h1>
+                  {%- if bs.product_show_cutline and cutline != blank -%}<div class="buy-box__cutline">{{ cutline }}</div>{%- endif -%}
+                  {%- if bs.show_rating and product.metafields.reviews.rating.value != blank -%}
+                    {%- assign rating = product.metafields.reviews.rating.value -%}
+                    <div class="buy-box__rating" role="img" aria-label="{{ rating.rating }} out of {{ rating.scale_max }} stars">
+                      <span aria-hidden="true">★ {{ rating.rating | round: 1 }}</span>
+                      {%- if bs.show_rating_count -%}<span>({{ product.metafields.reviews.rating_count }})</span>{%- endif -%}
+                    </div>
+                  {%- endif -%}
+                </div>
+
+              {%- when 'vendor' -%}
+                <div class="buy-box__block buy-box__brand" style="--pb: {{ bs.padding_bottom }}px" {{ block.shopify_attributes }}>
+                  {%- if bs.add_vendor_link -%}
+                    <a href="{{ product.vendor | url_for_vendor }}">{{ product.vendor }}</a>
+                  {%- else -%}
+                    {{ product.vendor }}
+                  {%- endif -%}
+                </div>
+
+              {%- when 'price' -%}
+                <div class="buy-box__block buy-box__price sx-fs{% if variant.compare_at_price > variant.price %} is-sale{% endif %}" style="--pb: {{ bs.padding_bottom }}px; --fs: {{ bs.price_size | plus: 2 }}" data-pdp-price {{ block.shopify_attributes }}>
+                  {%- if variant.compare_at_price > variant.price -%}<span class="price-was">{{ variant.compare_at_price | money }}</span> {% endif -%}
+                  {{- variant.price | money -}}
+                </div>
+
+              {%- when 'variant-selectors' -%}
+                {%- unless product.has_only_default_variant -%}
+                  <div class="buy-box__block buy-box__options" style="--pb: {{ bs.padding_bottom }}px; --opt-gap: {{ bs.option_space | default: 30 }}px" {{ block.shopify_attributes }}>
+                    {%- for option in product.options_with_values -%}
+                      {%- liquid
+                        assign as_select = false
+                        if settings.variant_form == 'dropdown'
+                          assign as_select = true
+                        elsif settings.variant_form == 'auto' and option.values.size > 12
+                          assign as_select = true
+                        endif
+                        assign option_down = option.name | downcase
+                        assign is_color = false
+                        if option_down contains 'color' or option_down contains 'colour'
+                          assign is_color = true
+                        endif
+                      -%}
+                      <div class="buy-box__option">
+                        <div class="buy-box__label">{{ option.name }}{% unless as_select %} <span data-option-current>{{ option.selected_value }}</span>{% endunless %}</div>
+                        {%- if as_select -%}
+                          <select data-option-index="{{ forloop.index0 }}" aria-label="{{ option.name | escape }}">
+                            {%- for value in option.values -%}
+                              <option value="{{ value | escape }}"{% if option.selected_value == value %} selected{% endif %}>{{ value }}</option>
+                            {%- endfor -%}
+                          </select>
+                        {%- else -%}
+                          <div class="size-selector{% if is_color and settings.swatches_enable %} size-selector--swatch{% if settings.swatches_squares %} is-square{% endif %}{% endif %}" data-option-index="{{ forloop.index0 }}" role="radiogroup" aria-label="{{ option.name | escape }}">
+                            {%- for value in option.values -%}
+                              {%- assign selected = false -%}
+                              {%- if option.selected_value == value -%}{%- assign selected = true -%}{%- endif -%}
+                              <button type="button" class="{% if selected %}is-active{% endif %}" role="radio" aria-checked="{{ selected }}" data-value="{{ value | escape }}"{% if is_color and settings.swatches_enable %} style="--swatch: {{ value | split: ' ' | last | handleize }}"{% endif %}>{{ value }}</button>
+                            {%- endfor -%}
+                          </div>
+                        {%- endif -%}
+                      </div>
+                    {%- endfor -%}
+                  </div>
+                {%- endunless -%}
+
+              {%- when 'quantity' -%}
+                {%- if bs.show_quantity -%}
+                  <div class="buy-box__block" style="--pb: {{ bs.padding_bottom }}px" {{ block.shopify_attributes }}>
+                    <div class="buy-box__label">Quantity</div>
+                    <div class="buy-box__qty" data-qty>
+                      <button type="button" data-qty-minus aria-label="Decrease quantity">−</button>
+                      <input type="number" name="quantity" value="1" min="1" inputmode="numeric" aria-label="Quantity" data-pdp-qty>
+                      <button type="button" data-qty-plus aria-label="Increase quantity">+</button>
+                    </div>
+                  </div>
+                {%- endif -%}
+
+              {%- when 'add-buttons' -%}
+                <div class="buy-box__block buy-box__buttons" style="--pb: {{ bs.padding_bottom }}px" {{ block.shopify_attributes }}>
+                  <button type="submit" class="btn btn--primary btn--block" {% if ajax_cart %}data-sheet-open="atb-sheet" {% endif %}data-pdp-atb data-label="{{ atb_label | escape }}" data-soldout="{{ soldout_label | escape }}"{% if preorder %} data-preorder="true"{% endif %}{% unless variant.available %} disabled{% endunless %}>
+                    {%- if variant.available -%}{{ atb_label }} — {{ variant.price | money }}{%- else -%}{{ soldout_label }}{%- endif -%}
+                  </button>
+                  {%- if bs.enable_payment_button and preorder == false -%}
+                    <div class="buy-box__dynamic" data-pdp-dynamic{% unless variant.available %} hidden{% endunless %}>{{ form | payment_button }}</div>
+                  {%- endif -%}
+                  {%- if s.note != blank -%}<p class="buy-box__note">{{ s.note }}</p>{%- endif -%}
+                </div>
+
+              {%- when 'size-remaining' -%}
+                <div class="buy-box__block buy-box__sizing" style="--pb: {{ bs.padding_bottom }}px" data-variant-refresh="remaining-{{ block.id }}" {{ block.shopify_attributes }}>
+                  {%- if bs.info_page != blank -%}
+                    <button type="button" class="buy-box__sizelink" data-page-modal="{{ bs.info_page.url }}" data-page-title="{{ bs.info_page.title | escape }}">{{ bs.info_page.title }}</button>
+                  {%- endif -%}
+                  {%- if bs.show_remaining and variant.available and variant.inventory_management == 'shopify' and variant.inventory_quantity > 0 -%}
+                    {%- if bs.show_remaining_style == 'always' or variant.inventory_quantity <= bs.countdown -%}
+                      <p class="buy-box__remaining">{% if variant.inventory_quantity == 1 %}Only 1 left{% elsif variant.inventory_quantity <= bs.countdown %}Only {{ variant.inventory_quantity }} left{% else %}{{ variant.inventory_quantity }} in stock{% endif %}</p>
+                    {%- endif -%}
+                  {%- endif -%}
+                </div>
+
+              {%- when 'subscription' -%}
+                {%- if bs.subscriptions_enable_selectors and product.selling_plan_groups.size > 0 -%}
+                  <div class="buy-box__block buy-box__sub" style="--pb: {{ bs.padding_bottom }}px" {{ block.shopify_attributes }}>
+                    <fieldset>
+                      <legend class="buy-box__label">Purchase options</legend>
+                      {%- unless product.requires_selling_plan -%}
+                        <label><input type="radio" name="selling_plan" value="" checked> One-time purchase</label>
+                      {%- endunless -%}
+                      {%- for group in product.selling_plan_groups -%}
+                        {%- for plan in group.selling_plans -%}
+                          <label><input type="radio" name="selling_plan" value="{{ plan.id }}"{% if product.requires_selling_plan and forloop.first and forloop.parentloop.first %} checked{% endif %}> {{ plan.name }}</label>
+                        {%- endfor -%}
+                      {%- endfor -%}
+                    </fieldset>
+                  </div>
+                {%- endif -%}
+
+              {%- when 'siblings' -%}
+                {%- liquid
+                  assign block_sibs = bs.siblings_collection | default: sibs_handle
+                  assign siblings = blank
+                  if block_sibs != blank
+                    assign siblings = collections[block_sibs].products
+                  endif
+                  assign block_cutline = bs.cutline | default: cutline
+                -%}
+                {%- if siblings != blank and siblings.size > 1 -%}
+                  <div class="buy-box__block buy-box__siblings" style="--pb: {{ bs.padding_bottom }}px" data-pdp-siblings {{ block.shopify_attributes }}>
+                    <div class="buy-box__label">{{ s.siblings_label | default: 'Color' }}{% if block_cutline != blank %} <span>{{ block_cutline }}</span>{% endif %}</div>
+                    <div class="sibling-row">
+                      {%- for sib in siblings limit: 24 -%}
+                        {%- assign sib_name = sib.metafields.theme.cutline.value | default: sib.title -%}
+                        <a class="sibling{% if sib.handle == product.handle %} is-current{% endif %}{% unless sib.available %} is-soldout{% endunless %}" href="{{ sib.url }}" title="{{ sib_name | escape }}"{% if sib.handle == product.handle %} aria-current="page"{% endif %}>
+                          {%- if sib.featured_image -%}
+                            <img src="{{ sib.featured_image | image_url: width: 88 }}" srcset="{{ sib.featured_image | image_url: width: 88 }} 1x, {{ sib.featured_image | image_url: width: 176 }} 2x" alt="{{ sib_name | escape }}" loading="lazy" width="44" height="44">
+                          {%- endif -%}
+                        </a>
+                      {%- endfor -%}
+                    </div>
+                  </div>
+                {%- endif -%}
+
+              {%- when 'description' -%}
+                {%- capture extended_block -%}
+                  {%- liquid
+                    assign tab_count = 0
+                    for i in (1..5)
+                      assign t_key = 'title_' | append: i
+                      assign c_key = 'raw_content_' | append: i
+                      if bs[t_key] != blank and bs[c_key] != blank
+                        assign tab_count = tab_count | plus: 1
+                      endif
+                    endfor
+                    assign has_desc = false
+                    if bs.enable_description and product.description != blank
+                      assign has_desc = true
+                    endif
+                  -%}
+                  {%- if bs.style == 'tabs' -%}
+                    {%- if has_desc or tab_count > 0 -%}
+                      <div class="white-panel tabs-card" data-tabs {{ block.shopify_attributes }}>
+                        <div class="tabs-card__seg">
+                          <div class="segmented segmented--block" data-segmented role="radiogroup" aria-label="Product information">
+                            {%- assign first_tab = true -%}
+                            {%- if has_desc -%}
+                              <button type="button" class="segmented__segment is-active" role="radio" aria-checked="true" data-tab="{{ block.id }}-d" data-value="{{ block.id }}-d">{% render 'sx-icon', name: bs.icon_description, size: 14 %}Description</button>
+                              {%- assign first_tab = false -%}
+                            {%- endif -%}
+                            {%- for i in (1..5) -%}
+                              {%- liquid
+                                assign t_key = 'title_' | append: i
+                                assign c_key = 'raw_content_' | append: i
+                                assign i_key = 'icon_name_' | append: i
+                              -%}
+                              {%- if bs[t_key] != blank and bs[c_key] != blank -%}
+                                <button type="button" class="segmented__segment{% if first_tab %} is-active{% endif %}" role="radio" aria-checked="{% if first_tab %}true{% else %}false{% endif %}" data-tab="{{ block.id }}-{{ i }}" data-value="{{ block.id }}-{{ i }}">{% render 'sx-icon', name: bs[i_key], size: 14 %}{{ bs[t_key] }}</button>
+                                {%- assign first_tab = false -%}
+                              {%- endif -%}
+                            {%- endfor -%}
+                          </div>
+                        </div>
+                        {%- assign first_tab = true -%}
+                        {%- if has_desc -%}
+                          <div class="tab-panel is-active sx-rte" data-panel="{{ block.id }}-d">{{ product.description }}</div>
+                          {%- assign first_tab = false -%}
+                        {%- endif -%}
+                        {%- for i in (1..5) -%}
+                          {%- liquid
+                            assign t_key = 'title_' | append: i
+                            assign c_key = 'raw_content_' | append: i
+                          -%}
+                          {%- if bs[t_key] != blank and bs[c_key] != blank -%}
+                            <div class="tab-panel{% if first_tab %} is-active{% endif %} sx-rte" data-panel="{{ block.id }}-{{ i }}">{{ bs[c_key] }}</div>
+                            {%- assign first_tab = false -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+                      </div>
+                    {%- endif -%}
+                  {%- else -%}
+                    {%- if has_desc -%}
+                      {%- if bs.style == 'accordions' -%}
+                        <div class="white-panel desc-card desc-card--acc" {{ block.shopify_attributes }}>
+                          <details class="sx-acc"{% if bs.description_expanded %} open{% endif %}>
+                            <summary><span class="sx-acc__summary">{% render 'sx-icon', name: bs.icon_description, size: 18 %}Description</span></summary>
+                            <div class="sx-acc__body sx-rte">{{ product.description }}</div>
+                          </details>
+                          {%- for i in (1..5) -%}
+                            {%- liquid
+                              assign t_key = 'title_' | append: i
+                              assign c_key = 'raw_content_' | append: i
+                              assign i_key = 'icon_name_' | append: i
+                            -%}
+                            {%- if bs[t_key] != blank and bs[c_key] != blank -%}
+                              <details class="sx-acc">
+                                <summary><span class="sx-acc__summary">{% render 'sx-icon', name: bs[i_key], size: 18 %}{{ bs[t_key] }}</span></summary>
+                                <div class="sx-acc__body sx-rte">{{ bs[c_key] }}</div>
+                              </details>
+                            {%- endif -%}
+                          {%- endfor -%}
+                        </div>
+                      {%- else -%}
+                        <div class="white-panel desc-card{% if bs.read_more %} is-collapsed{% endif %}" data-desc {{ block.shopify_attributes }}>
+                          <div class="desc-card__body sx-rte">{{ product.description }}</div>
+                          {%- if bs.read_more -%}<button type="button" class="desc-card__more" data-desc-more data-more="Read more" data-less="Read less">Read more</button>{%- endif -%}
+                        </div>
+                      {%- endif -%}
+                    {%- elsif tab_count > 0 -%}
+                      <div class="white-panel desc-card desc-card--acc" {{ block.shopify_attributes }}>
+                        {%- for i in (1..5) -%}
+                          {%- liquid
+                            assign t_key = 'title_' | append: i
+                            assign c_key = 'raw_content_' | append: i
+                            assign i_key = 'icon_name_' | append: i
+                          -%}
+                          {%- if bs[t_key] != blank and bs[c_key] != blank -%}
+                            <details class="sx-acc"{% if bs.style == 'none' %} open{% endif %}>
+                              <summary><span class="sx-acc__summary">{% render 'sx-icon', name: bs[i_key], size: 18 %}{{ bs[t_key] }}</span></summary>
+                              <div class="sx-acc__body sx-rte">{{ bs[c_key] }}</div>
+                            </details>
+                          {%- endif -%}
+                        {%- endfor -%}
+                      </div>
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endcapture -%}
+                {%- assign extended = extended | append: extended_block -%}
+
+              {%- when 'upsell' -%}
+                {%- liquid
+                  assign upsell_single = bs.product
+                  assign upsell_list = bs.upsell_product_list
+                  if bs.upsell_type == 'product_single' and upsell_single == blank
+                    assign upsell_single = product.metafields.theme.upsell.value
+                  endif
+                  if bs.upsell_type == 'product_grouping'
+                    if upsell_list == blank or upsell_list.count == 0
+                      assign upsell_list = product.metafields.theme.upsell_list.value
+                    endif
+                  endif
+                -%}
+                {%- capture upsell_rows -%}
+                  {%- if bs.upsell_type == 'product_single' -%}
+                    {%- if upsell_single != blank and upsell_single.id != product.id -%}{%- render 'sx-upsell-row', product: upsell_single -%}{%- endif -%}
+                  {%- elsif upsell_list != blank -%}
+                    {%- for item in upsell_list limit: bs.upsell_list_limit -%}
+                      {%- unless item.id == product.id -%}{%- render 'sx-upsell-row', product: item -%}{%- endunless -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                {%- endcapture -%}
+                {%- if upsell_rows != blank -%}
+                  <div class="buy-box__block buy-box__upsell" style="--pb: {{ bs.padding_bottom }}px" {{ block.shopify_attributes }}>
+                    {%- if bs.title != blank -%}<div class="buy-box__label">{{ bs.title }}</div>{%- endif -%}
+                    {{ upsell_rows }}
+                  </div>
+                {%- endif -%}
+
+              {%- when 'complimentary' -%}
+                <div class="buy-box__block buy-box__upsell" style="--pb: {{ bs.padding_bottom }}px" data-complementary data-url="{{ routes.product_recommendations_url }}?section_id=api-product-upsell&product_id={{ product.id }}&limit={{ bs.complimentary_list_limit }}&intent=complementary" hidden {{ block.shopify_attributes }}>
+                  {%- if bs.title != blank -%}<div class="buy-box__label">{{ bs.title }}</div>{%- endif -%}
+                  <div data-complementary-list></div>
+                </div>
+
+              {%- when 'sharing' -%}
+                <div class="buy-box__block buy-box__share {{ bs.target_device }}" style="--pb: {{ bs.padding_bottom }}px" {{ block.shopify_attributes }}>
+                  {%- render 'sx-share', label: bs.share_label, url: product.url, title: product.title, image: product.featured_image -%}
+                </div>
+
+              {%- when 'pickup' -%}
+                <div class="buy-box__block buy-box__pickup" style="--pb: {{ bs.padding_bottom }}px" data-variant-refresh="pickup-{{ block.id }}" {{ block.shopify_attributes }}>
+                  {%- assign pick_up = variant.store_availabilities | where: 'pick_up_enabled', true -%}
+                  {%- if pick_up.size > 0 -%}
+                    {%- assign closest = pick_up.first -%}
+                    {%- if closest.available -%}
+                      <span>Pickup available at <strong>{{ closest.location.name }}</strong></span>
+                      <small>{{ closest.pick_up_time }}</small>
+                    {%- else -%}
+                      <span>Pickup currently unavailable at <strong>{{ closest.location.name }}</strong></span>
+                    {%- endif -%}
+                  {%- endif -%}
+                </div>
+
+              {%- when 'text' -%}
+                {%- if bs.title != blank -%}
+                  <div class="buy-box__block buy-box__text sx-rte" style="--pb: {{ bs.padding_bottom }}px" {{ block.shopify_attributes }}>{{ bs.title }}</div>
+                {%- endif -%}
+
+              {%- when 'liquid' -%}
+                {%- if bs.custom_liquid != blank -%}
+                  <div class="buy-box__block buy-box__liquid" {{ block.shopify_attributes }}>{{ bs.custom_liquid }}</div>
+                {%- endif -%}
+
+              {%- when 'icon' -%}
+                <div class="buy-box__block buy-box__icon" style="--pb: {{ bs.padding_bottom }}px" {{ block.shopify_attributes }}>
+                  {%- render 'sx-icon', name: bs.icon_name, color: bs.icon_color, size: 22 -%}
+                  <div class="sx-rte">{{ bs.text }}</div>
+                </div>
+
+              {%- when 'image' -%}
+                {%- if bs.image != blank -%}
+                  <div class="buy-box__block buy-box__image {{ bs.alignment }}" style="--pb: {{ bs.padding_bottom }}px" {{ block.shopify_attributes }}>
+                    <img src="{{ bs.image | image_url: width: 1000 }}" alt="{{ bs.image.alt | escape }}" width="{{ bs.image.width }}" height="{{ bs.image.height }}" loading="lazy" style="width: {{ bs.image_max_limit }}px">
+                  </div>
+                {%- endif -%}
+
+              {%- when 'spacer' -%}
+                <div class="buy-box__spacer {{ bs.target_device }}{% if bs.show_line %} has-line{% endif %}" style="--pt: {{ bs.padding_top }}px; --pb: {{ bs.padding_bottom }}px" aria-hidden="true" {{ block.shopify_attributes }}></div>
+
+              {%- when 'ask_ai' -%}
+                <div class="buy-box__block ask-ai" {{ block.shopify_attributes }}>
+                  <input class="ask-ai__input" type="text" value="{{ bs.placeholder | escape }}" readonly aria-label="{{ bs.placeholder | escape }}">
+                  <div class="ask-ai__chips">
+                    {%- if bs.chip_1 != blank -%}<button type="button"><span class="spark">✦</span> {{ bs.chip_1 }}</button>{%- endif -%}
+                    {%- if bs.chip_2 != blank -%}<button type="button"><span class="spark">✦</span> {{ bs.chip_2 }}</button>{%- endif -%}
+                    {%- if bs.chip_3 != blank -%}<button type="button"><span class="spark">✦</span> {{ bs.chip_3 }}</button>{%- endif -%}
+                  </div>
+                  {%- if bs.legal != blank -%}<p class="ask-ai__legal">{{ bs.legal }}</p>{%- endif -%}
+                </div>
+            {%- endcase -%}
+          {%- endfor -%}
+        {%- endform -%}
+      </div>
+    </section>
+
+    {%- if extended != blank -%}
+      <section class="pdp-extended">{{ extended }}</section>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- comment %} Add-to-bag confirmation — august-live.js fills it after /cart/add.js {% endcomment -%}
+<div class="sheet" id="atb-sheet" data-sheet aria-labelledby="atb-sheet-title">
+  <div class="sheet__backdrop" data-sheet-close></div>
+  <div class="sheet__panel" data-sheet-panel>
+    <div class="sheet__grabber" aria-hidden="true"></div>
+    <header class="sheet__header">
+      <div>
+        <span class="sheet-confirm__badge">
+          <span class="sheet-confirm__badge-dot" aria-hidden="true"></span>
+          <span data-atb-badge>{{ s.atb_badge | default: 'Added to bag' }}</span>
+        </span>
+        <h2 class="sheet__title" id="atb-sheet-title" data-atb-heading>{{ s.atb_heading | default: 'Nice pick' }}</h2>
+      </div>
+      <button class="sheet__close" type="button" aria-label="Close" data-sheet-close>
+        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="sheet__body">
+      <div class="sheet-confirm">
+        <div class="sheet-confirm__thumb">{% if product.featured_image %}<img src="{{ product.featured_image | image_url: width: 240 }}" alt="" width="240" height="240">{% endif %}</div>
+        <div class="sheet-confirm__meta">
+          <p class="sheet-confirm__title">{{ product.title }}</p>
+          <p class="sheet-confirm__sub">{{ product.vendor }} &middot; {{ variant.title }} &middot; {{ variant.price | money }}</p>
+        </div>
+      </div>
+      <div class="cart-promo cart-promo--sheet" data-atb-promo>
+        <p class="cart-promo__eyebrow">Current offers</p>
+        <p class="cart-promo__text">Promotions and eligible gifts appear in your bag before checkout.</p>
+        <small>Items tagged `excluded-from-promotions` are skipped. Items tagged `free-gift` can run gift rules.</small>
+      </div>
+      {%- if settings.show_free_shipping_message and free_limit > 0 -%}
+        <div class="cart-free" data-atb-free data-limit="{{ free_limit }}" data-message="{{ settings.message | escape }}" data-done="You’ve unlocked free shipping" style="--pct: {{ free_pct }}%">
+          <span data-atb-free-text>{% if free_left > 0 %}{{ settings.message | escape | replace: '||amount||', free_left_money }}{% else %}You’ve unlocked free shipping{% endif %}</span>
+          <div class="cart-free__bar" aria-hidden="true"><span></span></div>
+        </div>
+      {%- endif -%}
+      <p class="sheet-confirm__error" data-atb-error hidden role="alert"></p>
+    </div>
+    <footer class="sheet__footer">
+      <div class="btn-row">
+        <button type="button" class="btn btn--ghost" data-sheet-close>{{ s.atb_continue | default: 'Continue shopping' }}</button>
+        <a class="btn btn--primary" href="{{ routes.cart_url }}">{{ s.atb_view_bag | default: 'View bag' }}</a>
+      </div>
+    </footer>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product page",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Desktop layout",
+      "default": "thumbnails-below@slides",
+      "options": [
+        {
+          "value": "none@single",
+          "label": "Stacked"
+        },
+        {
+          "value": "none@columns",
+          "label": "Grid"
+        },
+        {
+          "value": "none@mosaic",
+          "label": "Mosaic"
+        },
+        {
+          "value": "thumbnails-left@slides",
+          "label": "Showcase with vertical thumbnails"
+        },
+        {
+          "value": "thumbnails-below@slides",
+          "label": "Showcase with horizontal thumbnails"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "image_width",
+      "label": "Image width",
+      "default": "wide",
+      "options": [
+        {
+          "value": "wide",
+          "label": "Wide"
+        },
+        {
+          "value": "half",
+          "label": "Half"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "image_spacing",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "label": "Image spacing",
+      "default": 10
+    },
+    {
+      "type": "select",
+      "id": "align",
+      "label": "Text alignment",
+      "default": "left",
+      "options": [
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "product_breadcrumbs",
+      "label": "Show breadcrumbs",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "bg",
+      "label": "Background color",
+      "default": "palette--light bg--neutral",
+      "options": [
+        {
+          "value": "palette--light bg--neutral",
+          "label": "Default"
+        },
+        {
+          "value": "palette--light bg--accent",
+          "label": "Light"
+        },
+        {
+          "value": "palette--dark bg--invert",
+          "label": "Dark"
+        },
+        {
+          "value": "palette--dark bg--invert--accent",
+          "label": "Dark accent"
+        },
+        {
+          "value": "palette--bright bg--bright",
+          "label": "Bright"
+        },
+        {
+          "value": "palette--bright bg--bright--accent",
+          "label": "Bright accent"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Mobile layout"
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Mobile layout",
+      "default": "carousel",
+      "options": [
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        },
+        {
+          "value": "slideshow",
+          "label": "Showcase without thumbnails"
+        },
+        {
+          "value": "thumbs",
+          "label": "Showcase with horizontal thumbnails"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Media",
+      "info": "Learn more about [media types](https://help.shopify.com/manual/products/product-media)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_video_looping",
+      "label": "Enable video looping",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "zoom_enable",
+      "label": "Enable image zoom",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "alt_text_enable",
+      "label": "Enable alt-text toggle",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "alt_text_icon",
+      "label": "Alt-text toggle icon",
+      "default": "icon-ruler",
+      "options": [
+        {
+          "value": "icon-animal",
+          "label": "Animal"
+        },
+        {
+          "value": "icon-animal-paw",
+          "label": "Animal paw"
+        },
+        {
+          "value": "icon-award",
+          "label": "Award"
+        },
+        {
+          "value": "icon-basket-like",
+          "label": "Basket like"
+        },
+        {
+          "value": "icon-basket-return",
+          "label": "Basket return"
+        },
+        {
+          "value": "icon-cart-check",
+          "label": "Cart check"
+        },
+        {
+          "value": "icon-cart-message",
+          "label": "Cart message"
+        },
+        {
+          "value": "icon-chat",
+          "label": "Chat"
+        },
+        {
+          "value": "icon-dollar",
+          "label": "Dollar"
+        },
+        {
+          "value": "icon-earth",
+          "label": "Earth"
+        },
+        {
+          "value": "icon-email",
+          "label": "Email"
+        },
+        {
+          "value": "icon-gluten-free",
+          "label": "Gluten free"
+        },
+        {
+          "value": "icon-iron",
+          "label": "Iron"
+        },
+        {
+          "value": "icon-leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "icon-legal",
+          "label": "Legal"
+        },
+        {
+          "value": "icon-lock-card",
+          "label": "Lock card"
+        },
+        {
+          "value": "icon-lock-shield",
+          "label": "Lock shield"
+        },
+        {
+          "value": "icon-lock-window",
+          "label": "Lock window"
+        },
+        {
+          "value": "icon-payment",
+          "label": "Payment"
+        },
+        {
+          "value": "icon-phone",
+          "label": "Phone"
+        },
+        {
+          "value": "icon-rating",
+          "label": "Rating"
+        },
+        {
+          "value": "icon-star-rating",
+          "label": "Rating star"
+        },
+        {
+          "value": "icon-recycled",
+          "label": "Recycled"
+        },
+        {
+          "value": "icon-ruler",
+          "label": "Ruler"
+        },
+        {
+          "value": "icon-send",
+          "label": "Send"
+        },
+        {
+          "value": "icon-sewing-machine",
+          "label": "Sewing machine"
+        },
+        {
+          "value": "icon-shipment-world",
+          "label": "Shipment world"
+        },
+        {
+          "value": "icon-shipment",
+          "label": "Shipment"
+        },
+        {
+          "value": "icon-shoes",
+          "label": "Shoes"
+        },
+        {
+          "value": "icon-store",
+          "label": "Store"
+        },
+        {
+          "value": "icon-support-headphones",
+          "label": "Support headphones"
+        },
+        {
+          "value": "icon-thread",
+          "label": "Thread"
+        },
+        {
+          "value": "icon-truck",
+          "label": "Truck"
+        },
+        {
+          "value": "icon-washer",
+          "label": "Washer"
+        },
+        {
+          "value": "icon-water",
+          "label": "Water"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "August — Labels"
+    },
+    {
+      "type": "text",
+      "id": "atb_label",
+      "label": "Add to bag label",
+      "default": "Add to bag"
+    },
+    {
+      "type": "text",
+      "id": "soldout_label",
+      "label": "Sold out label",
+      "default": "Sold out"
+    },
+    {
+      "type": "text",
+      "id": "preorder_label",
+      "label": "Pre-order label",
+      "default": "Pre-order",
+      "info": "Shown when the product's theme.preorder metafield is true (same flag the live theme uses)."
+    },
+    {
+      "type": "text",
+      "id": "siblings_label",
+      "label": "Colorway label",
+      "default": "Color"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "Note under button",
+      "default": "Free local pickup in Madison  ·  Ships nationwide"
+    },
+    {
+      "type": "header",
+      "content": "August — Added-to-bag sheet"
+    },
+    {
+      "type": "text",
+      "id": "atb_badge",
+      "label": "Badge",
+      "default": "Added to bag"
+    },
+    {
+      "type": "text",
+      "id": "atb_heading",
+      "label": "Heading",
+      "default": "Nice pick"
+    },
+    {
+      "type": "text",
+      "id": "atb_continue",
+      "label": "Continue button",
+      "default": "Continue shopping"
+    },
+    {
+      "type": "text",
+      "id": "atb_view_bag",
+      "label": "View bag button",
+      "default": "View bag"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "wrapper",
+      "options": [
+        {
+          "value": "wrapper--none",
+          "label": "Full width"
+        },
+        {
+          "value": "wrapper--full",
+          "label": "Full width padded"
+        },
+        {
+          "value": "wrapper",
+          "label": "Page width"
+        },
+        {
+          "value": "wrapper--narrow",
+          "label": "Page width narrow"
+        },
+        {
+          "value": "wrapper--tiny",
+          "label": "Page width extra narrow"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "variant-selectors",
+      "name": "Variant options",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Variant styles are in the global 'Theme settings' under 'Product form'."
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "option_space",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Space between options",
+          "default": 30
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 30
+        }
+      ]
+    },
+    {
+      "type": "quantity",
+      "name": "Quantity",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_quantity",
+          "label": "Show quantity selection",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "add-buttons",
+      "name": "Form buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "enable_payment_button",
+          "label": "Show dynamic checkout button",
+          "info": "Lets customers check out directly using a familiar payment method. [Learn More](https://help.shopify.com/manual/using-themes/change-the-layout/dynamic-checkout)",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "size-remaining",
+      "name": "Sizes and remaining",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Size popup"
+        },
+        {
+          "id": "info_page",
+          "type": "page",
+          "label": "Select page",
+          "info": "This popup will show on every product."
+        },
+        {
+          "type": "header",
+          "content": "Inventory message"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_remaining",
+          "label": "Show inventory message",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "show_remaining_style",
+          "label": "Style",
+          "default": "low",
+          "options": [
+            {
+              "value": "low",
+              "label": "Show when low"
+            },
+            {
+              "value": "always",
+              "label": "Show always"
+            }
+          ]
+        },
+        {
+          "type": "range",
+          "id": "countdown",
+          "label": "Inventory countdown",
+          "min": 1,
+          "max": 50,
+          "step": 1,
+          "default": 10
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 0
+        }
+      ]
+    },
+    {
+      "type": "subscription",
+      "name": "Subscriptions",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Subscriptions",
+          "info": "Learn more about [subscriptions](https://help.shopify.com/en/manual/products/subscriptions)"
+        },
+        {
+          "type": "checkbox",
+          "id": "subscriptions_enable_selectors",
+          "label": "Enable subscription selectors",
+          "info": "Shown on products with subscription options",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "siblings",
+      "name": "Siblings",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Siblings allow you to split colors into separate products. [Learn more](https://groupthought.com/link/pipeline/docs/siblings)"
+        },
+        {
+          "type": "text",
+          "id": "siblings_collection",
+          "label": "Product siblings collection handle",
+          "info": "Use a metafield containing a collection handle for color siblings.  The collection should contain all color options as unique products."
+        },
+        {
+          "type": "text",
+          "id": "cutline",
+          "label": "Product color metafield",
+          "info": "Use a single line text metafield called 'theme.cutline' for product color."
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Product description",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Layout",
+          "default": "accordions",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "tabs",
+              "label": "Tabs"
+            },
+            {
+              "value": "accordions",
+              "label": "Accordions"
+            }
+          ],
+          "info": "Add tab content below. Lean more about [product tabs](https://groupthought.com/link/pipeline/docs/tabs)"
+        },
+        {
+          "type": "header",
+          "content": "Product description"
+        },
+        {
+          "type": "checkbox",
+          "id": "enable_description",
+          "label": "Show description",
+          "default": true,
+          "info": "Show in accordions/tabs"
+        },
+        {
+          "type": "checkbox",
+          "id": "read_more",
+          "label": "Enable read more",
+          "default": true,
+          "info": "Truncate the product description with an option to read more"
+        },
+        {
+          "type": "select",
+          "id": "icon_description",
+          "label": "Icon description",
+          "default": "",
+          "options": [
+            {
+              "value": "",
+              "label": "No icon"
+            },
+            {
+              "value": "icon-animal",
+              "label": "Animal"
+            },
+            {
+              "value": "icon-animal-paw",
+              "label": "Animal paw"
+            },
+            {
+              "value": "icon-award",
+              "label": "Award"
+            },
+            {
+              "value": "icon-basket-like",
+              "label": "Basket like"
+            },
+            {
+              "value": "icon-basket-return",
+              "label": "Basket return"
+            },
+            {
+              "value": "icon-cart-check",
+              "label": "Cart check"
+            },
+            {
+              "value": "icon-cart-message",
+              "label": "Cart message"
+            },
+            {
+              "value": "icon-chat",
+              "label": "Chat"
+            },
+            {
+              "value": "icon-dollar",
+              "label": "Dollar"
+            },
+            {
+              "value": "icon-earth",
+              "label": "Earth"
+            },
+            {
+              "value": "icon-email",
+              "label": "Email"
+            },
+            {
+              "value": "icon-gluten-free",
+              "label": "Gluten free"
+            },
+            {
+              "value": "icon-iron",
+              "label": "Iron"
+            },
+            {
+              "value": "icon-leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "icon-legal",
+              "label": "Legal"
+            },
+            {
+              "value": "icon-lock-card",
+              "label": "Lock card"
+            },
+            {
+              "value": "icon-lock-shield",
+              "label": "Lock shield"
+            },
+            {
+              "value": "icon-lock-window",
+              "label": "Lock window"
+            },
+            {
+              "value": "icon-payment",
+              "label": "Payment"
+            },
+            {
+              "value": "icon-phone",
+              "label": "Phone"
+            },
+            {
+              "value": "icon-rating",
+              "label": "Rating"
+            },
+            {
+              "value": "icon-star-rating",
+              "label": "Rating star"
+            },
+            {
+              "value": "icon-recycled",
+              "label": "Recycled"
+            },
+            {
+              "value": "icon-ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "icon-send",
+              "label": "Send"
+            },
+            {
+              "value": "icon-sewing-machine",
+              "label": "Sewing machine"
+            },
+            {
+              "value": "icon-shipment-world",
+              "label": "Shipment world"
+            },
+            {
+              "value": "icon-shipment",
+              "label": "Shipment"
+            },
+            {
+              "value": "icon-shoes",
+              "label": "Shoes"
+            },
+            {
+              "value": "icon-store",
+              "label": "Store"
+            },
+            {
+              "value": "icon-support-headphones",
+              "label": "Support headphones"
+            },
+            {
+              "value": "icon-thread",
+              "label": "Thread"
+            },
+            {
+              "value": "icon-truck",
+              "label": "Truck"
+            },
+            {
+              "value": "icon-washer",
+              "label": "Washer"
+            },
+            {
+              "value": "icon-water",
+              "label": "Water"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "description_expanded",
+          "label": "Open by default",
+          "default": true,
+          "info": "Only applies to the accordion layout"
+        },
+        {
+          "type": "header",
+          "content": "Section 1"
+        },
+        {
+          "type": "text",
+          "id": "title_1",
+          "label": "Tab heading",
+          "default": "Information"
+        },
+        {
+          "type": "select",
+          "id": "icon_name_1",
+          "label": "Icon",
+          "default": "",
+          "options": [
+            {
+              "value": "",
+              "label": "No icon"
+            },
+            {
+              "value": "icon-animal",
+              "label": "Animal"
+            },
+            {
+              "value": "icon-animal-paw",
+              "label": "Animal paw"
+            },
+            {
+              "value": "icon-award",
+              "label": "Award"
+            },
+            {
+              "value": "icon-basket-like",
+              "label": "Basket like"
+            },
+            {
+              "value": "icon-basket-return",
+              "label": "Basket return"
+            },
+            {
+              "value": "icon-cart-check",
+              "label": "Cart check"
+            },
+            {
+              "value": "icon-cart-message",
+              "label": "Cart message"
+            },
+            {
+              "value": "icon-chat",
+              "label": "Chat"
+            },
+            {
+              "value": "icon-dollar",
+              "label": "Dollar"
+            },
+            {
+              "value": "icon-earth",
+              "label": "Earth"
+            },
+            {
+              "value": "icon-email",
+              "label": "Email"
+            },
+            {
+              "value": "icon-gluten-free",
+              "label": "Gluten free"
+            },
+            {
+              "value": "icon-iron",
+              "label": "Iron"
+            },
+            {
+              "value": "icon-leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "icon-legal",
+              "label": "Legal"
+            },
+            {
+              "value": "icon-lock-card",
+              "label": "Lock card"
+            },
+            {
+              "value": "icon-lock-shield",
+              "label": "Lock shield"
+            },
+            {
+              "value": "icon-lock-window",
+              "label": "Lock window"
+            },
+            {
+              "value": "icon-payment",
+              "label": "Payment"
+            },
+            {
+              "value": "icon-phone",
+              "label": "Phone"
+            },
+            {
+              "value": "icon-rating",
+              "label": "Rating"
+            },
+            {
+              "value": "icon-star-rating",
+              "label": "Rating star"
+            },
+            {
+              "value": "icon-recycled",
+              "label": "Recycled"
+            },
+            {
+              "value": "icon-ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "icon-send",
+              "label": "Send"
+            },
+            {
+              "value": "icon-sewing-machine",
+              "label": "Sewing machine"
+            },
+            {
+              "value": "icon-shipment-world",
+              "label": "Shipment world"
+            },
+            {
+              "value": "icon-shipment",
+              "label": "Shipment"
+            },
+            {
+              "value": "icon-shoes",
+              "label": "Shoes"
+            },
+            {
+              "value": "icon-store",
+              "label": "Store"
+            },
+            {
+              "value": "icon-support-headphones",
+              "label": "Support headphones"
+            },
+            {
+              "value": "icon-thread",
+              "label": "Thread"
+            },
+            {
+              "value": "icon-truck",
+              "label": "Truck"
+            },
+            {
+              "value": "icon-washer",
+              "label": "Washer"
+            },
+            {
+              "value": "icon-water",
+              "label": "Water"
+            }
+          ]
+        },
+        {
+          "type": "richtext",
+          "id": "raw_content_1",
+          "label": "Tab text",
+          "default": "<p>This content type will accept <strong>rich text</strong> to help with adding styles and links to additional pages or content. Use this to add supplementary information to help your buyers.</p>"
+        },
+        {
+          "type": "header",
+          "content": "Section 2"
+        },
+        {
+          "type": "text",
+          "id": "title_2",
+          "label": "Tab heading",
+          "default": "Details"
+        },
+        {
+          "type": "select",
+          "id": "icon_name_2",
+          "label": "Icon",
+          "default": "",
+          "options": [
+            {
+              "value": "",
+              "label": "No icon"
+            },
+            {
+              "value": "icon-animal",
+              "label": "Animal"
+            },
+            {
+              "value": "icon-animal-paw",
+              "label": "Animal paw"
+            },
+            {
+              "value": "icon-award",
+              "label": "Award"
+            },
+            {
+              "value": "icon-basket-like",
+              "label": "Basket like"
+            },
+            {
+              "value": "icon-basket-return",
+              "label": "Basket return"
+            },
+            {
+              "value": "icon-cart-check",
+              "label": "Cart check"
+            },
+            {
+              "value": "icon-cart-message",
+              "label": "Cart message"
+            },
+            {
+              "value": "icon-chat",
+              "label": "Chat"
+            },
+            {
+              "value": "icon-dollar",
+              "label": "Dollar"
+            },
+            {
+              "value": "icon-earth",
+              "label": "Earth"
+            },
+            {
+              "value": "icon-email",
+              "label": "Email"
+            },
+            {
+              "value": "icon-gluten-free",
+              "label": "Gluten free"
+            },
+            {
+              "value": "icon-iron",
+              "label": "Iron"
+            },
+            {
+              "value": "icon-leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "icon-legal",
+              "label": "Legal"
+            },
+            {
+              "value": "icon-lock-card",
+              "label": "Lock card"
+            },
+            {
+              "value": "icon-lock-shield",
+              "label": "Lock shield"
+            },
+            {
+              "value": "icon-lock-window",
+              "label": "Lock window"
+            },
+            {
+              "value": "icon-payment",
+              "label": "Payment"
+            },
+            {
+              "value": "icon-phone",
+              "label": "Phone"
+            },
+            {
+              "value": "icon-rating",
+              "label": "Rating"
+            },
+            {
+              "value": "icon-star-rating",
+              "label": "Rating star"
+            },
+            {
+              "value": "icon-recycled",
+              "label": "Recycled"
+            },
+            {
+              "value": "icon-ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "icon-send",
+              "label": "Send"
+            },
+            {
+              "value": "icon-sewing-machine",
+              "label": "Sewing machine"
+            },
+            {
+              "value": "icon-shipment-world",
+              "label": "Shipment world"
+            },
+            {
+              "value": "icon-shipment",
+              "label": "Shipment"
+            },
+            {
+              "value": "icon-shoes",
+              "label": "Shoes"
+            },
+            {
+              "value": "icon-store",
+              "label": "Store"
+            },
+            {
+              "value": "icon-support-headphones",
+              "label": "Support headphones"
+            },
+            {
+              "value": "icon-thread",
+              "label": "Thread"
+            },
+            {
+              "value": "icon-truck",
+              "label": "Truck"
+            },
+            {
+              "value": "icon-washer",
+              "label": "Washer"
+            },
+            {
+              "value": "icon-water",
+              "label": "Water"
+            }
+          ]
+        },
+        {
+          "type": "richtext",
+          "id": "raw_content_2",
+          "label": "Tab text",
+          "default": "<p>You can use product metafields to assign content to this tab that is unique to an individual product.  Use tabs to highlight unique features, sizing information, or other sales information.</p>"
+        },
+        {
+          "type": "header",
+          "content": "Section 3"
+        },
+        {
+          "type": "text",
+          "id": "title_3",
+          "label": "Tab heading"
+        },
+        {
+          "type": "select",
+          "id": "icon_name_3",
+          "label": "Icon",
+          "default": "",
+          "options": [
+            {
+              "value": "",
+              "label": "No icon"
+            },
+            {
+              "value": "icon-animal",
+              "label": "Animal"
+            },
+            {
+              "value": "icon-animal-paw",
+              "label": "Animal paw"
+            },
+            {
+              "value": "icon-award",
+              "label": "Award"
+            },
+            {
+              "value": "icon-basket-like",
+              "label": "Basket like"
+            },
+            {
+              "value": "icon-basket-return",
+              "label": "Basket return"
+            },
+            {
+              "value": "icon-cart-check",
+              "label": "Cart check"
+            },
+            {
+              "value": "icon-cart-message",
+              "label": "Cart message"
+            },
+            {
+              "value": "icon-chat",
+              "label": "Chat"
+            },
+            {
+              "value": "icon-dollar",
+              "label": "Dollar"
+            },
+            {
+              "value": "icon-earth",
+              "label": "Earth"
+            },
+            {
+              "value": "icon-email",
+              "label": "Email"
+            },
+            {
+              "value": "icon-gluten-free",
+              "label": "Gluten free"
+            },
+            {
+              "value": "icon-iron",
+              "label": "Iron"
+            },
+            {
+              "value": "icon-leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "icon-legal",
+              "label": "Legal"
+            },
+            {
+              "value": "icon-lock-card",
+              "label": "Lock card"
+            },
+            {
+              "value": "icon-lock-shield",
+              "label": "Lock shield"
+            },
+            {
+              "value": "icon-lock-window",
+              "label": "Lock window"
+            },
+            {
+              "value": "icon-payment",
+              "label": "Payment"
+            },
+            {
+              "value": "icon-phone",
+              "label": "Phone"
+            },
+            {
+              "value": "icon-rating",
+              "label": "Rating"
+            },
+            {
+              "value": "icon-star-rating",
+              "label": "Rating star"
+            },
+            {
+              "value": "icon-recycled",
+              "label": "Recycled"
+            },
+            {
+              "value": "icon-ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "icon-send",
+              "label": "Send"
+            },
+            {
+              "value": "icon-sewing-machine",
+              "label": "Sewing machine"
+            },
+            {
+              "value": "icon-shipment-world",
+              "label": "Shipment world"
+            },
+            {
+              "value": "icon-shipment",
+              "label": "Shipment"
+            },
+            {
+              "value": "icon-shoes",
+              "label": "Shoes"
+            },
+            {
+              "value": "icon-store",
+              "label": "Store"
+            },
+            {
+              "value": "icon-support-headphones",
+              "label": "Support headphones"
+            },
+            {
+              "value": "icon-thread",
+              "label": "Thread"
+            },
+            {
+              "value": "icon-truck",
+              "label": "Truck"
+            },
+            {
+              "value": "icon-washer",
+              "label": "Washer"
+            },
+            {
+              "value": "icon-water",
+              "label": "Water"
+            }
+          ]
+        },
+        {
+          "type": "richtext",
+          "id": "raw_content_3",
+          "label": "Tab text"
+        },
+        {
+          "type": "header",
+          "content": "Section 4"
+        },
+        {
+          "type": "text",
+          "id": "title_4",
+          "label": "Tab heading"
+        },
+        {
+          "type": "select",
+          "id": "icon_name_4",
+          "label": "Icon",
+          "default": "",
+          "options": [
+            {
+              "value": "",
+              "label": "No icon"
+            },
+            {
+              "value": "icon-animal",
+              "label": "Animal"
+            },
+            {
+              "value": "icon-animal-paw",
+              "label": "Animal paw"
+            },
+            {
+              "value": "icon-award",
+              "label": "Award"
+            },
+            {
+              "value": "icon-basket-like",
+              "label": "Basket like"
+            },
+            {
+              "value": "icon-basket-return",
+              "label": "Basket return"
+            },
+            {
+              "value": "icon-cart-check",
+              "label": "Cart check"
+            },
+            {
+              "value": "icon-cart-message",
+              "label": "Cart message"
+            },
+            {
+              "value": "icon-chat",
+              "label": "Chat"
+            },
+            {
+              "value": "icon-dollar",
+              "label": "Dollar"
+            },
+            {
+              "value": "icon-earth",
+              "label": "Earth"
+            },
+            {
+              "value": "icon-email",
+              "label": "Email"
+            },
+            {
+              "value": "icon-gluten-free",
+              "label": "Gluten free"
+            },
+            {
+              "value": "icon-iron",
+              "label": "Iron"
+            },
+            {
+              "value": "icon-leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "icon-legal",
+              "label": "Legal"
+            },
+            {
+              "value": "icon-lock-card",
+              "label": "Lock card"
+            },
+            {
+              "value": "icon-lock-shield",
+              "label": "Lock shield"
+            },
+            {
+              "value": "icon-lock-window",
+              "label": "Lock window"
+            },
+            {
+              "value": "icon-payment",
+              "label": "Payment"
+            },
+            {
+              "value": "icon-phone",
+              "label": "Phone"
+            },
+            {
+              "value": "icon-rating",
+              "label": "Rating"
+            },
+            {
+              "value": "icon-star-rating",
+              "label": "Rating star"
+            },
+            {
+              "value": "icon-recycled",
+              "label": "Recycled"
+            },
+            {
+              "value": "icon-ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "icon-send",
+              "label": "Send"
+            },
+            {
+              "value": "icon-sewing-machine",
+              "label": "Sewing machine"
+            },
+            {
+              "value": "icon-shipment-world",
+              "label": "Shipment world"
+            },
+            {
+              "value": "icon-shipment",
+              "label": "Shipment"
+            },
+            {
+              "value": "icon-shoes",
+              "label": "Shoes"
+            },
+            {
+              "value": "icon-store",
+              "label": "Store"
+            },
+            {
+              "value": "icon-support-headphones",
+              "label": "Support headphones"
+            },
+            {
+              "value": "icon-thread",
+              "label": "Thread"
+            },
+            {
+              "value": "icon-truck",
+              "label": "Truck"
+            },
+            {
+              "value": "icon-washer",
+              "label": "Washer"
+            },
+            {
+              "value": "icon-water",
+              "label": "Water"
+            }
+          ]
+        },
+        {
+          "type": "richtext",
+          "id": "raw_content_4",
+          "label": "Tab text"
+        },
+        {
+          "type": "header",
+          "content": "Section 5"
+        },
+        {
+          "type": "text",
+          "id": "title_5",
+          "label": "Tab heading"
+        },
+        {
+          "type": "select",
+          "id": "icon_name_5",
+          "label": "Icon",
+          "default": "",
+          "options": [
+            {
+              "value": "",
+              "label": "No icon"
+            },
+            {
+              "value": "icon-animal",
+              "label": "Animal"
+            },
+            {
+              "value": "icon-animal-paw",
+              "label": "Animal paw"
+            },
+            {
+              "value": "icon-award",
+              "label": "Award"
+            },
+            {
+              "value": "icon-basket-like",
+              "label": "Basket like"
+            },
+            {
+              "value": "icon-basket-return",
+              "label": "Basket return"
+            },
+            {
+              "value": "icon-cart-check",
+              "label": "Cart check"
+            },
+            {
+              "value": "icon-cart-message",
+              "label": "Cart message"
+            },
+            {
+              "value": "icon-chat",
+              "label": "Chat"
+            },
+            {
+              "value": "icon-dollar",
+              "label": "Dollar"
+            },
+            {
+              "value": "icon-earth",
+              "label": "Earth"
+            },
+            {
+              "value": "icon-email",
+              "label": "Email"
+            },
+            {
+              "value": "icon-gluten-free",
+              "label": "Gluten free"
+            },
+            {
+              "value": "icon-iron",
+              "label": "Iron"
+            },
+            {
+              "value": "icon-leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "icon-legal",
+              "label": "Legal"
+            },
+            {
+              "value": "icon-lock-card",
+              "label": "Lock card"
+            },
+            {
+              "value": "icon-lock-shield",
+              "label": "Lock shield"
+            },
+            {
+              "value": "icon-lock-window",
+              "label": "Lock window"
+            },
+            {
+              "value": "icon-payment",
+              "label": "Payment"
+            },
+            {
+              "value": "icon-phone",
+              "label": "Phone"
+            },
+            {
+              "value": "icon-rating",
+              "label": "Rating"
+            },
+            {
+              "value": "icon-star-rating",
+              "label": "Rating star"
+            },
+            {
+              "value": "icon-recycled",
+              "label": "Recycled"
+            },
+            {
+              "value": "icon-ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "icon-send",
+              "label": "Send"
+            },
+            {
+              "value": "icon-sewing-machine",
+              "label": "Sewing machine"
+            },
+            {
+              "value": "icon-shipment-world",
+              "label": "Shipment world"
+            },
+            {
+              "value": "icon-shipment",
+              "label": "Shipment"
+            },
+            {
+              "value": "icon-shoes",
+              "label": "Shoes"
+            },
+            {
+              "value": "icon-store",
+              "label": "Store"
+            },
+            {
+              "value": "icon-support-headphones",
+              "label": "Support headphones"
+            },
+            {
+              "value": "icon-thread",
+              "label": "Thread"
+            },
+            {
+              "value": "icon-truck",
+              "label": "Truck"
+            },
+            {
+              "value": "icon-washer",
+              "label": "Washer"
+            },
+            {
+              "value": "icon-water",
+              "label": "Water"
+            }
+          ]
+        },
+        {
+          "type": "richtext",
+          "id": "raw_content_5",
+          "label": "Tab text"
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "upsell",
+      "name": "Upsell",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Buy it with"
+        },
+        {
+          "type": "select",
+          "id": "upsell_type",
+          "label": "Upsell type",
+          "default": "product_single",
+          "options": [
+            {
+              "value": "product_single",
+              "label": "Single Product"
+            },
+            {
+              "value": "product_grouping",
+              "label": "Product list"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": "Upsell is best as a one-click add to cart, so upsell products should have no variants.  Upsell products with variants will open a quick-view window. [Learn more](https://groupthought.com/link/pipeline/docs/upsell/variant)"
+        },
+        {
+          "type": "header",
+          "content": "Single Product"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "paragraph",
+          "content": "Recommendation: create a metafield called 'theme.upsell' and add it as a dynamic source."
+        },
+        {
+          "type": "header",
+          "content": "Product list"
+        },
+        {
+          "type": "product_list",
+          "id": "upsell_product_list",
+          "label": "Product"
+        },
+        {
+          "type": "range",
+          "id": "upsell_list_limit",
+          "label": "Product limit",
+          "min": 1,
+          "max": 3,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "paragraph",
+          "content": "Reccomendation: create a metafield called 'theme.upsell_list' and add it as a dynamic source."
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "sharing",
+      "name": "Sharing",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "share_label",
+          "label": "Text",
+          "default": "Share"
+        },
+        {
+          "type": "paragraph",
+          "content": "If you include a link in social media posts, the page's featured image will be shown as the preview image. [Learn more](https://help.shopify.com/en/manual/online-store/images/showing-social-media-thumbnail-images)."
+        },
+        {
+          "type": "paragraph",
+          "content": "A store title and description are included with the preview image. [Learn more](https://help.shopify.com/en/manual/promoting-marketing/seo/adding-keywords#set-a-title-and-description-for-your-online-store)."
+        },
+        {
+          "type": "select",
+          "id": "target_device",
+          "label": "Device size",
+          "default": "",
+          "options": [
+            {
+              "value": "",
+              "label": "Show on all screen sizes"
+            },
+            {
+              "value": "hidden-mobile",
+              "label": "Hide on mobile"
+            },
+            {
+              "value": "mobile-only",
+              "label": "Show on mobile only"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "pickup",
+      "name": "Local pickup",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Show customers where they can pick up the product. [Learn more](https://help.shopify.com/en/manual/shipping/setting-up-and-managing-your-shipping/local-methods/local-pickup#show-pickup-availability-to-your-customers)"
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "range",
+          "id": "text_size",
+          "label": "Title size",
+          "min": 3,
+          "max": 15,
+          "step": 1,
+          "default": 9
+        },
+        {
+          "type": "checkbox",
+          "id": "product_show_cutline",
+          "label": "Show cutline",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Star rating",
+          "info": "Requires a product review app like [Shopify Product Reviews](https://apps.shopify.com/product-reviews) to create [standard metafields](https://shopify.dev/apps/metafields/definitions/standard-definitions) for star ratings."
+        },
+        {
+          "type": "checkbox",
+          "id": "show_rating",
+          "label": "Enable star rating",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_rating_count",
+          "label": "Show rating count",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "range",
+          "id": "price_size",
+          "label": "Price size",
+          "min": 3,
+          "max": 10,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 40
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "title",
+          "label": "Text",
+          "default": "<p>Product text</p>"
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "vendor",
+      "name": "Vendor",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "add_vendor_link",
+          "label": "Link to vendor",
+          "default": true
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "liquid",
+      "name": "Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom Liquid",
+          "info": "Add app snippets or other Liquid code to create advanced customizations."
+        }
+      ]
+    },
+    {
+      "type": "icon",
+      "name": "Icon",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon_name",
+          "label": "Icon",
+          "default": "icon-award",
+          "options": [
+            {
+              "value": "icon-animal",
+              "label": "Animal"
+            },
+            {
+              "value": "icon-animal-paw",
+              "label": "Animal paw"
+            },
+            {
+              "value": "icon-award",
+              "label": "Award"
+            },
+            {
+              "value": "icon-basket-like",
+              "label": "Basket like"
+            },
+            {
+              "value": "icon-basket-return",
+              "label": "Basket return"
+            },
+            {
+              "value": "icon-cart-check",
+              "label": "Cart check"
+            },
+            {
+              "value": "icon-cart-message",
+              "label": "Cart message"
+            },
+            {
+              "value": "icon-chat",
+              "label": "Chat"
+            },
+            {
+              "value": "icon-dollar",
+              "label": "Dollar"
+            },
+            {
+              "value": "icon-earth",
+              "label": "Earth"
+            },
+            {
+              "value": "icon-email",
+              "label": "Email"
+            },
+            {
+              "value": "icon-gluten-free",
+              "label": "Gluten free"
+            },
+            {
+              "value": "icon-iron",
+              "label": "Iron"
+            },
+            {
+              "value": "icon-leaf",
+              "label": "Leaf"
+            },
+            {
+              "value": "icon-legal",
+              "label": "Legal"
+            },
+            {
+              "value": "icon-lock-card",
+              "label": "Lock card"
+            },
+            {
+              "value": "icon-lock-shield",
+              "label": "Lock shield"
+            },
+            {
+              "value": "icon-lock-window",
+              "label": "Lock window"
+            },
+            {
+              "value": "icon-payment",
+              "label": "Payment"
+            },
+            {
+              "value": "icon-phone",
+              "label": "Phone"
+            },
+            {
+              "value": "icon-rating",
+              "label": "Rating"
+            },
+            {
+              "value": "icon-star-rating",
+              "label": "Rating star"
+            },
+            {
+              "value": "icon-recycled",
+              "label": "Recycled"
+            },
+            {
+              "value": "icon-ruler",
+              "label": "Ruler"
+            },
+            {
+              "value": "icon-send",
+              "label": "Send"
+            },
+            {
+              "value": "icon-sewing-machine",
+              "label": "Sewing machine"
+            },
+            {
+              "value": "icon-shipment-world",
+              "label": "Shipment world"
+            },
+            {
+              "value": "icon-shipment",
+              "label": "Shipment"
+            },
+            {
+              "value": "icon-shoes",
+              "label": "Shoes"
+            },
+            {
+              "value": "icon-store",
+              "label": "Store"
+            },
+            {
+              "value": "icon-support-headphones",
+              "label": "Support headphones"
+            },
+            {
+              "value": "icon-thread",
+              "label": "Thread"
+            },
+            {
+              "value": "icon-truck",
+              "label": "Truck"
+            },
+            {
+              "value": "icon-washer",
+              "label": "Washer"
+            },
+            {
+              "value": "icon-water",
+              "label": "Water"
+            }
+          ]
+        },
+        {
+          "type": "color",
+          "id": "icon_color",
+          "label": "Icon color",
+          "default": "#4B4B4B"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Icon text</p>"
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 8
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "range",
+          "id": "image_max_limit",
+          "min": 5,
+          "max": 500,
+          "step": 5,
+          "unit": "px",
+          "label": "Width",
+          "default": 120
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Alignment",
+          "options": [
+            {
+              "value": "product__block__image--left",
+              "label": "Left"
+            },
+            {
+              "value": "product__block__image--center",
+              "label": "Center"
+            },
+            {
+              "value": "product__block__image--right",
+              "label": "Right"
+            }
+          ],
+          "default": "product__block__image--left"
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "complimentary",
+      "name": "Complimentary products",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "From [Search & Discovery](https://apps.shopify.com/search-and-discovery)"
+        },
+        {
+          "type": "paragraph",
+          "content": "Once the app is installed you can [create complimentary products](/admin/apps/search-and-discovery/product-recommendations/new) that are unique to each product."
+        },
+        {
+          "type": "paragraph",
+          "content": "Complimentary products with variants will open a quick-view window. [Learn more](https://groupthought.com/link/pipeline/docs/upsell/complimentary)."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Bought together"
+        },
+        {
+          "type": "range",
+          "id": "complimentary_list_limit",
+          "label": "Product limit",
+          "min": 1,
+          "max": 3,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 20
+        }
+      ]
+    },
+    {
+      "type": "spacer",
+      "name": "Spacer",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_line",
+          "label": "Show line",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "target_device",
+          "label": "Device size",
+          "default": "",
+          "options": [
+            {
+              "value": "",
+              "label": "Show on all screen sizes"
+            },
+            {
+              "value": "hidden-mobile",
+              "label": "Hide on mobile"
+            },
+            {
+              "value": "mobile-only",
+              "label": "Show on mobile only"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "content": "Block spacing"
+        },
+        {
+          "type": "range",
+          "id": "padding_top",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding top",
+          "default": 10
+        },
+        {
+          "type": "range",
+          "id": "padding_bottom",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "px",
+          "label": "Padding bottom",
+          "default": 10
+        }
+      ]
+    },
+    {
+      "type": "ask_ai",
+      "name": "Ask anything",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "placeholder",
+          "label": "Prompt",
+          "default": "Ask anything about this product"
+        },
+        {
+          "type": "text",
+          "id": "chip_1",
+          "label": "Chip 1",
+          "default": "When will my order ship?"
+        },
+        {
+          "type": "text",
+          "id": "chip_2",
+          "label": "Chip 2",
+          "default": "Will these fit comfortably?"
+        },
+        {
+          "type": "text",
+          "id": "chip_3",
+          "label": "Chip 3",
+          "default": "Are they good for daily wear?"
+        },
+        {
+          "type": "textarea",
+          "id": "legal",
+          "label": "Legal line",
+          "default": "Chats are recorded and processed by us and our service providers. By continuing, you consent to this recording."
+        }
+      ]
+    }
+  ],
+  "class": "shopify-section-pdp"
+}
+{% endschema %}

@@ -1,37 +1,76 @@
-# August 2.0 — Shopify theme
+# August 7.0 — Shopify theme (Scissor Studio)
 
-Online Store 2.0 theme generated from the prototype in the repo root. The
-prototype HTML/CSS/JS is the UX source of truth; this folder is the Liquid
-destination. **Never publish this over the live shop** — upload it as a
-draft and share the preview link.
+Online Store 2.0 theme for august-shop.com. It carries the August design from
+the prototype in the repo root and **every theme-editor control of the live
+theme (Pipeline 7.0.2)**: each live section exists here under the same type
+name with the same setting and block ids, so the live templates, section
+groups and theme settings load unchanged.
+
+**Never publish this over the live shop without a preview pass** — upload it
+as an unpublished theme and check it there first.
 
 ## How it is built
 
-- `layout/theme.liquid` renders the same markup and class names as the
-  prototype, then emits live data into `window.AugustBootstrap`
-  (`live: true`, routes, customer, cart, products, mixes, events, store,
-  offer). The prototype JS reads that instead of its sample data.
+- `layout/theme.liquid` renders the prototype's chrome (glass header, footer
+  bar, tab bar, sheets) and emits live data into `window.AugustBootstrap`.
+  The prototype JS reads that instead of its sample data.
+- `sections/*.liquid` are written for this theme. Their `{% schema %}` blocks
+  are **not hand-edited**: `scripts/port-live-schemas.py` injects the schema
+  of the live section with the same name from the theme export, then applies
+  the August additions in `scripts/schema-patches.json`.
+- `config/settings_schema.json` + `settings_data.json` come from
+  `scripts/build-theme-config.py` (live groups and saved values, the August
+  design values, the August groups).
+- `templates/*.json` and `sections/group-*.json` come from
+  `scripts/build-theme-templates.py`: the live files as saved, plus the home
+  intro / AUX radio, the mega-menu panels and the tab bar, plus
+  `scripts/live-updates.json` (edits made on the live site after the export).
 - `css/` and `js/` in the repo root are copied flat into `assets/` by
   `npm run theme:sync` (`assets/` is git-ignored — always regenerate).
-- `js/august-live.js` (theme only) rewrites prototype hrefs to Shopify
-  routes, wires predictive search, the PDP Ajax add-to-bag, and cart
-  attributes. `js/shopify-bridge.js` maps the Ajax Cart API onto the
-  prototype's `AugustCart`.
+  `css/sections.css` + `js/sections.js` style and drive the ported sections.
+
+No Pipeline Liquid, CSS or JavaScript is copied — only its schema (the
+controls) and the store's saved content.
 
 ## Build + upload
 
 ```bash
-npm run theme:check   # shopify theme check --path theme
-npm run theme:zip     # sync assets, check, write dist/august-2.1-liquid-theme.zip
+npm run theme:zip          # regenerate, validate, check, write dist/August-8.1-2026-theme-scissor-studio.zip
+npm run theme:zip -- --downloads   # …and copy it to ~/Downloads
+npm run theme:live         # is the saved content still what august-shop.com shows?
+npm run theme:preview      # render every template locally → dist/preview/*.html
 ```
 
-Shopify admin → Online Store → Themes → **Add theme → Upload zip file** →
-pick `dist/august-2.1-liquid-theme.zip`. It lands as an unpublished theme. Use
-**Customize** to edit, **Preview** for the share link.
+`theme:zip` runs, in order: `port-live-schemas.py` → `build-theme-config.py`
+→ `build-theme-templates.py` → `sync-theme-assets.sh` → `validate-theme.py`
+(every saved value against every schema) → `shopify theme check` → zip.
+The three generators need the live theme export in `~/Downloads`; without it
+they leave the generated files as they are.
+
+Shopify admin → Online Store → Themes → **Add theme → Upload zip file**. It
+lands as an unpublished theme. **Customize** to edit, **Preview** to view.
 
 The zip is built from the *contents* of this folder so `layout/theme.liquid`
 sits at the zip root. Zipping the folder in Finder adds a wrapper directory
 and Shopify rejects it (`missing template 'layout/theme.liquid'`).
+
+## Keeping content current
+
+The templates are a snapshot of the live theme. Before a hand-off:
+
+1. `npm run theme:live` — compares the theme's saved sections, images, links
+   and copy with the public storefront, page by page.
+2. Carry any difference into `scripts/live-updates.json` (or download a fresh
+   export and point `build-theme-templates.py` at it), rebuild, re-run.
+
+## Local preview
+
+`scripts/preview/render.js` renders every template with LiquidJS and mock
+products / collections / posts / customers, so Liquid errors and layout
+problems show up before an upload. `scripts/preview/shot.sh` takes desktop
+and phone screenshots with headless Chrome and prints JavaScript errors. It
+is a stand-in, not Shopify: real data, apps, checkout, storefront filtering
+and the theme editor only exist on the store.
 
 ## Render budget (why pages stayed blank / 404-looking in the editor)
 
@@ -60,78 +99,99 @@ much. Keep to this budget:
 
 ## Pre-loaded content
 
-`config/settings_data.json` and the JSON templates are pre-filled from the
-live store's theme export (9 Oct 2026), so the theme renders with real
-content on first upload — no editor work needed to see it:
+Everything the live theme has saved is loaded as saved: all JSON templates
+(home, collection, product, cart, search, blogs, articles, pages, customer
+pages, 404, password), the header / footer / overlay section groups and
+their market variants, theme settings, and the app embeds and app blocks
+(Klaviyo, Redo, Infinite Color Search, Sezzle, Afterpay). App blocks render
+once the apps are installed on the store, which they already are.
 
-- Catalog handles: `all`, `new-arrivals`, `sale`, `footwear`, `apparel`,
-  `accessories`, `objects`; blogs `august-aux` (mixes), `events`,
-  `august-inn` (the Inn runs as a blog on the live store — its `inn`
-  template is covered by `templates/blog.inn.json`).
-- Home: hero grid from New Arrivals; shelves New Arrivals / Nike / AIAIAI /
-  Sale; brand cards Stüssy, Saucony, Kardo, ASICS, Sorel × Needles, August
-  with the live homepage imagery (`shopify://shop_images/...`); AUX card
-  copy from the Mixtapes page; newsletter copy from the live footer.
-- Header: navigation is the store's nested `main-menu` (Online Store →
-  Navigation), exactly as on the live theme. Top-level items with children
-  open the morph menu; grandchildren (Brands "123 - F/G - O/P - Z",
-  Categories → Apparel / Footwear / …) render as the directory grid; items
-  without children are plain links. "Menu item extras" blocks (matched by
-  label: New Arrivals, Brands, Categories, Sale) only add product tiles /
-  editorial card / "view all". Mobile promos Stüssy / ASICS / AUX / Inn.
-- Footer: menu `shop` (Contact, Policies, Returns, Security) and the
-  `socials` menu, same as the live footer. Theme settings → Social is the
-  fallback if the `socials` menu is empty.
-- Product data from the live store's `theme.*` metafields (see below) —
-  colorway swatches, cutline, badges, Pre-order — plus the same app blocks
-  as the live PDP / bag: Afterpay messaging, Sezzle widget, Redo try-on
-  (product); Sezzle checkout + Afterpay (bag). App blocks render once the
-  apps are installed on the store, which they already are.
-- Templates carried over from the live theme: `page.contact` (page copy +
-  native contact form) and the HireUp metaobject templates for Careers.
-- Product tabs: live Contact / Shipping / Returns copy; final-sale note.
-- Inn page: full copy, hero, amenities, Airbnb + VRBO links, 7 photos.
-- Announcement "Free shipping on orders $225+", favicon, offer popup
-  (`CLUB10`), store hours, SoundCloud ids for mixes 076–078.
+On top of that:
+
+- **Home**: the August intro (lockup, hero tile, statement) opens the page
+  and the AUX radio closes it; the live sections sit between them in their
+  live order. With *Theme settings → August — Home → Layout* on "Card stack"
+  every image-led section is a card and runs of other sections share a card;
+  "Scrolling page" lays the same sections out top to bottom.
+- **Header**: "Menu item extras" and "Promo" blocks add product tiles, an
+  editorial card and mobile promo tiles to the store's `main-menu`.
+- **Footer**: footer-bar copy, the site credit and the mobile tab bar.
+- **Design values** that differ from the live theme on purpose: white page /
+  ink colors, Helvetica, sentence case, pill buttons, layout gutters, card
+  ratio. They are ordinary theme settings and can be changed in the editor.
 
 Images referenced as `shopify://shop_images/<file>` resolve from the
 store's Files library, so they only work on the August store itself.
 
 ## One-time checks after upload
 
-1. Mixes 076–078 were posted to the `news` (Editorial) blog on the live
-   store; move them to `august-aux` so they show in the AUX archive.
-2. If a dedicated Inn *page* is preferred over the blog, create it, assign
-   `page.august-inn`, and set Theme settings → Catalog → August Inn page.
-3. **Theme settings → Pickup store** lat/lng and **Offer popup** code —
-   create the matching `CLUB10` discount under Discounts.
-4. Assign `page.contact` to the Contact page (Pages → Contact → Theme
-   template) if Shopify does not keep the assignment on theme switch.
-5. `august.*` metafields (below) are optional; everything falls back to
-   title parsing. `theme.*` metafields already exist on the live store.
+1. Preview home, a collection, a product, the bag, search, AUX and an
+   account page on desktop and phone before publishing.
+2. Open **Customize** once: every section should list its controls and no
+   section should show an error badge.
+3. *Theme settings → August — Welcome offer* is off. If it is switched on,
+   create the matching discount code under Discounts first.
+4. *Theme settings → August — Pickup store* holds the address / hours used by
+   the bag and account pages.
+5. Page and blog template assignments (`page.contact`, `blog.inn`, …) are
+   stored on the page, not the theme, and keep working because the template
+   names are the same as on the live theme.
 
-## What the content / sales team can edit
+## August pre-export checklist
 
-Everything with copy or imagery is a section setting or a block. Sections
-are per template; theme settings are global.
+Before building the next Liquid export:
 
-| Where | Section | Editable |
-| --- | --- | --- |
-| Header (all pages) | **Header** | wordmark, menu label, search placeholder; `Mega panel` blocks (title, directory type, menu, "all" label/link, products collection, editorial label/title/CTA/link); `Promo` blocks (label, image, collection/link) for the mobile menu |
-| Home | **Home card stack** | `Hero` (announcement, 4 lockup words + ink colors, grid title/tag, collection, count, statement); `Shelf` ×4 (title, collection, count, mobile count); `Brand` ×6 (title, collection, link, desktop/mobile image, CTA); `AUX` card (radio tagline, archive label, events heading, newsletter copy) |
-| Collection / Sale | **Collection grid** | per page, intro text, filter sheet toggles (brands, dept, categories, price bands, sale) |
-| Search | **Search results** | heading, idle copy, placeholder, empty text, same filter toggles |
-| Product | **Product page** | thumb count, add-to-bag / sold-out labels, note, related shelf + collection, confirm sheet copy; `Ask AI` block; up to 5 `Tab` blocks (title + rich text) |
-| Bag | **Bag** | heading, swipe hint, checkout label, pickup / ship labels + notes, empty state |
-| AUX / Events blog | **Blog archive** | kicker, lead, per page, AUX/events defaults |
-| Mix / Event article | **Article (mix / event)** | back labels, kicker, RSVP email + labels, "more" headings |
-| August Inn | **August Inn page** | kicker, title, lead, hero, body; `Fact`, `Book link`, `Amenity`, `Photo` blocks |
-| Footer | **Footer**, **Mobile tab bar** | logo, tagline, menu; tab labels, show radio |
-| 404 / Password / Collections list | own sections | all copy |
-| Theme settings | — | Brand (favicon, OG image, avatar), Catalog handles + SoundCloud id map, Social links, Colors, Typography & chrome (`ui_scale` %, radii), Announcement bar, Pickup store, Offer popup |
+1. Confirm the header section setting `main_menu_linklist` is `main-menu`.
+2. Confirm the wordmark setting reads `August Shop`.
+3. Confirm the `Shop by color` header panel and Infinite Color Search app embed are not present in `config/settings_data.json`.
+4. Confirm the Shopify Inbox chat app embed is not present in `config/settings_data.json`.
+5. Confirm Redo remains present as an app embed and the product template keeps the Redo product app block where needed.
+6. Run `npm run theme:sync` after source CSS/JS edits so `theme/assets/` matches the repo root.
+7. Run `npm run theme:check` before packaging.
 
-Hero grid tiles, shelves, mega-menu products and the PLP all come straight
-from collections — merchandise in Shopify, not in the theme.
+## Promotions without Shopify Plus
+
+This theme can show promotion messaging, free-shipping progress, account prompts,
+and promotion eligibility in the cart. It cannot create a fully custom Shopify
+checkout without Shopify Plus checkout extensibility or a checkout-capable app.
+
+Use native Shopify discounts where possible: automatic discounts, discount
+codes, free-shipping discounts, and customer-segmented offers. For free gifts or
+tag-aware discount logic, use a discount app or Shopify Functions-backed app.
+The theme exposes the product tag convention:
+
+- `excluded-from-promotions` keeps an item out of theme promo messaging.
+- `free-gift` identifies gift products that may be handled by a discount app.
+
+Account or phone signup offers should be implemented as a customer/account or
+SMS marketing flow that issues a discount code, then surfaced in cart copy. The
+theme should continue to treat checkout as Shopify-owned unless the store is on
+Plus or an approved checkout app provides the customization.
+
+## Redo sync check
+
+Redo is currently included as an app embed in `config/settings_data.json`, and
+the product template includes a Redo product app block. That is enough for the
+theme export to preserve the installed app surface. A separate Redo API is only
+needed if August wants custom backend behavior outside the app embed, such as
+server-side warranty/returns automation or custom syncing not handled by Redo's
+Shopify app.
+
+## Controls
+
+Every live section keeps its live controls. August adds:
+
+| Where | Added |
+| --- | --- |
+| Header | wordmark, menu label, search placeholder, extra mobile menu; `Menu item extras` and `Promo` blocks |
+| Marquee | motion (always / auto) |
+| Footer / Sub footer | tagline, "more" label, sheet title; site credit |
+| Home | **Home intro** and **Home radio** sections |
+| Collection / Search | page copy and filter-sheet options |
+| Product | button and sheet labels; `Ask AI` block |
+| Bag | copy, pickup / ship labels, `@app` block |
+| Blog / Article | archive and article design (plain · mix · event) and their labels |
+| Theme settings | August — Home, Brand, Catalog, Pickup store, Welcome offer; SoundCloud + Spotify links |
 
 ## Product tags (optional)
 
@@ -156,7 +216,7 @@ theme reads them without any setup.
 | Product | `badge` | text | card badge (also honours `_badge_New_in` style tags) |
 | Product | `preorder` | boolean | "Pre-order" button + badge, `Sale type: Pre-order` line-item property |
 
-### August 2.0 (namespace `august`) — optional
+### August (namespace `august`) — optional
 
 Create these in Settings → Custom data. Enable storefront access.
 
@@ -187,16 +247,17 @@ Writes still need an app proxy; until then the feed persists in
 
 | Prototype | Theme |
 | --- | --- |
-| `index.html` | `templates/index.json` → `sections/home-card-stack.liquid` |
-| `collection.html` / `sale.html` | `templates/collection.json` → `main-collection.liquid` |
-| search | `templates/search.json` → `main-search.liquid` |
-| `product.html` | `templates/product.json` → `main-product.liquid` |
-| `cart.html` | `templates/cart.json` → `main-cart.liquid` |
-| `aux.html` / `events.html` | `templates/blog.json` → `main-blog.liquid` |
-| `mix.html` / `event.html` | `templates/article.json` → `main-article.liquid` |
-| `inn.html` | `templates/page.august-inn.json` → `page-inn.liquid` |
-| `account.html`, `login.html`, `order.html` | `templates/customers/*.liquid` |
-| header / footer / tab bar | `sections/header-group.json`, `footer-group.json` |
+| `index.html` | `templates/index.json` → `home-intro`, the live home sections, `home-radio` |
+| `collection.html` / `sale.html` | `templates/collection*.json` → `collection-hero`, `collection` |
+| search | `templates/search*.json` → `search` |
+| `product.html` | `templates/product*.json` → `product`, `related`, … |
+| `cart.html` | `templates/cart.json` → `cart` |
+| `aux.html` / `events.html` | `templates/blog*.json` → `blog` |
+| `mix.html` / `event.html` | `templates/article*.json` → `article` |
+| `inn.html` | `templates/blog.inn.json` (live) · `templates/page.august-inn.json` |
+| `account.html`, `order.html` | `templates/customers/*.json` → `customer-*` |
+| header | `sections/header.liquid` → `snippets/site-header.liquid` (static section; saved settings in `config/settings_data.json`) |
+| announcement bar / footer / tab bar / popups | `sections/group-header.json`, `group-footer.json`, `group-overlay.json` |
 
 ## Class names
 

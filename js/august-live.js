@@ -355,48 +355,194 @@
 
     const idInput = form.querySelector("[data-pdp-variant]");
     const atb = form.querySelector("[data-pdp-atb]");
+    const dynamic = form.querySelector("[data-pdp-dynamic]");
+    const qtyInput = form.querySelector("[data-pdp-qty]");
     const priceEl = document.querySelector("[data-pdp-price]");
-    const gallery = document.querySelector("[data-pdp-image]");
+    const gallery = document.querySelector("[data-pdp-gallery]");
+    const legacyImage = gallery ? null : document.querySelector("[data-pdp-image]");
     const thumbs = document.querySelector("[data-pdp-thumbs]");
     const groups = [...form.querySelectorAll("[data-option-index]")];
 
-    const selected = () => groups.map((g) => g.querySelector(".is-active")?.getAttribute("data-value") ?? "");
+    const valueOf = (g) =>
+      g.tagName === "SELECT" ? g.value : g.querySelector(".is-active")?.getAttribute("data-value") ?? "";
+    const selected = () => groups.map(valueOf);
     const findVariant = () => {
-      if (!groups.length) return pdp.variants[0] || null;
+      if (!groups.length) return pdp.variants.find((v) => String(v.id) === String(idInput?.value)) || pdp.variants[0] || null;
       const sel = selected();
       return pdp.variants.find((v) => (v.options || []).every((o, i) => String(o) === String(sel[i]))) || null;
     };
 
-    const showImage = (src) => {
-      if (!gallery || !src) return;
-      gallery.src = src;
-      gallery.removeAttribute("srcset");
+    /* Gallery: "slides" shows one media at a time (thumbnails switch it);
+       "stack" shows them all and scrolls to the chosen one. */
+    const cells = gallery ? [...gallery.querySelectorAll("[data-media-id]")] : [];
+    const showMedia = (id, user) => {
+      if (!id) return;
+      const target = cells.find((c) => c.dataset.mediaId === String(id));
+      if (!target) return;
+      cells.forEach((c) => {
+        const on = c === target;
+        c.classList.toggle("is-active", on);
+        if (!on) c.querySelectorAll("video").forEach((v) => v.pause());
+      });
+      thumbs?.querySelectorAll("[data-thumb-media]").forEach((b) => {
+        b.classList.toggle("is-active", b.getAttribute("data-thumb-media") === String(id));
+      });
+      const scroller = gallery.querySelector("[data-pdp-track]");
+      const scrolls = scroller && scroller.scrollWidth > scroller.clientWidth + 4;
+      if (scrolls) {
+        scroller.scrollTo({ left: target.offsetLeft - (scroller.clientWidth - target.offsetWidth) / 2, behavior: user ? "smooth" : "auto" });
+      } else if (user && gallery.dataset.pdpGallery === "stack") {
+        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    };
+    const showLegacyImage = (src) => {
+      if (!legacyImage || !src) return;
+      legacyImage.src = src;
+      legacyImage.removeAttribute("srcset");
     };
 
-    const paint = () => {
+    /* Parts of the page that depend on the variant (stock left, pickup) are
+       re-rendered by Shopify and swapped in. */
+    let refreshToken = 0;
+    const refreshVariantParts = (v) => {
+      const parts = [...document.querySelectorAll("[data-variant-refresh]")];
+      if (!parts.length || !pdp.sectionId || !pdp.url) return;
+      const token = ++refreshToken;
+      fetch(`${pdp.url}?variant=${v.id}&section_id=${encodeURIComponent(pdp.sectionId)}`)
+        .then((r) => (r.ok ? r.text() : Promise.reject()))
+        .then((html) => {
+          if (token !== refreshToken) return;
+          const doc = new DOMParser().parseFromString(html, "text/html");
+          parts.forEach((el) => {
+            const fresh = doc.querySelector(`[data-variant-refresh="${el.getAttribute("data-variant-refresh")}"]`);
+            if (fresh) el.innerHTML = fresh.innerHTML;
+          });
+        })
+        .catch(() => {});
+    };
+
+    const paint = (user) => {
       const v = findVariant();
-      if (!atb) return;
+      groups.forEach((g) => {
+        const label = g.closest(".buy-box__option")?.querySelector("[data-option-current]");
+        if (label) label.textContent = valueOf(g);
+      });
       if (!v) {
-        atb.disabled = true;
-        atb.textContent = atb.dataset.soldout || "Unavailable";
+        if (atb) {
+          atb.disabled = true;
+          atb.textContent = atb.dataset.soldout || "Unavailable";
+        }
+        if (dynamic) dynamic.hidden = true;
         return;
       }
-      if (idInput) idInput.value = v.id;
-      atb.disabled = !v.available;
-      atb.textContent = v.available ? `${atb.dataset.label || "Add to bag"} — ${money(v.price)}` : atb.dataset.soldout || "Sold out";
+      if (idInput) {
+        idInput.value = v.id;
+        idInput.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      if (atb) {
+        atb.disabled = !v.available;
+        atb.textContent = v.available ? `${atb.dataset.label || "Add to bag"} — ${money(v.price)}` : atb.dataset.soldout || "Sold out";
+      }
+      if (dynamic) dynamic.hidden = !v.available;
       if (priceEl) {
         priceEl.innerHTML =
           v.compare > v.price ? `<span class="price-was">${money(v.compare)}</span> ${money(v.price)}` : money(v.price);
       }
-      if (v.img) showImage(v.img);
+      if (gallery) {
+        if (user && v.mediaId) showMedia(v.mediaId, true);
+      } else if (v.img) {
+        showLegacyImage(v.img);
+      }
+      if (user) {
+        try {
+          const url = new URL(location.href);
+          url.searchParams.set("variant", v.id);
+          history.replaceState(history.state, "", url);
+        } catch {}
+        refreshVariantParts(v);
+      }
     };
-    groups.forEach((g) => g.addEventListener("segmented:change", paint));
+
+    groups.forEach((g) => {
+      if (g.tagName === "SELECT") {
+        g.addEventListener("change", () => paint(true));
+        return;
+      }
+      g.addEventListener("segmented:change", () => paint(true));
+      if (g.hasAttribute("data-segmented")) return;
+      g.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-value]");
+        if (!btn || !g.contains(btn)) return;
+        g.querySelectorAll("button[data-value]").forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-checked", on ? "true" : "false");
+        });
+        paint(true);
+      });
+    });
+
+    /* Grey out option values that have no purchasable variant with the rest
+       of the current selection. */
+    const markAvailability = () => {
+      const sel = selected();
+      groups.forEach((g, gi) => {
+        if (g.tagName === "SELECT") return;
+        g.querySelectorAll("button[data-value]").forEach((b) => {
+          const val = b.getAttribute("data-value");
+          const ok = pdp.variants.some(
+            (v) => v.available && String(v.options[gi]) === String(val) && v.options.every((o, i) => i === gi || String(o) === String(sel[i]))
+          );
+          b.classList.toggle("is-soldout", !ok);
+        });
+      });
+    };
+    form.addEventListener("click", () => setTimeout(markAvailability, 0));
 
     thumbs?.addEventListener("click", (e) => {
+      const media = e.target.closest("[data-thumb-media]");
+      if (media) {
+        showMedia(media.getAttribute("data-thumb-media"), true);
+        return;
+      }
       const btn = e.target.closest("[data-thumb]");
       if (!btn) return;
-      showImage(btn.getAttribute("data-thumb"));
+      showLegacyImage(btn.getAttribute("data-thumb"));
       thumbs.querySelectorAll(".pdp-thumbs__btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+    });
+
+    /* Mobile carousel: keep the thumbnails in step with the swipe position. */
+    const track = gallery?.querySelector("[data-pdp-track]");
+    if (track && thumbs) {
+      let raf = 0;
+      track.addEventListener(
+        "scroll",
+        () => {
+          if (raf) return;
+          raf = requestAnimationFrame(() => {
+            raf = 0;
+            if (track.scrollWidth <= track.clientWidth + 4) return;
+            const mid = track.scrollLeft + track.clientWidth / 2;
+            const near = cells.reduce((best, c) => {
+              const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+              return !best || d < best.d ? { c, d } : best;
+            }, null);
+            if (!near) return;
+            thumbs.querySelectorAll("[data-thumb-media]").forEach((b) => {
+              b.classList.toggle("is-active", b.getAttribute("data-thumb-media") === near.c.dataset.mediaId);
+            });
+          });
+        },
+        { passive: true }
+      );
+    }
+
+    /* Quantity stepper */
+    form.addEventListener("click", (e) => {
+      const step = e.target.closest("[data-qty-minus], [data-qty-plus]");
+      if (!step || !qtyInput) return;
+      const next = (parseInt(qtyInput.value, 10) || 1) + (step.hasAttribute("data-qty-plus") ? 1 : -1);
+      qtyInput.value = Math.max(1, next);
     });
 
     const sheet = document.getElementById("atb-sheet");
@@ -406,24 +552,69 @@
     const sheetErr = sheet?.querySelector("[data-atb-error]");
     const sheetBadge = sheet?.querySelector("[data-atb-badge]");
     const badgeText = sheetBadge?.textContent;
+    const sheetFree = sheet?.querySelector("[data-atb-free]");
+    const paintSheetFree = () => {
+      if (!sheetFree || !window.AugustCart) return;
+      const limit = Number(sheetFree.dataset.limit) / 100 || 0;
+      const subtotal = window.AugustCart.subtotal ? window.AugustCart.subtotal() : 0;
+      const left = Math.max(0, limit - subtotal);
+      const text = sheetFree.querySelector("[data-atb-free-text]");
+      if (text) {
+        text.textContent =
+          left > 0
+            ? (sheetFree.dataset.message || "Spend ||amount|| more for free shipping").replace("||amount||", money(left))
+            : sheetFree.dataset.done || "You’ve unlocked free shipping";
+      }
+      sheetFree.style.setProperty("--pct", (limit > 0 ? Math.min(100, (subtotal / limit) * 100) : 100) + "%");
+    };
+
+    /* Line-item properties and the selling plan travel with the add, exactly
+       as a normal form post would send them. */
+    const lineExtras = () => {
+      const properties = {};
+      let sellingPlan = "";
+      new FormData(form).forEach((value, key) => {
+        const m = /^properties\[(.+)\]$/.exec(key);
+        if (m && value !== "") properties[m[1]] = value;
+        if (key === "selling_plan" && value) sellingPlan = value;
+      });
+      return { properties, sellingPlan };
+    };
+
+    const cartStyle = boot.options?.cart?.style || "pop";
 
     form.addEventListener("submit", async (e) => {
+      // "compatible": let the browser post the form the standard way.
+      if (cartStyle === "compatible") return;
       e.preventDefault();
       const v = findVariant();
       if (!v || !v.available) return;
+      if (cartStyle === "page") {
+        try {
+          const extras = lineExtras();
+          await window.AugustCart.addVariant(v.id, Math.max(1, parseInt(qtyInput?.value, 10) || 1), extras.properties, extras.sellingPlan);
+          location.href = boot.routes?.cart || "/cart";
+        } catch (err) {
+          if (atb) atb.textContent = err?.message || "Couldn't add — try again";
+        }
+        return;
+      }
+      const qty = Math.max(1, parseInt(qtyInput?.value, 10) || 1);
       if (sheetErr) sheetErr.hidden = true;
       if (sheetBadge) sheetBadge.textContent = "Adding…";
       try {
         const Cart = window.AugustCart;
         if (!Cart?.addVariant) throw new Error("Cart unavailable");
-        await Cart.addVariant(v.id, 1);
+        const extras = lineExtras();
+        await Cart.addVariant(v.id, qty, extras.properties, extras.sellingPlan);
         if (sheetBadge) sheetBadge.textContent = badgeText || "Added to bag";
         if (sheetTitle) sheetTitle.textContent = pdp.title;
         if (sheetSub) {
-          const bits = [pdp.brand, v.title !== "Default Title" ? v.title : "", money(v.price)].filter(Boolean);
+          const bits = [pdp.brand, v.title !== "Default Title" ? v.title : "", qty > 1 ? `× ${qty}` : "", money(v.price)].filter(Boolean);
           sheetSub.textContent = bits.join(" · ");
         }
         if (sheetThumb && (v.img || pdp.img)) sheetThumb.src = v.img || pdp.img;
+        paintSheetFree();
       } catch (err) {
         if (sheetBadge) sheetBadge.textContent = "Couldn't add";
         if (sheetErr) {
@@ -433,7 +624,8 @@
       }
     });
 
-    paint();
+    paint(false);
+    markAvailability();
   };
 
   const wireCart = () => {

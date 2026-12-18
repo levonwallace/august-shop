@@ -133,19 +133,6 @@
       }
     },
     "sections": {
-      "marquee": {
-        "type": "marquee",
-        "settings": {
-          "text": "FREE SHIPPING ON ALL ORDERS ABOVE $225 !!",
-          "link": "",
-          "text_size": "text-lg",
-          "font": "heading",
-          "speed": 200,
-          "direction": "",
-          "color_scheme": "secondary",
-          "motion": "auto"
-        }
-      },
       "header": {
         "type": "header",
         "settings": {

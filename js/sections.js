@@ -562,6 +562,7 @@
       .then(() => {
         flash(el);
         if (opts.cart && opts.cart.style === "page") location.href = routes.cart || "/cart";
+        else if (opensBagSheet() && !el.closest("[data-cart-addons]")) openBag();
       })
       .catch(() => {
         const card = el.closest("a[href]");
@@ -641,7 +642,10 @@
                 return;
               }
               if (btn) btn.textContent = "Added ✓";
-              setTimeout(() => window.Sheet.close("quick-view-sheet"), 700);
+              setTimeout(() => {
+                window.Sheet.close("quick-view-sheet");
+                if (opensBagSheet()) openBag();
+              }, 700);
             })
             .catch((err) => {
               if (error) {
@@ -1058,8 +1062,146 @@
 
   document.addEventListener("august:cart-changed", paintFreeShipping);
 
+  /* ── Bag: offers, promotions and the bag sheet ──────────────
+     "Cart opens instantly with the promotions and free shipping showing."
+     The product page has its own added-to-bag sheet (august-live.js); a quick
+     add from a card, quick view or add-on opens this one. Both show the same
+     offers: the header banner, promotion status, free-shipping progress.
+     Promotions without Shopify Plus: the theme can show and track them, the
+     discount itself is an ordinary Shopify discount (see theme/README.md). */
+  const bagCfg = boot.bag || {};
+  const PROMO_LIMIT = Number(bagCfg.threshold) || 50;
+  const escHtml = (v) =>
+    String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  /* "gift" · "excluded" · "eligible" · "" for one cart line. Tags come from
+     the catalog JSON / bootstrap; price decides the rest. */
+  const promoOf = (item) => {
+    const id = String(item && item.id);
+    const catalog = window.AugustCatalog && window.AugustCatalog.byId ? window.AugustCatalog.byId(id) : null;
+    const flag = (bagCfg.promo && bagCfg.promo[id]) || (catalog && catalog.promo) || "";
+    if (flag === "gift") return "gift";
+    if (flag === "excluded") return "excluded";
+    const price = Number(item && item.price) || 0;
+    return price > 0 && price < PROMO_LIMIT ? "eligible" : "";
+  };
+  const promoState = (items) =>
+    (items || []).reduce(
+      (acc, item) => {
+        const kind = promoOf(item);
+        if (kind) acc[kind] += Number(item.qty) || 1;
+        return acc;
+      },
+      { eligible: 0, gift: 0, excluded: 0 }
+    );
+
+  /* The header banner's own text (Marquee chip, else the first announcement). */
+  const bannerText = () => {
+    if (bagCfg.banner === false) return "";
+    const tpl = $("[data-announce-template]");
+    const chip = tpl && tpl.content ? tpl.content.querySelector(".announce-chip") : $(".announce-chip");
+    let text = "";
+    if (chip) {
+      const part = chip.querySelector(".announce-chip__text, .announce-chip__track > span");
+      text = (part || chip).textContent;
+    }
+    if (!text) {
+      const item = $("[data-announce-item]");
+      text = item ? item.textContent : "";
+    }
+    return text.replace(/\s+/g, " ").trim();
+  };
+  const paintBanner = () => {
+    const text = bannerText();
+    $$("[data-bag-banner]").forEach((el) => {
+      el.textContent = text;
+      el.hidden = !text;
+    });
+  };
+
+  const paintBagOffers = () => {
+    const cart = window.AugustCart;
+    const items = cart && cart.items ? cart.items() : [];
+    const state = promoState(items);
+    const text = state.gift
+      ? "Gift item added. Qualifying discounts apply at checkout."
+      : state.eligible
+        ? `${state.eligible} low-price item${state.eligible === 1 ? "" : "s"} eligible for bag promotions.`
+        : `Add eligible items under ${formatMoney(PROMO_LIMIT * 100)} to unlock bag promotions and gifts.`;
+    $$("[data-bag-promo-text]").forEach((el) => {
+      el.textContent = text;
+    });
+    paintBanner();
+    const subtotal = cart && cart.subtotal ? Math.round(cart.subtotal() * 100) : (boot.cart && boot.cart.total_price) || 0;
+    $$("[data-bag-free]").forEach((el) => {
+      const limit = Number(el.getAttribute("data-limit")) || 0;
+      const left = Math.max(0, limit - subtotal);
+      const label = $("[data-bag-free-text]", el);
+      if (label) {
+        label.textContent =
+          left > 0
+            ? (el.getAttribute("data-message") || "Spend ||amount|| more for free shipping").replace("||amount||", formatMoney(left))
+            : el.getAttribute("data-done") || "You’ve unlocked free shipping";
+      }
+      el.style.setProperty("--pct", (limit > 0 ? Math.min(100, (subtotal / limit) * 100) : 100) + "%");
+    });
+  };
+
+  const opensBagSheet = () => {
+    const style = opts.cart && opts.cart.style;
+    return style !== "page" && style !== "compatible" && boot.template !== "cart" && !!$("#bag-sheet");
+  };
+
+  const openBag = () => {
+    const sheet = $("#bag-sheet");
+    if (!sheet || !window.Sheet) return false;
+    const items = window.AugustCart && window.AugustCart.items ? window.AugustCart.items() : [];
+    const lines = $("[data-bag-lines]", sheet);
+    if (lines) {
+      const shown = items.slice(-4).reverse();
+      const more = items.length - shown.length;
+      lines.innerHTML =
+        shown
+          .map((item) => {
+            const meta = [item.brand, item.size, item.qty > 1 ? `× ${item.qty}` : ""].filter(Boolean).join(" · ");
+            const img = item.img ? `<img src="${escHtml(item.img)}" alt="" width="64" height="64" loading="lazy">` : "";
+            return (
+              `<div class="bag-line"><span class="bag-line__thumb">${img}</span>` +
+              `<span class="bag-line__info"><span class="bag-line__title">${escHtml(item.title)}</span>` +
+              `<span class="bag-line__meta">${escHtml(meta)}</span></span>` +
+              `<span class="bag-line__price">${formatMoney(Math.round((Number(item.price) || 0) * 100 * (Number(item.qty) || 1)))}</span></div>`
+            );
+          })
+          .join("") + (more > 0 ? `<p class="bag-line__more">+ ${more} more in your bag</p>` : "");
+    }
+    paintBagOffers();
+    window.Sheet.open("bag-sheet");
+    return true;
+  };
+
+  window.AugustBag = { open: openBag, promoOf, promoState, paintBanner, refresh: paintBagOffers };
+  document.addEventListener("august:cart-changed", paintBagOffers);
+
+  /* ── Button labels typed in ALL CAPS ─────────────────────────
+     Major buttons read "Shop Now" / "Happy Holidays Start Here", not
+     "SHOP NOW". CSS (text-transform: capitalize) capitalises every word but
+     cannot lower-case the rest, so a label that was saved in capitals in
+     the theme editor is lower-cased here first. Banners and announcements
+     stay in capitals on purpose (they are not buttons). */
+  const BUTTON_SEL = ".btn, .sx-btn, .brand-banner__cta, .offer__join";
+  const titleCaseButtons = (root = document) => {
+    $$(BUTTON_SEL, root).forEach((el) => {
+      if (el.children.length || el.classList.contains("uppercase") || el.hasAttribute("data-keep-case")) return;
+      const label = el.textContent.trim();
+      if (label.length < 4 || label !== label.toUpperCase() || !/[A-Z]{3,}/.test(label)) return;
+      el.textContent = el.textContent.replace(label, label.toLowerCase());
+    });
+  };
+
   /* ── Boot ────────────────────────────────────────────────── */
   const init = () => {
+    titleCaseButtons();
+    paintBagOffers();
     wireHeader();
     placeSubfooter();
     openDesktopDetails();

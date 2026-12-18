@@ -34,7 +34,8 @@
     {%- if s.footer_image != blank -%}
       <img class="footer-brand__logo footer-brand__logo--image" src="{{ s.footer_image | image_url: width: 600 }}" alt="{{ s.footer_image.alt | default: shop.name | escape }}" width="{{ s.footer_image.width }}" height="{{ s.footer_image.height }}" style="--logo-w: {{ s.logo_max_limit }}px" loading="lazy">
     {%- else -%}
-      <img class="footer-brand__logo" src="{{ 'footer-logo.svg' | asset_url }}" alt="{{ shop.name | escape }}" width="600" height="600">
+      {%- comment %} Text wordmark, so the footer reads "August Shop" with the same capitals as the header (the old footer-logo.svg spelled it "august"). {% endcomment -%}
+      <span class="footer-brand__wordmark">{{ settings.store_name | default: shop.name | default: 'August Shop' }}</span>
     {%- endif -%}
     {%- if s.tagline != blank -%}
       <span class="footer-brand__tag">{{ s.tagline }}</span>

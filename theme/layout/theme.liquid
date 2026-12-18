@@ -5,9 +5,9 @@
   mobile tab bar) around the template's sections. Section groups carry the
   same names as the live theme so its saved settings load unchanged:
 
-    group-header   announcement bar
+    group-header   announcement bar + marquee (the scrolling promotion → announce
+                   chip) — both movable / removable in the theme editor
     header         the header (static section; settings in config/settings_data.json)
-    marquee        the scrolling promotion (static section → announce chip)
     group-footer   footer, subfooter, mobile tab bar
     group-overlay  popups (text, newsletter, cookie consent)
 
@@ -285,6 +285,26 @@
           fine: {{ settings.offer_fine | json }},
           delay: {{ settings.offer_delay | default: 1800 | json }}
         },
+        {%- comment %}
+          Bag & offers (Theme settings → August — Bag & offers). `promo` maps the
+          product ids already in the bag to their promotion tag so the bag can
+          re-check promotions after an Ajax add; the catalog JSON carries the
+          same flag for every other product.
+        {% endcomment %}
+        bag: {
+          banner: {{ settings.bag_banner_enable | json }},
+          threshold: {{ settings.bag_promo_threshold | default: 50 | json }},
+          signup: {% render 'bag-offer', mode: 'json' %},
+          promo: {
+            {%- for item in cart.items -%}
+              {%- if item.product.tags contains 'free-gift' -%}
+                "{{ item.product.id }}": "gift",
+              {%- elsif item.product.tags contains 'excluded-from-promotions' -%}
+                "{{ item.product.id }}": "excluded",
+              {%- endif -%}
+            {%- endfor -%}
+          }
+        },
         {%- comment %} Theme settings the JS reads (Search, Product card, Product form, Cart) {% endcomment %}
         options: {
           predictiveSearch: {{ settings.predictive_search_enabled | json }},
@@ -358,7 +378,6 @@
           page.removeChild(tpl);
         })();
       </script>
-      {% section 'marquee' %}
 
       {%- if home_stack -%}
         {%- comment %}
@@ -473,6 +492,11 @@
     </div>
 
     {% sections 'group-overlay' %}
+
+    {%- comment %} Bag sheet: opens right after a quick add (the bag page has its own bag). {% endcomment -%}
+    {%- unless request.page_type == 'cart' -%}
+      {% render 'bag-sheet' %}
+    {%- endunless -%}
 
     {%- comment %}
       Same order as the prototype HTML. `defer` keeps that order and still

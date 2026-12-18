@@ -1,8 +1,14 @@
 {% comment %}
   Marquee — the live theme's scrolling promotion, rendered as the August
-  announce chip. This static section only carries the content; the chip is
+  announce chip. This section only carries the content; the chip is
   placed into every [data-announce-slot] (header centre, mobile menu, home
   intro) so one control updates all of them.
+
+  It lives in the Header section group (sections/group-header.json), so in
+  the theme editor it can be moved, hidden, removed or duplicated like any
+  other banner. When several are present the first one in the group is the
+  one shown, so reordering them chooses the active banner. The cart and the
+  added-to-bag sheet repeat its text under "Current offers".
 
   text / link      the promotion and where it goes
   text_size        S … 2XL chip
@@ -56,8 +62,9 @@
   {%- endif -%}
 </template>
 <script>
-  /* Place the chip in every slot. Runs now (header slots are above), again
-     from the home intro, and from sections.js after editor re-renders. */
+  /* Place the chip in every slot. Runs now, once the page has parsed (the
+     header slots come after this section group), again from the home intro,
+     and from sections.js after editor re-renders. */
   window.AugustAnnounce = function () {
     var tpl = document.querySelector("[data-announce-template]");
     if (!tpl) return;
@@ -72,6 +79,9 @@
     }
   };
   window.AugustAnnounce();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", window.AugustAnnounce, { once: true });
+  }
 </script>
 
 {% schema %}
@@ -204,6 +214,11 @@
       ]
     }
   ],
-  "class": "shopify-section-marquee"
+  "class": "shopify-section-marquee",
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  }
 }
 {% endschema %}

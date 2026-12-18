@@ -12,9 +12,23 @@
         "padding_top": 0,
         "padding_bottom": 0
       }
+    },
+    "marquee": {
+      "type": "marquee",
+      "settings": {
+        "text": "FREE SHIPPING ON ALL ORDERS ABOVE $225 !!",
+        "link": "",
+        "text_size": "text-lg",
+        "font": "heading",
+        "speed": 200,
+        "direction": "",
+        "color_scheme": "secondary",
+        "motion": "auto"
+      }
     }
   },
   "order": [
-    "announcement"
+    "announcement",
+    "marquee"
   ]
 }

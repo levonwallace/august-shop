@@ -535,10 +535,10 @@
           <p class="sheet-confirm__sub">{{ product.vendor }} &middot; {{ variant.title }} &middot; {{ variant.price | money }}</p>
         </div>
       </div>
-      <div class="cart-promo cart-promo--sheet" data-atb-promo>
+      <div class="cart-promo cart-promo--sheet" data-atb-promo data-threshold="{{ settings.bag_promo_threshold | default: 50 }}">
         <p class="cart-promo__eyebrow">Current offers</p>
-        <p class="cart-promo__text">Promotions and eligible gifts appear in your bag before checkout.</p>
-        <small>Items tagged `excluded-from-promotions` are skipped. Items tagged `free-gift` can run gift rules.</small>
+        <p class="cart-promo__banner" data-bag-banner hidden></p>
+        <p class="cart-promo__text" data-bag-promo-text>Promotions and eligible gifts appear in your bag before checkout.</p>
       </div>
       {%- if settings.show_free_shipping_message and free_limit > 0 -%}
         <div class="cart-free" data-atb-free data-limit="{{ free_limit }}" data-message="{{ settings.message | escape }}" data-done="You’ve unlocked free shipping" style="--pct: {{ free_pct }}%">

@@ -1473,5 +1473,129 @@
         "default": 1500
       }
     ]
+  },
+  {
+    "name": "August — Bag & offers",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "What the bag and the added-to-bag sheet say about promotions. Shopify's checkout cannot be customised without Shopify Plus, so everything here happens before checkout: offers are repeated in the bag, add-ons are offered in the bag, and discount codes are attached to the checkout link."
+      },
+      {
+        "type": "header",
+        "content": "Banner offer"
+      },
+      {
+        "type": "checkbox",
+        "id": "bag_banner_enable",
+        "label": "Repeat the banner in the bag",
+        "default": true,
+        "info": "Shows the header banner (Marquee or Announcement bar) under “Current offers” in the bag and the added-to-bag sheet."
+      },
+      {
+        "type": "header",
+        "content": "Add-ons"
+      },
+      {
+        "type": "collection",
+        "id": "bag_addons_collection",
+        "label": "Add-ons collection",
+        "info": "Single-variant products from this collection are offered in the bag as one-tap add-ons, before checkout. Products with sizes link to their page instead."
+      },
+      {
+        "type": "text",
+        "id": "bag_addons_heading",
+        "label": "Add-ons heading",
+        "default": "Add to your order"
+      },
+      {
+        "type": "range",
+        "id": "bag_addons_limit",
+        "label": "Add-ons shown",
+        "min": 1,
+        "max": 8,
+        "step": 1,
+        "default": 4
+      },
+      {
+        "type": "header",
+        "content": "Promotion tags",
+        "info": "Product tags the bag understands. “excluded-from-promotions” keeps a product out of promotions. “free-gift” marks a gift product."
+      },
+      {
+        "type": "range",
+        "id": "bag_promo_threshold",
+        "label": "Low-price promotion limit",
+        "min": 10,
+        "max": 200,
+        "step": 5,
+        "unit": "$",
+        "default": 50,
+        "info": "Items under this price count as eligible for bag promotions unless tagged excluded-from-promotions."
+      },
+      {
+        "type": "header",
+        "content": "Sign-up offer",
+        "info": "A discount for creating an account with a phone number. The theme shows the offer, says what is missing, and attaches the code to the checkout link once the customer qualifies."
+      },
+      {
+        "type": "checkbox",
+        "id": "signup_offer_enable",
+        "label": "Show the sign-up offer",
+        "default": false,
+        "info": "Create the matching discount code under Discounts first, then switch this on."
+      },
+      {
+        "type": "text",
+        "id": "signup_offer_code",
+        "label": "Discount code",
+        "default": "SHIP10",
+        "info": "Shopify's built-in Free shipping discount is all-or-nothing. A percentage off shipping needs a discount app; otherwise use an Amount off order code and change the wording below."
+      },
+      {
+        "type": "text",
+        "id": "signup_offer_heading",
+        "label": "Heading",
+        "default": "10% off shipping"
+      },
+      {
+        "type": "text",
+        "id": "signup_offer_lede",
+        "label": "Message (not signed in)",
+        "default": "Create an account with your phone number to take 10% off shipping on this order."
+      },
+      {
+        "type": "text",
+        "id": "signup_offer_cta_account",
+        "label": "Button (not signed in)",
+        "default": "Create account"
+      },
+      {
+        "type": "checkbox",
+        "id": "signup_offer_phone",
+        "label": "Require a phone number",
+        "default": true,
+        "info": "When on, the offer unlocks once the customer's account has a phone number."
+      },
+      {
+        "type": "text",
+        "id": "signup_offer_phone_text",
+        "label": "Message (no phone yet)",
+        "default": "Add a phone number to your account to unlock it."
+      },
+      {
+        "type": "text",
+        "id": "signup_offer_cta_phone",
+        "label": "Button (no phone yet)",
+        "default": "Add phone number"
+      },
+      {
+        "type": "text",
+        "id": "signup_offer_ready",
+        "label": "Message (unlocked)",
+        "default": "Unlocked. Code [code] is added when you check out.",
+        "info": "[code] is replaced with the discount code."
+      }
+    ]
   }
 ]

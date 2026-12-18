@@ -146,8 +146,10 @@ Before building the next Liquid export:
 3. Confirm the `Shop by color` header panel and Infinite Color Search app embed are not present in `config/settings_data.json`.
 4. Confirm the Shopify Inbox chat app embed is not present in `config/settings_data.json`.
 5. Confirm Redo remains present as an app embed and the product template keeps the Redo product app block where needed.
-6. Run `npm run theme:sync` after source CSS/JS edits so `theme/assets/` matches the repo root.
-7. Run `npm run theme:check` before packaging.
+6. Confirm the banner (`marquee`) lives in the header section group (`sections/group-header.json`), not as a static section, so it can be moved, hidden or reordered in the editor.
+7. Confirm `Theme settings → August — Bag & offers` is set up (see below).
+8. Run `npm run theme:sync` after source CSS/JS edits so `theme/assets/` matches the repo root.
+9. Run `npm run theme:check` before packaging.
 
 ## Promotions without Shopify Plus
 
@@ -167,6 +169,43 @@ Account or phone signup offers should be implemented as a customer/account or
 SMS marketing flow that issues a discount code, then surfaced in cart copy. The
 theme should continue to treat checkout as Shopify-owned unless the store is on
 Plus or an approved checkout app provides the customization.
+
+## Bag & offers (Dec 2026 meeting notes)
+
+Theme settings → **August — Bag & offers**:
+
+- **Banner in bag** (`bag_banner_enable`): the header banner text is repeated in the
+  bag page and the bag sheet, so a sale or special offer is seen again before checkout.
+- **Add-ons** (`bag_addons_collection`, `bag_addons_limit`): products from the add-ons collection are offered
+  in the bag as one-tap adds. Items already in the bag step aside.
+- **Low-price promo limit** (`bag_promo_threshold`, default $50): items under it count
+  as eligible for bag promotions.
+- **Sign-up offer** (`signup_offer_*`): e.g. 10% off shipping for creating an account
+  with a phone number. The card walks the shopper through account → phone → ready,
+  then the Checkout button becomes `/checkout?discount=<code>`.
+  Setup: first create the discount code (default `SHIP10`) in Shopify admin. The native
+  Free shipping discount is all-or-nothing; a percentage off shipping needs a
+  discount app or a Shopify Function-backed app.
+
+The bag sheet (`snippets/bag-sheet.liquid`, `AugustBag.open()` in `js/sections.js`)
+opens right after a quick add, quick view or add-on, showing the offers and the
+free-shipping progress bar immediately. The product page uses its own added-to-bag
+sheet with the same data.
+
+Product tags: `excluded-from-promotions` keeps an item out of promo messaging;
+`free-gift` marks items allowed to run the gift promotion. Both are exposed to
+the theme through the catalog JSON (`promo`) and the bootstrap (`bag.promo`).
+Shoppers never see the tag names.
+
+Works without Shopify Plus: the theme shows and tracks the promotions; the
+discounts themselves are ordinary Shopify discounts.
+
+## Capitalization and banner modules
+
+- Titles, nav labels, footer links and all major buttons use Title Case
+  (`nav-label` snippet, `titleCaseButtons()` in `js/sections.js`, CSS capitalize).
+- Banner text (announcement chip, marquee, bag banner) is ALL CAPS via CSS.
+- The wordmark is **August Shop** (header and footer, text rather than a logo image).
 
 ## Redo sync check
 

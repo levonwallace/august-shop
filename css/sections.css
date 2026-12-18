@@ -4963,3 +4963,277 @@ details.footer-col > summary::-webkit-details-marker {
   font-size: 13px;
   line-height: 1.4;
 }
+
+/* ═══ Dec 2026 meeting notes ═══════════════════════════════════
+   1. Footer pill: breathing room between wordmark, tagline, links,
+      socials and the Info button (they used to touch).
+   2. Capitalisation: banners are ALL CAPS; major buttons, navigation,
+      footer links, tab bar and sheet titles start every word with a
+      capital. text-transform: capitalize only changes the first letter
+      of each word, so brand names typed in caps (ASICS) are untouched.
+   3. Bag / added-to-bag offers: banner line, add-ons, signup offer.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 1 · Footer spacing */
+.site-footer {
+  gap: clamp(16px, 2.4vw, 36px);
+}
+.footer-brand {
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.footer-brand__wordmark {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.1px;
+  white-space: nowrap;
+  color: var(--footer-ink, var(--color-ink));
+}
+.footer-brand__tag {
+  padding-left: 14px;
+  border-left: 0.5px solid var(--color-island-border);
+  line-height: 1.2;
+}
+.footer-links {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 8px clamp(16px, 2.2vw, 32px);
+}
+.footer-links a {
+  padding: 6px 0;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.footer-links--social {
+  margin-left: auto;
+  padding-left: clamp(16px, 2vw, 28px);
+}
+.footer-more {
+  margin-left: 0;
+  padding: 6px 14px;
+}
+.footer-sheet .footer-col__title {
+  margin-bottom: 10px;
+}
+.footer-sheet .footer-col__links {
+  gap: 10px;
+}
+.footer-sheet .sx-rte p {
+  margin: 0 0 0.8em;
+  line-height: 1.5;
+}
+
+/* 2 · Banners: ALL CAPS */
+.announce-chip,
+.announce-chip__text,
+.announce-chip__track,
+.sx-announce,
+.sx-announce__item,
+.brand-banner__kicker,
+.brand-banner__title,
+.sx-banner__title,
+.cart-promo__banner,
+.sx-banner__kicker {
+  text-transform: uppercase;
+}
+
+/* 2 · Major buttons, navigation, footer, tab bar, sheet titles: Every Word Capitalised */
+.btn,
+.sx-btn,
+.sx-btn.btn-text-thick-line,
+.sx-btn.caps--link,
+.brand-banner__cta,
+.brand-banner__content .sx-btn,
+.offer__join,
+.offer__dismiss,
+.swipe-toast__action,
+.segmented__segment,
+.gate-news button,
+.filter-split__account,
+.sheet__footer .btn,
+.sheet__footer button,
+.cart-addon__add,
+.cart-signup__btn,
+.morph-editorial__cta,
+.nav-links a,
+.nav-links button,
+.header-nav a,
+.header-nav button,
+.morph-menu__nav a,
+.morph-menu__nav button,
+.morph-links__list a,
+.morph-links__label,
+.mobile-nav__links a,
+.mobile-nav a,
+.footer-links a,
+.footer-more,
+.footer-col__title,
+.footer-col__links a,
+.tabbar__item,
+.sheet__title,
+.sheet-section__label,
+.cart-promo__eyebrow {
+  text-transform: capitalize;
+}
+.sx-btn.uppercase {
+  text-transform: uppercase;
+}
+.sx-btn.btn-text-thick-line,
+.sx-btn.caps--link {
+  letter-spacing: 0.06em;
+}
+
+/* 3 · Bag offers: banner line, sign-up offer, add-ons, bag sheet */
+.cart-promo__banner {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+.cart-promo__banner[hidden] {
+  display: none;
+}
+.cart-signup {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 0.5px solid var(--color-island-border);
+  background: #fff;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.cart-signup__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.cart-signup__text {
+  margin: 0;
+  color: var(--color-muted);
+}
+.cart-signup__btn {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 8px 16px;
+  font-size: 12px;
+}
+.cart-signup--ready {
+  background: var(--tint-ochre);
+  border-color: transparent;
+}
+.cart-signup--ready .cart-signup__text {
+  color: var(--color-ink);
+}
+.cart-addons {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.cart-addons[hidden],
+.cart-addon[hidden] {
+  display: none;
+}
+.cart-addon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(15, 15, 15, 0.04);
+}
+.cart-addon__thumb {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+.cart-addon__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cart-addon__info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.cart-addon__title {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cart-addon__price {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.cart-addon__add {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  font-size: 12px;
+}
+.bag-sheet__lines {
+  display: grid;
+  gap: 10px;
+  padding: 4px 0 6px;
+}
+.bag-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bag-line__thumb {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  background: #f6f6f4;
+  overflow: hidden;
+}
+.bag-line__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.bag-line__info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.bag-line__title {
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bag-line__meta {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.bag-line__price {
+  font-size: 13px;
+  font-weight: 500;
+}
+.bag-line__more {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.bag-sheet .btn-row {
+  flex-wrap: wrap;
+}

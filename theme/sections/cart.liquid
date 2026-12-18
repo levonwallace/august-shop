@@ -30,6 +30,13 @@
   if free_limit > 0
     assign free_pct = cart.total_price | times: 100 | divided_by: free_limit | at_most: 100
   endif
+  comment
+    Promotions: items under the low-price limit are eligible unless tagged
+    excluded-from-promotions; free-gift items run the gift rule.
+  endcomment
+  assign promo_limit = settings.bag_promo_threshold | default: 50
+  assign promo_limit_cents = promo_limit | times: 100
+  assign promo_limit_money = promo_limit_cents | money_without_trailing_zeros
   assign promo_eligible_count = 0
   assign promo_gift_count = 0
   for item in cart.items
@@ -39,10 +46,14 @@
     endif
     if item.product.tags contains 'free-gift'
       assign promo_gift_count = promo_gift_count | plus: item.quantity
-    elsif excluded == false and item.final_price < 5000
+    elsif excluded == false and item.final_price < promo_limit_cents
       assign promo_eligible_count = promo_eligible_count | plus: item.quantity
     endif
   endfor
+  capture checkout_href
+    render 'bag-offer', mode: 'checkout'
+  endcapture
+  assign cart_variant_ids = cart.items | map: 'variant_id'
 -%}
 <div class="sx sx--top {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px">
   <div class="sx-w {{ s.width }}">
@@ -89,7 +100,7 @@
                     <div class="cart-line__meta cart-line__promo-note">Excluded from promotions</div>
                   {%- elsif item.product.tags contains 'free-gift' -%}
                     <div class="cart-line__meta cart-line__promo-note">Gift promotion eligible</div>
-                  {%- elsif item.final_price < 5000 -%}
+                  {%- elsif item.final_price < promo_limit_cents -%}
                     <div class="cart-line__meta cart-line__promo-note">Promotion eligible</div>
                   {%- endif -%}
                   {%- if settings.cart_show_quantity -%}
@@ -111,19 +122,51 @@
           {%- if settings.cart_custom_message_enable and settings.cart_custom_message_text != blank -%}
             <div class="cart-message sx-rte">{{ settings.cart_custom_message_text }}</div>
           {%- endif -%}
-          <div class="cart-promo" data-cart-promo data-threshold="50">
+          <div class="cart-promo" data-cart-promo data-threshold="{{ promo_limit }}">
             <p class="cart-promo__eyebrow">Current offers</p>
+            <p class="cart-promo__banner" data-bag-banner hidden></p>
             <p class="cart-promo__text" data-cart-promo-text>
               {%- if promo_gift_count > 0 -%}
                 Gift item added. Qualifying discounts apply at checkout.
               {%- elsif promo_eligible_count > 0 -%}
-                {{ promo_eligible_count }} low-price item{% if promo_eligible_count != 1 %}s{% endif %} eligible for cart promotions.
+                {{ promo_eligible_count }} low-price item{% if promo_eligible_count != 1 %}s{% endif %} eligible for bag promotions.
               {%- else -%}
-                Add eligible items under $50 to unlock cart promotions and gifts.
+                Add eligible items under {{ promo_limit_money }} to unlock bag promotions and gifts.
               {%- endif -%}
             </p>
-            <small>Tag products `excluded-from-promotions` to skip promos, or `free-gift` to allow gift rules.</small>
           </div>
+          {% render 'bag-offer' %}
+          {%- if settings.bag_addons_collection != blank and collections[settings.bag_addons_collection].products_count > 0 -%}
+            {%- assign addon_shown = 0 -%}
+            {%- capture addon_rows -%}
+              {%- for product in collections[settings.bag_addons_collection].products limit: 24 -%}
+                {%- assign addon_variant = product.selected_or_first_available_variant -%}
+                {%- if addon_shown >= settings.bag_addons_limit or product.available == false -%}{%- continue -%}{%- endif -%}
+                {%- assign addon_in_cart = false -%}
+                {%- if cart_variant_ids contains addon_variant.id -%}{%- assign addon_in_cart = true -%}{%- endif -%}
+                {%- assign addon_single = product.has_only_default_variant -%}
+                <div class="cart-addon" data-cart-addon="{{ addon_variant.id }}"{% if addon_in_cart %} hidden{% endif %}>
+                  <a class="cart-addon__thumb" href="{{ product.url }}">{% if product.featured_image %}<img src="{{ product.featured_image | image_url: width: 160 }}" alt="" width="80" height="80" loading="lazy">{% endif %}</a>
+                  <div class="cart-addon__info">
+                    <a class="cart-addon__title" href="{{ product.url }}">{{ product.title }}</a>
+                    <span class="cart-addon__price">{% if product.tags contains 'free-gift' %}Free gift{% else %}{{ addon_variant.price | money }}{% endif %}</span>
+                  </div>
+                  {%- if addon_single and addon_variant.available -%}
+                    <button type="button" class="btn btn--ghost cart-addon__add" data-quick-add="{{ addon_variant.id }}">Add</button>
+                  {%- else -%}
+                    <a class="btn btn--ghost cart-addon__add" href="{{ product.url }}">Choose</a>
+                  {%- endif -%}
+                </div>
+                {%- unless addon_in_cart -%}{%- assign addon_shown = addon_shown | plus: 1 -%}{%- endunless -%}
+              {%- endfor -%}
+            {%- endcapture -%}
+            {%- if addon_shown > 0 -%}
+              <div class="cart-addons" data-cart-addons>
+                <p class="cart-promo__eyebrow">{{ settings.bag_addons_heading | default: 'Add to your order' }}</p>
+                {{ addon_rows }}
+              </div>
+            {%- endif -%}
+          {%- endif -%}
           {%- if settings.show_free_shipping_message and free_limit > 0 -%}
             <div class="cart-free" data-cart-free data-limit="{{ free_limit }}" data-message="{{ settings.message | escape }}" data-done="You’ve unlocked free shipping" style="--pct: {{ free_pct }}%">
               <span data-cart-free-text>{% if free_left > 0 %}{{ settings.message | escape | replace: '||amount||', free_left_money }}{% else %}You’ve unlocked free shipping{% endif %}</span>
@@ -178,7 +221,7 @@
             </details>
           {%- endif -%}
 
-          <a href="/checkout" class="btn btn--primary btn--block{% if cart.item_count == 0 %} is-disabled{% endif %}" data-cart-checkout role="button">{{ s.checkout_label | default: 'Checkout' }}</a>
+          <a href="{{ checkout_href | strip }}" class="btn btn--primary btn--block{% if cart.item_count == 0 %} is-disabled{% endif %}" data-cart-checkout role="button">{{ s.checkout_label | default: 'Checkout' }}</a>
 
           {%- if settings.cart_show_additional_buttons and additional_checkout_buttons -%}
             <div class="cart-additional">{{ content_for_additional_checkout_buttons }}</div>

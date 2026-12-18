@@ -244,7 +244,12 @@
     }
     const price = Number(item.price ?? product.price) || 0;
     const meta = [item.size, opts.showQuantity ? "" : `Qty ${item.qty}`].filter(Boolean).join(" · ");
-    const extra = (item.notes || []).map((n) => `<div class="cart-line__meta">${esc(n)}</div>`).join("");
+    const promoNote = { gift: "Gift promotion eligible", excluded: "Excluded from promotions", eligible: "Promotion eligible" }[
+      window.AugustBag?.promoOf?.(item) || ""
+    ];
+    const extra =
+      (item.notes || []).map((n) => `<div class="cart-line__meta">${esc(n)}</div>`).join("") +
+      (promoNote ? `<div class="cart-line__meta cart-line__promo-note">${promoNote}</div>` : "");
     const title = item.url ? `<a href="${esc(item.url)}">${esc(product.title)}</a>` : esc(product.title);
     const qty = opts.showQuantity
       ? `<div class="cart-line__qty">
@@ -349,15 +354,35 @@
 
     const promo = document.querySelector("[data-cart-promo-text]");
     if (promo) {
-      const threshold = Number(document.querySelector("[data-cart-promo]")?.dataset.threshold) || 50;
-      const eligible = window.AugustCart
-        .items()
-        .filter((item) => Number(item.price) > 0 && Number(item.price) < threshold);
-      const eligibleQty = eligible.reduce((sum, item) => sum + item.qty, 0);
-      promo.textContent = eligible.length
-        ? `${eligibleQty} low-price item${eligibleQty === 1 ? "" : "s"} eligible for cart promotions.`
-        : `Add eligible items under $${threshold} to unlock cart promotions and gifts.`;
+      const box = document.querySelector("[data-cart-promo]");
+      const threshold = Number(box?.dataset.threshold) || 50;
+      // Tag-aware: excluded-from-promotions never counts, free-gift runs the gift rule.
+      const state = window.AugustBag?.promoState
+        ? window.AugustBag.promoState(window.AugustCart.items())
+        : { eligible: 0, gift: 0 };
+      promo.textContent = state.gift
+        ? "Gift item added. Qualifying discounts apply at checkout."
+        : state.eligible
+          ? `${state.eligible} low-price item${state.eligible === 1 ? "" : "s"} eligible for bag promotions.`
+          : `Add eligible items under ${window.AugustCatalog.money(threshold)} to unlock bag promotions and gifts.`;
     }
+
+    window.AugustBag?.paintBanner?.();
+    paintAddons();
+  };
+
+  /* Add-ons already in the bag step aside; the heading goes with the last one. */
+  const paintAddons = () => {
+    const wrap = document.querySelector("[data-cart-addons]");
+    if (!wrap || !window.AugustCart) return;
+    const inBag = new Set(window.AugustCart.items().map((i) => String(i.variantId)));
+    let visible = 0;
+    wrap.querySelectorAll("[data-cart-addon]").forEach((row) => {
+      const gone = inBag.has(String(row.getAttribute("data-cart-addon")));
+      row.hidden = gone;
+      if (!gone) visible += 1;
+    });
+    wrap.hidden = visible === 0;
   };
 
   /* ── Checkout: place the order, show confirmation ─────────── */

@@ -110,6 +110,7 @@
   "cutline": {{ product.metafields.theme.cutline.value | json }},
   "siblings": {{ product.metafields.theme.siblings.value | json }},
   "preorder": {{ preorder }},
+  "promo": {% if product.tags contains 'free-gift' %}"gift"{% elsif product.tags contains 'excluded-from-promotions' %}"excluded"{% else %}""{% endif %},
   "short": {{ short | json }},
   "body": {{ product.description | strip_html | truncate: 400 | json }}
 }

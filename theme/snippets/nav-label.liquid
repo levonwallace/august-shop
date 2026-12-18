@@ -1,16 +1,40 @@
 {% comment %}
-  Display label for a navigation link — mirrors js/main.js navLabel():
-  ALL-CAPS menu titles from Online Store → Navigation ("SHOP BY COLOR",
-  "AUGUST INN") become sentence case; mixed-case titles are left alone.
+  Display label for a navigation link — mirrors js/main.js navLabel().
+  Every word starts with a capital so the menu reads the same whoever typed
+  the link title in Online Store → Navigation:
+
+    "SHOP BY COLOR"  →  "Shop By Color"
+    "august inn"     →  "August Inn"
+    "New Arrivals"   →  "New Arrivals"
+
+  ALL-CAPS titles are lower-cased first (so they do not shout); mixed-case
+  words keep their own capitals ("ASICS Gel" stays "ASICS Gel").
 
   Usage: {% render 'nav-label', title: link.title %}
 {% endcomment %}
 {%- liquid
   assign upper = title | upcase
   assign letters = title | remove: ' ' | remove: '&' | remove: '-'
+  assign shout = false
   if title == upper and letters.size > 2
-    echo title | downcase | capitalize
-  else
-    echo title
+    assign shout = true
   endif
+  assign words = title | split: ' '
+  assign label = ''
+  for word in words
+    if word == ''
+      continue
+    endif
+    assign text = word
+    if shout
+      assign text = word | downcase
+    endif
+    assign head = text | slice: 0 | upcase
+    assign tail = text | slice: 1, text.size
+    assign label = label | append: head | append: tail
+    unless forloop.last
+      assign label = label | append: ' '
+    endunless
+  endfor
+  echo label
 -%}

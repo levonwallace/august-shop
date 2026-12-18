@@ -35,5 +35,6 @@
   "price": {{ product.price | divided_by: 100.0 }},
   "compare": {% if sale %}{{ product.compare_at_price | divided_by: 100.0 }}{% else %}null{% endif %},
   "img": {% if product.featured_image %}{{ product.featured_image | image_url: width: 600 | json }}{% else %}""{% endif %},
+  "promo": {% if product.tags contains 'free-gift' %}"gift"{% elsif product.tags contains 'excluded-from-promotions' %}"excluded"{% else %}""{% endif %},
   "lite": true
 }

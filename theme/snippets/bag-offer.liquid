@@ -1,0 +1,81 @@
+{% comment %}
+  Sign-up offer for the bag (Theme settings → August — Bag & offers).
+
+  A discount for creating an account with a phone number, built from what
+  Shopify does without Plus: the theme shows the offer, tells the customer
+  what is missing, and — once they qualify — sends them to checkout with the
+  discount code already attached (/checkout?discount=CODE). The code itself
+  is an ordinary discount created under Discounts.
+
+  States
+    off      offer switched off, or no code set
+    account  not signed in            → "Create account"
+    phone    signed in, no phone yet  → "Add phone number" (account addresses)
+    ready    signed in with a phone   → code is attached to checkout
+
+  Usage
+    {% render 'bag-offer' %}                  the offer card (HTML)
+    {% render 'bag-offer', mode: 'json' %}    state + copy for AugustBootstrap
+    {% render 'bag-offer', mode: 'checkout' %} the checkout URL to link to
+{% endcomment %}
+{%- liquid
+  assign code = settings.signup_offer_code | strip
+  assign state = 'off'
+  assign phone_number = ''
+  if customer
+    assign phone_number = customer.phone | default: customer.default_address.phone
+  endif
+  if settings.signup_offer_enable and code != blank
+    if customer == blank
+      assign state = 'account'
+    elsif settings.signup_offer_phone and phone_number == blank
+      assign state = 'phone'
+    else
+      assign state = 'ready'
+    endif
+  endif
+  assign checkout_url = '/checkout'
+  if state == 'ready'
+    assign code_param = code | url_encode
+    assign checkout_url = '/checkout?discount=' | append: code_param
+  endif
+  assign heading = settings.signup_offer_heading | default: '10% off shipping'
+  assign lede = settings.signup_offer_lede | default: 'Create an account with your phone number to take 10% off shipping on this order.'
+  assign phone_text = settings.signup_offer_phone_text | default: 'Add a phone number to your account to unlock it.'
+  assign ready_text = settings.signup_offer_ready | default: 'Unlocked. Code [code] is added when you check out.' | replace: '[code]', code
+  assign cta_account = settings.signup_offer_cta_account | default: 'Create account'
+  assign cta_phone = settings.signup_offer_cta_phone | default: 'Add phone number'
+  assign register_url = routes.account_register_url | append: '?return_url=' | append: routes.cart_url
+-%}
+{%- if mode == 'checkout' -%}
+  {{- checkout_url -}}
+{%- elsif mode == 'json' -%}
+  {
+    "state": {{ state | json }},
+    "code": {{ code | json }},
+    "heading": {{ heading | json }},
+    "lede": {{ lede | json }},
+    "phoneText": {{ phone_text | json }},
+    "ready": {{ ready_text | json }},
+    "ctaAccount": {{ cta_account | json }},
+    "ctaPhone": {{ cta_phone | json }},
+    "register": {{ register_url | json }},
+    "addresses": {{ routes.account_addresses_url | json }},
+    "checkout": {{ checkout_url | json }}
+  }
+{%- elsif state != 'off' -%}
+  <div class="cart-signup cart-signup--{{ state }}" data-bag-signup data-state="{{ state }}">
+    <p class="cart-promo__eyebrow">Sign-up offer</p>
+    <p class="cart-signup__title">{{ heading }}</p>
+    {%- case state -%}
+      {%- when 'account' -%}
+        <p class="cart-signup__text">{{ lede }}</p>
+        <a class="btn btn--ghost cart-signup__btn" href="{{ register_url }}">{{ cta_account }}</a>
+      {%- when 'phone' -%}
+        <p class="cart-signup__text">{{ phone_text }}</p>
+        <a class="btn btn--ghost cart-signup__btn" href="{{ routes.account_addresses_url }}">{{ cta_phone }}</a>
+      {%- when 'ready' -%}
+        <p class="cart-signup__text">{{ ready_text }}</p>
+    {%- endcase -%}
+  </div>
+{%- endif -%}

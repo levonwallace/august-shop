@@ -239,7 +239,8 @@ def main():
             print(f"live theme: {' '.join(theme_name.groups()) if theme_name else 'unknown'} — {len(live)} sections on the home page")
             for name, data in groups.items():
                 check_group(name, data, live, issues, seen)
-            # Sections saved in theme settings rather than a template (the marquee).
+            # Static sections saved in theme settings rather than a template
+            # (the header). The marquee is in the header group now.
             current = load(THEME / "config" / "settings_data.json")["current"]
             for key, section in (current.get("sections") or {}).items():
                 if key in live:
@@ -256,7 +257,7 @@ def main():
             if key in live and not section.get("disabled") and section["type"] not in AUGUST_ONLY:
                 reverse(label, key, section, live[key], issues)
         in_groups = set().union(*(g["sections"].keys() for g in groups.values()))
-        # Static sections (header, marquee) are saved in theme settings.
+        # Static sections (the header) are saved in theme settings.
         in_groups |= set((load(THEME / "config" / "settings_data.json")["current"].get("sections") or {}).keys())
         for key in live:
             if key not in seen and key not in in_groups and key != "marquee":

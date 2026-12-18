@@ -165,7 +165,12 @@
   },
   "marquee": {
     "set": {
-      "class": "shopify-section-marquee"
+      "class": "shopify-section-marquee",
+      "enabled_on": {
+        "groups": [
+          "header"
+        ]
+      }
     },
     "unset": [
       "presets"

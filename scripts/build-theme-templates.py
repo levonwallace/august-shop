@@ -272,12 +272,24 @@ def main():
         if name == "group-header.json":
             # The header is rendered statically by layout/theme.liquid, so
             # it leaves the group (which keeps the announcement bar) and its
-            # saved settings + blocks go to config/settings_data.json, the
-            # same place the static Marquee section keeps its own.
+            # saved settings + blocks go to config/settings_data.json.
             header = data["sections"].pop("header")
             data["order"] = [k for k in data["order"] if k != "header"]
+            # The Marquee (the scrolling promotion chip) used to be a static
+            # section saved in theme settings, which the editor cannot move.
+            # It now sits in this group so it can be moved, hidden, removed
+            # or duplicated like any other banner.
+            live_config = os.path.join(export, "config", "settings_data.json")
+            marquee = None
+            if os.path.exists(live_config):
+                marquee = ((load(live_config).get("current") or {}).get("sections") or {}).get("marquee")
+            if marquee and "marquee" not in data["sections"]:
+                marquee = json.loads(json.dumps(marquee))
+                marquee.setdefault("settings", {})["motion"] = "auto"
+                data["sections"]["marquee"] = marquee
+                data["order"].append("marquee")
             header["settings"].update({
-                "wordmark": "August",
+                "wordmark": "August Shop",
                 "menu_label": "Menu",
                 "search_placeholder": "Search",
             })

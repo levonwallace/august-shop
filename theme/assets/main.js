@@ -172,8 +172,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const navLabel = (t) => {
     const s = String(t || "").trim();
     if (!s) return s;
-    // The live menu shouts (SHOP BY COLOR); the prototype speaks in sentence case.
-    return s === s.toUpperCase() && /[A-Z]{3,}/.test(s) ? s[0] + s.slice(1).toLowerCase() : s;
+    // Every word starts with a capital (theme/snippets/nav-label.liquid does
+    // the same): the live menu's SHOP BY COLOR becomes "Shop By Color".
+    const shout = s === s.toUpperCase() && /[A-Z]{3,}/.test(s);
+    return s
+      .split(/(\s+)/)
+      .map((w) => {
+        if (!w.trim()) return w;
+        const word = shout ? w.toLowerCase() : w;
+        return word.charAt(0).toUpperCase() + word.slice(1);
+      })
+      .join("");
   };
   const CAT_PAGES = { apparel: "apparel", footwear: "shoes", accessories: "accessories", objects: "objects" };
   const liveHref = (item) => {

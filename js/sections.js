@@ -559,10 +559,10 @@
     if (el.classList.contains("is-busy")) return;
     el.classList.add("is-busy");
     window.AugustCart.addVariant(id, 1)
-      .then(() => {
+      .then((line) => {
         flash(el);
         if (opts.cart && opts.cart.style === "page") location.href = routes.cart || "/cart";
-        else if (opensBagSheet() && !el.closest("[data-cart-addons]")) openBag();
+        else if (showsBagCard() && !el.closest("[data-cart-addons]")) window.AugustBag.added?.(line);
       })
       .catch(() => {
         const card = el.closest("a[href]");
@@ -636,7 +636,7 @@
           if (error) error.hidden = true;
           if (btn) btn.disabled = true;
           window.AugustCart.addVariant(id, 1, Object.keys(properties).length ? properties : undefined)
-            .then(() => {
+            .then((line) => {
               if (opts.cart && opts.cart.style === "page") {
                 location.href = routes.cart || "/cart";
                 return;
@@ -644,7 +644,7 @@
               if (btn) btn.textContent = "Added ✓";
               setTimeout(() => {
                 window.Sheet.close("quick-view-sheet");
-                if (opensBagSheet()) openBag();
+                if (showsBagCard()) window.AugustBag.added?.(line);
               }, 700);
             })
             .catch((err) => {
@@ -1064,9 +1064,8 @@
 
   /* ── Bag: offers, promotions and the bag sheet ──────────────
      "Cart opens instantly with the promotions and free shipping showing."
-     The product page has its own added-to-bag sheet (august-live.js); a quick
-     add from a card, quick view or add-on opens this one. Both show the same
-     offers: the header banner, promotion status, free-shipping progress.
+     Offers shown on the added-to-bag card and the drawer: the header banner and
+     promotion status (cart-drawer.js paints count and free-shipping progress).
      Promotions without Shopify Plus: the theme can show and track them, the
      discount itself is an ordinary Shopify discount (see theme/README.md). */
   const bagCfg = boot.bag || {};
@@ -1147,39 +1146,13 @@
     });
   };
 
-  const opensBagSheet = () => {
+  /* The card and drawer live in js/cart-drawer.js. */
+  const showsBagCard = () => {
     const style = opts.cart && opts.cart.style;
-    return style !== "page" && style !== "compatible" && boot.template !== "cart" && !!$("#bag-sheet");
+    return style !== "page" && style !== "compatible" && boot.template !== "cart";
   };
 
-  const openBag = () => {
-    const sheet = $("#bag-sheet");
-    if (!sheet || !window.Sheet) return false;
-    const items = window.AugustCart && window.AugustCart.items ? window.AugustCart.items() : [];
-    const lines = $("[data-bag-lines]", sheet);
-    if (lines) {
-      const shown = items.slice(-4).reverse();
-      const more = items.length - shown.length;
-      lines.innerHTML =
-        shown
-          .map((item) => {
-            const meta = [item.brand, item.size, item.qty > 1 ? `× ${item.qty}` : ""].filter(Boolean).join(" · ");
-            const img = item.img ? `<img src="${escHtml(item.img)}" alt="" width="64" height="64" loading="lazy">` : "";
-            return (
-              `<div class="bag-line"><span class="bag-line__thumb">${img}</span>` +
-              `<span class="bag-line__info"><span class="bag-line__title">${escHtml(item.title)}</span>` +
-              `<span class="bag-line__meta">${escHtml(meta)}</span></span>` +
-              `<span class="bag-line__price">${formatMoney(Math.round((Number(item.price) || 0) * 100 * (Number(item.qty) || 1)))}</span></div>`
-            );
-          })
-          .join("") + (more > 0 ? `<p class="bag-line__more">+ ${more} more in your bag</p>` : "");
-    }
-    paintBagOffers();
-    window.Sheet.open("bag-sheet");
-    return true;
-  };
-
-  window.AugustBag = { open: openBag, promoOf, promoState, paintBanner, refresh: paintBagOffers };
+  window.AugustBag = Object.assign(window.AugustBag || {}, { promoOf, promoState, paintBanner, refresh: paintBagOffers });
   document.addEventListener("august:cart-changed", paintBagOffers);
 
   /* ── Button labels typed in ALL CAPS ─────────────────────────

@@ -6,7 +6,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 33px;
+  min-width: 33px;
   height: 33px;
   padding: 0;
   border: 0;
@@ -17,8 +17,10 @@
   transition: transform 0.14s ease;
 }
 
-.avatar-btn .avatar {
-  display: block;
+.avatar-signin {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 @media (hover: hover) {
@@ -152,11 +154,6 @@
   background: var(--color-ink-soft);
   flex-shrink: 0;
   object-fit: cover;
-}
-
-/* Demo pfp atop the signed-out dropdown */
-.profile-drop__signed-out .profile-drop__avatar-lg {
-  margin: 0 auto 10px;
 }
 
 .profile-drop__name {

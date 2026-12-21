@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="css/pages.css" />
     <link rel="stylesheet" href="css/profile.css" />
     <link rel="stylesheet" href="css/sheet.css" />
+    <link rel="stylesheet" href="css/bag.css" />
     <link rel="stylesheet" href="css/tabbar.css" />
     <link rel="stylesheet" href="css/segmented.css" />
     <link rel="stylesheet" href="css/offer.css" />
@@ -48,7 +49,7 @@
           <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" data-nav-toggle>Menu</button>
           <a class="wordmark" href="index.html">August</a>
           <div class="header-mobile__actions">
-            <img class="avatar" src="assets/avatar-demo.jpg" width="33" height="33" alt="" />
+            <span class="avatar avatar-initials" hidden></span>
             <a href="cart.html" aria-label="Bag"><img class="icon-bag" src="assets/icon-bag.svg" alt="" /></a>
           </div>
         </div>
@@ -74,7 +75,7 @@
             </label>
             <div class="util-actions">
               <a href="cart.html" aria-label="Bag"><img class="icon-bag" src="assets/icon-bag.svg" alt="" /></a>
-              <img class="avatar" src="assets/avatar-demo.jpg" width="33" height="33" alt="" />
+              <span class="avatar avatar-initials" hidden></span>
             </div>
           </div>
         </div>
@@ -196,7 +197,7 @@
         <div data-account-signed-in hidden>
           <header class="account-head">
             <div class="account-head__pic">
-              <img class="account-head__avatar" src="assets/account-fit.jpg" alt="" />
+              <span class="account-head__avatar" data-account-initials aria-hidden="true"></span>
             </div>
             <div class="account-head__meta">
               <div class="account-head__title">
@@ -400,6 +401,7 @@
     <script src="js/orders.js"></script>
     <script src="js/main.js"></script>
     <script src="js/sheet.js"></script>
+    <script src="js/cart-drawer.js"></script>
     <script src="js/segmented.js"></script>
     <script src="js/profile.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin></script>

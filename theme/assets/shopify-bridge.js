@@ -8,9 +8,8 @@
    liquid:asset keep
    Load order: catalog.js → auxdata.js → shopify-bridge.js → shopify.js →
    august-live.js → main.js … profile.js. profile.js only defines
-   window.AugustProfile on DOMContentLoaded, so the profile seed below
-   writes localStorage directly and synchronously (before profile.js's
-   demo seed could run). */
+   window.AugustProfile on DOMContentLoaded, so the profile sync below
+   writes localStorage directly and synchronously. */
 (() => {
   const boot = window.AugustBootstrap;
   const live = !!(boot && boot.live);
@@ -24,7 +23,6 @@
   if (!live) return;
 
   const PROFILE_KEY = "august_user";
-  const SIGNED_OUT_KEY = "august_signed_out";
 
   const json = (url, opts) =>
     fetch(url, { credentials: "same-origin", ...opts }).then((res) => {
@@ -157,7 +155,7 @@
   };
 
   /* Customer → august_user (what profile.js / account.js read). Runs at
-     parse time so profile.js never seeds the demo user on the live theme. */
+     parse time so the header and account page read the right state. */
   const syncProfile = () => {
     const customer = boot.customer;
     let current = null;
@@ -166,11 +164,8 @@
     } catch {}
 
     if (!customer) {
-      // Not signed in → make sure no stale/demo profile lingers.
-      if (current) {
-        localStorage.removeItem(PROFILE_KEY);
-        localStorage.setItem(SIGNED_OUT_KEY, "1");
-      }
+      // Not signed in → make sure no stale profile lingers.
+      if (current) localStorage.removeItem(PROFILE_KEY);
       return;
     }
 
@@ -188,7 +183,6 @@
     };
     Object.keys(merged).forEach((k) => merged[k] == null && delete merged[k]);
     localStorage.setItem(PROFILE_KEY, JSON.stringify(merged));
-    localStorage.removeItem(SIGNED_OUT_KEY);
   };
 
   try {

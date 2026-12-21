@@ -1340,6 +1340,20 @@ window.AugustCart = (() => {
     write(list);
   };
 
+  const replace = (next) => write(Array.isArray(next) ? next : []);
+
+  const setQuantity = (keyOrIndex, quantity) => {
+    const list = items();
+    const qty = Math.max(0, Math.min(99, Number(quantity) || 0));
+    let index = -1;
+    if (typeof keyOrIndex === "number") index = keyOrIndex;
+    else if (keyOrIndex != null) index = list.findIndex((i) => i.key === keyOrIndex);
+    if (index < 0) return;
+    if (qty <= 0) list.splice(index, 1);
+    else list[index] = { ...list[index], qty };
+    write(list);
+  };
+
   const clear = () => write([]);
 
   const count = () => items().reduce((n, i) => n + i.qty, 0);
@@ -1369,5 +1383,5 @@ window.AugustCart = (() => {
     return order;
   };
 
-  return { items, add, removeAt, clear, count, subtotal, orders, placeOrder };
+  return { items, add, removeAt, replace, setQuantity, clear, count, subtotal, orders, placeOrder };
 })();

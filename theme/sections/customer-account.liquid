@@ -31,7 +31,7 @@
         {%- if avatar -%}
           <img class="account-head__avatar" src="{{ avatar | image_url: width: 320, height: 320, crop: 'center' }}" alt="" width="160" height="160">
         {%- else -%}
-          <img class="account-head__avatar" src="{{ 'avatar-demo.jpg' | asset_url }}" alt="" width="600" height="600">
+          <span class="account-head__avatar" data-account-initials aria-hidden="true"></span>
         {%- endif -%}
       </div>
       <div class="account-head__meta">

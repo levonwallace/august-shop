@@ -97,7 +97,7 @@
             "description": "",
             "text_align": "align--middle-left",
             "color": "homepage--white",
-            "link_text": "SHOP NOW",
+            "link_text": "",
             "link": "shopify://collections/arcteryx",
             "button_color": "btn--white",
             "button_style": "btn"
@@ -114,7 +114,7 @@
             "description": "",
             "text_align": "align--middle-left",
             "color": "homepage--white",
-            "link_text": "SHOP NOW",
+            "link_text": "",
             "link": "shopify://collections/born-x-raised",
             "button_color": "btn--white",
             "button_style": "btn"
@@ -131,7 +131,7 @@
             "description": "",
             "text_align": "align--top-left",
             "color": "homepage--white",
-            "link_text": "SHOP NOW",
+            "link_text": "",
             "link": "shopify://collections/adidas",
             "button_color": "btn--white",
             "button_style": "btn"
@@ -148,7 +148,7 @@
             "description": "",
             "text_align": "align--top-left",
             "color": "homepage--white",
-            "link_text": "SHOP NOW",
+            "link_text": "",
             "link": "shopify://collections/found",
             "button_color": "btn--white",
             "button_style": "btn"
@@ -165,7 +165,7 @@
             "description": "",
             "text_align": "align--middle-left",
             "color": "homepage--white",
-            "link_text": "Shop Now",
+            "link_text": "",
             "link": "shopify://collections/stussy",
             "button_color": "btn--white",
             "button_style": "btn"
@@ -253,7 +253,7 @@
             "richtext": "",
             "text_align": "align--middle-left",
             "text_color": "text--white",
-            "link_text": "SHOP NOW",
+            "link_text": "",
             "link": "shopify://collections/august",
             "button_color": "btn--white",
             "button_style": "btn"
@@ -272,7 +272,7 @@
             "richtext": "",
             "text_align": "align--middle-left",
             "text_color": "text--white",
-            "link_text": "SHOP NOW",
+            "link_text": "",
             "link": "shopify://collections/estudio-niksen",
             "button_color": "btn--white",
             "button_style": "btn"
@@ -291,7 +291,7 @@
             "richtext": "",
             "text_align": "align--middle-left",
             "text_color": "text--white",
-            "link_text": "SHOP NOW",
+            "link_text": "",
             "link": "shopify://collections/pass-port",
             "button_color": "btn--white",
             "button_style": "btn"
@@ -310,7 +310,7 @@
             "richtext": "",
             "text_align": "align--middle-left",
             "text_color": "text--white",
-            "link_text": "SHOP NOW",
+            "link_text": "",
             "link": "shopify://collections/kidsuper-studios",
             "button_color": "btn--white",
             "button_style": "btn"
@@ -328,7 +328,7 @@
             "richtext": "",
             "text_align": "align--middle-left",
             "text_color": "text--white",
-            "link_text": "SHOP NOW",
+            "link_text": "",
             "link": "shopify://collections/one-of-these-days",
             "button_color": "btn--white",
             "button_style": "btn"
@@ -347,7 +347,7 @@
             "richtext": "",
             "text_align": "align--middle-left",
             "text_color": "text--white",
-            "link_text": "SHOP NOW",
+            "link_text": "",
             "link": "shopify://collections/katie-weber",
             "button_color": "btn--white",
             "button_style": "btn"

@@ -103,10 +103,10 @@
                   {%- elsif item.final_price < promo_limit_cents -%}
                     <div class="cart-line__meta cart-line__promo-note">Promotion eligible</div>
                   {%- endif -%}
-                  {%- if settings.cart_show_quantity -%}
-                    <div class="cart-line__qty">
+                          {%- if settings.cart_show_quantity -%}
+                    <div class="cart-line__qty" data-cart-qty-wrap>
                       <button type="button" data-cart-qty="-1" aria-label="Decrease quantity">−</button>
-                      <span>{{ item.quantity }}</span>
+                      <input class="cart-line__qty-input" type="number" inputmode="numeric" min="1" max="99" step="1" value="{{ item.quantity }}" aria-label="Quantity" data-cart-qty-input>
                       <button type="button" data-cart-qty="1" aria-label="Increase quantity">+</button>
                     </div>
                   {%- endif -%}
@@ -174,12 +174,17 @@
             </div>
           {%- endif -%}
           {%- if show_fulfill -%}
+            {%- comment -%} Ship is the default when no fulfillment preference is stored yet. {%- endcomment -%}
+            {%- assign fulfill_ship = true -%}
+            {%- if cart.attributes.fulfillment == 'pickup' -%}
+              {%- assign fulfill_ship = false -%}
+            {%- endif -%}
             <div class="segmented segmented--compact cart-fulfill" data-segmented data-cart-fulfill role="radiogroup" aria-label="Fulfillment">
               <span class="segmented__thumb" aria-hidden="true"></span>
-              <button class="segmented__segment{% if cart.attributes.fulfillment != 'ship' %} is-active{% endif %}" type="button" role="radio" aria-checked="{% if cart.attributes.fulfillment != 'ship' %}true{% else %}false{% endif %}" data-value="pickup">{{ pickup_label }}</button>
-              <button class="segmented__segment{% if cart.attributes.fulfillment == 'ship' %} is-active{% endif %}" type="button" role="radio" aria-checked="{% if cart.attributes.fulfillment == 'ship' %}true{% else %}false{% endif %}" data-value="ship">{{ ship_label }}</button>
+              <button class="segmented__segment{% unless fulfill_ship %} is-active{% endunless %}" type="button" role="radio" aria-checked="{% unless fulfill_ship %}true{% else %}false{% endunless %}" data-value="pickup">{{ pickup_label }}</button>
+              <button class="segmented__segment{% if fulfill_ship %} is-active{% endif %}" type="button" role="radio" aria-checked="{% if fulfill_ship %}true{% else %}false{% endif %}" data-value="ship">{{ ship_label }}</button>
             </div>
-            <p class="cart-fulfill__note" data-cart-fulfill-note data-note-pickup="{{ pickup_note | escape }}" data-note-ship="{{ ship_note | escape }}">{% if cart.attributes.fulfillment == 'ship' %}{{ ship_note }}{% else %}{{ pickup_note }}{% endif %}</p>
+            <p class="cart-fulfill__note" data-cart-fulfill-note data-note-pickup="{{ pickup_note | escape }}" data-note-ship="{{ ship_note | escape }}">{% if fulfill_ship %}{{ ship_note }}{% else %}{{ pickup_note }}{% endif %}</p>
           {%- endif -%}
           <div class="summary-row">
             <span>Subtotal</span><span data-cart-subtotal>{{ cart.items_subtotal_price | money }}</span>
@@ -191,7 +196,7 @@
           {%- endfor -%}
           <div class="summary-row summary-row--muted">
             {%- if show_fulfill -%}
-              <span data-cart-ship-label data-label-pickup="{{ pickup_label | escape }}" data-label-ship="Shipping">{{ pickup_label }}</span><span data-cart-ship-value data-value-pickup="Free" data-value-ship="At checkout">Free</span>
+              <span data-cart-ship-label data-label-pickup="{{ pickup_label | escape }}" data-label-ship="Shipping">{% if fulfill_ship %}Shipping{% else %}{{ pickup_label }}{% endif %}</span><span data-cart-ship-value data-value-pickup="Free" data-value-ship="At checkout">{% if fulfill_ship %}At checkout{% else %}Free{% endif %}</span>
             {%- else -%}
               <span>Shipping</span><span>At checkout</span>
             {%- endif -%}

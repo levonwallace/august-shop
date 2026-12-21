@@ -1,0 +1,300 @@
+/* August — Bag UI: added-to-bag card, cart drawer, quantity stepper and
+   free-shipping bar. Loaded by the prototype pages and the theme. */
+
+/* ── Added-to-bag card (centered) ────────────────────────── */
+.sheet--card {
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sheet--card .sheet__panel {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  max-height: calc(100% - 8px);
+  min-height: 0;
+  border-radius: 24px;
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.34);
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.97);
+  transition:
+    transform var(--dur-swipe) var(--ease-swipe),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.sheet--card.is-open .sheet__panel {
+  opacity: 1;
+  transform: none;
+}
+
+.sheet--card .sheet__grabber {
+  display: none;
+}
+
+.sheet--card .sheet__header {
+  padding-top: 18px;
+  cursor: default;
+}
+
+/* ── Cart drawer: a glass island docked to the right ─────── */
+.sheet--drawer {
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 12px;
+}
+
+.sheet--drawer .sheet__panel {
+  width: min(420px, 100%);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  border-radius: 24px;
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.34);
+  transform: translate3d(calc(100% + 24px), 0, 0);
+}
+
+.sheet--drawer.is-open .sheet__panel {
+  transform: translate3d(0, 0, 0);
+}
+
+.sheet--drawer .sheet__grabber {
+  display: none;
+}
+
+.sheet--drawer .sheet__header {
+  padding-top: 18px;
+  cursor: default;
+  touch-action: auto;
+}
+
+@media (max-width: 560px) {
+  .sheet--drawer {
+    padding: 8px;
+  }
+
+  .sheet--drawer .sheet__panel {
+    border-radius: 22px;
+  }
+}
+
+/* The bag floats over the page: no iOS card shrink behind it. */
+@media (max-width: 900px) {
+  body.sheet-open:has(.sheet--drawer.is-open, .sheet--card.is-open) .page {
+    transform: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  body.sheet-open:has(.sheet--drawer.is-open, .sheet--card.is-open)::before {
+    display: none;
+  }
+}
+
+.bag-sheet__count,
+.bag-card__count {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+
+.bag-card__count {
+  margin: 0 4px 12px;
+}
+
+.bag-sheet__count:empty,
+.bag-card__count:empty {
+  display: none;
+}
+
+/* ── Free-shipping progress ──────────────────────────────── */
+.cart-free {
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+
+.cart-free[hidden] {
+  display: none;
+}
+
+.cart-free__bar {
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: rgba(15, 15, 15, 0.08);
+  overflow: hidden;
+}
+
+.cart-free__bar span {
+  display: block;
+  height: 100%;
+  width: var(--pct, 0%);
+  background: var(--color-verdigris);
+  transition: width var(--dur-med) var(--ease-swipe);
+}
+
+.cart-free--bag,
+.sheet--card .cart-free {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--color-chip);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+/* ── Quantity stepper ────────────────────────────────────── */
+.cart-line__qty {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-chip);
+  border: 1px solid var(--color-border-soft);
+  overflow: hidden;
+}
+
+.cart-line__qty button {
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cart-line__qty button:hover {
+  background: rgba(15, 15, 15, 0.06);
+}
+
+.cart-line__qty-input {
+  width: 40px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  text-align: center;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.cart-line__qty-input:focus {
+  outline: 2px solid var(--color-ink-verdigris);
+  outline-offset: -2px;
+}
+
+.cart-line__qty-input::-webkit-outer-spin-button,
+.cart-line__qty-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ── Drawer lines ────────────────────────────────────────── */
+.bag-sheet__lines {
+  display: grid;
+  gap: 8px;
+}
+
+.bag-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-chrome);
+  background: #fff;
+}
+
+.bag-line__thumb {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-card);
+  background: #f6f6f4;
+  overflow: hidden;
+}
+
+.bag-line__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.bag-line__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.bag-line__title {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+.bag-line__meta {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.bag-line__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  align-self: stretch;
+  flex: 0 0 auto;
+}
+
+.bag-line__price {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.bag-line__remove {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 11px;
+  color: var(--color-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.bag-line__more {
+  margin: 0;
+  padding: 24px 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.bag-sheet__subtotal {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 4px 12px;
+  font-size: 14px;
+  font-weight: 500;
+}

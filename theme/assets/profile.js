@@ -1,7 +1,18 @@
 /* August — User Profile & Personalization */
+
+/* Earlier builds signed every visitor in as a sample shopper. Clear that
+   leftover once from browsers that still have it. */
+(() => {
+  try {
+    if (window.AugustBootstrap?.live || localStorage.getItem("august_demo_cleared")) return;
+    const user = JSON.parse(localStorage.getItem("august_user"));
+    if (user?.email === "levon@august-shop.com") localStorage.removeItem("august_user");
+    localStorage.setItem("august_demo_cleared", "1");
+  } catch {}
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
   const STORAGE_KEY = "august_user";
-  const SIGNED_OUT_KEY = "august_signed_out";
 
   /* Shopify port: customer + metafields namespace `august`
        homepage          type json     { enabled, department, category, saleOnly }
@@ -73,34 +84,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const save = (data) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    localStorage.removeItem(SIGNED_OUT_KEY);
     window.dispatchEvent(new CustomEvent("august:profile-changed", { detail: data }));
   };
 
   const logout = () => {
     localStorage.removeItem(STORAGE_KEY);
-    // Remember the explicit sign-out so the demo seed doesn't log back in
-    localStorage.setItem(SIGNED_OUT_KEY, "1");
     window.dispatchEvent(new CustomEvent("august:profile-changed", { detail: null }));
   };
-
-  /* ── Demo seed ────────────────────────────────────────────
-     Prototype ships "already logged in" with the example prefs:
-     homepage set to men's shoes on sale. Sign out to see logged-out. */
-  // Theme: shopify-bridge.js seeds/clears the profile from the real customer.
-  if (!load() && !localStorage.getItem(SIGNED_OUT_KEY) && !window.AugustBootstrap?.live) {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        ...defaults(),
-        name: "Levon Wallace",
-        email: "levon@august-shop.com",
-        homepage: { enabled: true, department: "men", category: "shoes", saleOnly: true },
-        preferredBrands: ["vans", "hoka"],
-        createdAt: Date.now() - 1000 * 60 * 60 * 24 * 90,
-      })
-    );
-  }
 
   /* Human-readable label for a homepage pref, e.g. "Men's shoes on sale" */
   const feedLabel = (hp) => {
@@ -232,10 +222,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const avatarEls = document.querySelectorAll(".avatar");
   if (!avatarEls.length) return;
 
-  const desktopAvatar = document.querySelector(".header-desktop .avatar, .header-utilities .avatar");
-  /* Theme: the header <img.avatar> src is resolved by Liquid (asset_url /
-     settings.avatar_default), so reuse it for the large avatars. */
-  const AVATAR_SRC = (avatarEls[0] && avatarEls[0].getAttribute("src")) || "assets/avatar-demo.jpg";
+  /* Theme: the header slot is an <img.avatar> only when the merchant set
+     settings.avatar_default. Otherwise signed-in shoppers get initials. */
+  const AVATAR_SRC = document.querySelector("img.avatar")?.getAttribute("src") || "";
 
   const injectProfileUI = () => {
     const shell = document.createElement("div");
@@ -250,7 +239,9 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="profile-drop__signed-in" data-profile-signed-in hidden>
           <div class="profile-drop__user">
-            <img class="profile-drop__avatar-lg" src="${AVATAR_SRC}" alt="" />
+            ${AVATAR_SRC
+              ? `<img class="profile-drop__avatar-lg" src="${AVATAR_SRC}" alt="" />`
+              : `<span class="profile-drop__avatar-lg" data-profile-initials aria-hidden="true"></span>`}
             <div>
               <p class="profile-drop__name" data-profile-display-name></p>
               <p class="profile-drop__email" data-profile-display-email></p>
@@ -333,10 +324,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "avatar-btn";
-    btn.setAttribute("aria-label", "Account");
     btn.setAttribute("data-avatar-trigger", "");
     img.replaceWith(btn);
     btn.appendChild(img);
+    // Desktop has no tab bar, so signed-out shoppers get a text link here.
+    if (!btn.closest(".header-mobile")) {
+      btn.insertAdjacentHTML("beforeend", '<span class="avatar-signin" hidden>Sign in</span>');
+    }
   });
 
   /* ── Render state ───────────────────────────────────────── */
@@ -346,12 +340,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const renderSheetBody = (user) => {
     if (!profileSheetBody) return;
-    if (user && user.name) {
+    if (user) {
       profileSheetBody.innerHTML = `
         <div class="profile-sheet__user">
-          <img class="profile-sheet__avatar-lg" src="${AVATAR_SRC}" alt="" />
+          ${AVATAR_SRC
+            ? `<img class="profile-sheet__avatar-lg" src="${AVATAR_SRC}" alt="" />`
+            : `<span class="profile-sheet__avatar-lg" aria-hidden="true">${initials(user.name || user.email)}</span>`}
           <div class="profile-sheet__user-meta">
-            <p class="profile-sheet__name">${user.name}</p>
+            <p class="profile-sheet__name">${user.name || user.email}</p>
             <p class="profile-sheet__email">${user.email}</p>
           </div>
         </div>
@@ -404,12 +400,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const user = load();
     const triggers = $$("[data-avatar-trigger]");
 
-    // Header always shows the profile photo (signed in or out).
+    // The header only shows a profile picture to signed-in shoppers.
     triggers.forEach((btn) => {
-      const img = btn.querySelector(".avatar");
-      if (img) img.hidden = false;
-      const badge = btn.querySelector(".avatar-initials");
-      if (badge) badge.hidden = true;
+      // Phones sign in from the tab bar's Profile item.
+      btn.hidden = !user && !!btn.closest(".header-mobile");
+      btn.setAttribute("aria-label", user ? "Account" : "Sign in");
+      const pic = btn.querySelector(".avatar");
+      if (pic) {
+        pic.hidden = !user;
+        if (user && pic.tagName !== "IMG") pic.textContent = initials(user.name || user.email);
+      }
+      const signIn = btn.querySelector(".avatar-signin");
+      if (signIn) signIn.hidden = !!user;
     });
 
     const nudge = document.querySelector("[data-feed-nudge]");
@@ -423,7 +425,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const i = $("[data-profile-initials]");
       if (n) n.textContent = user.name;
       if (e) e.textContent = user.email;
-      if (i) i.textContent = initials(user.name);
+      if (i) i.textContent = initials(user.name || user.email);
     } else {
       signedOut.hidden = false;
       signedIn.hidden = true;
@@ -683,6 +685,21 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
+  /* Desktop Everything: the headline sits under the first row of products.
+     Phones keep it on top, because their grid is a sideways swipe strip. */
+  const lockupDesktop = window.matchMedia("(min-width: 901px)");
+  const placeLockup = () => {
+    const page = document.querySelector('.page--home[data-home-mode="everything"]');
+    const copy = page?.querySelector(".home-copy");
+    const grid = page?.querySelector(".home-grid[data-everything-grid]");
+    const lockup = page?.querySelector(".home-lockup");
+    if (!copy || !grid || !lockup) return;
+    const firstRow = [...grid.querySelectorAll(":scope > .product-card")].slice(0, 4);
+    if (lockupDesktop.matches && firstRow.length) firstRow.at(-1).after(lockup);
+    else copy.append(lockup);
+  };
+  lockupDesktop.addEventListener("change", placeLockup);
+
   /* Everything = standardized shop of current availability.
      Used when logged out, or when the feed toggle is off. */
   const applyEverythingHero = () => {
@@ -699,6 +716,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "data-home-mode",
         (curated && curated.getAttribute("data-home-curated")) || "everything"
       );
+      placeLockup();
       tagSwipeCards(page);
       return;
     }
@@ -720,6 +738,7 @@ document.addEventListener("DOMContentLoaded", () => {
       grid.setAttribute("data-everything-grid", "");
       grid.innerHTML = products.slice(0, 16).map(cardMarkup).join("");
     }
+    placeLockup();
 
     const shelves = document.querySelectorAll(".home-statement__grid");
     const apparel = products.filter((p) => p.cat === "apparel" || p.cat === "accessories");

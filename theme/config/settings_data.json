@@ -111,6 +111,10 @@
     "offer_delay": 1500,
     "og_image": "shopify://shop_images/AUGUST-logo_Friz_Quadrata_526a41c6-ee41-4ba4-ad76-f1a926d7296c.png",
     "social_soundcloud_link": "https://soundcloud.com/augustshop",
+    "cart_show_quantity": true,
+    "show_free_shipping_message": true,
+    "message": "Spend ||amount|| more for free shipping",
+    "free_shipping_limit": "225",
     "blocks": {
       "11468047240823483236": {
         "type": "shopify://apps/sezzle-widget/blocks/checkout-embed/f3a53793-e118-4764-a86b-a79bfedb0d5f",

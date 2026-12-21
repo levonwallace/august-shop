@@ -812,6 +812,14 @@ document.addEventListener("DOMContentLoaded", () => {
       b.textContent = String(n);
       b.hidden = n === 0;
     });
+    document.querySelectorAll("[data-cart-count]").forEach((el) => {
+      if (el.closest("[data-cart-list], .cart-page__count")) return;
+      el.textContent = String(n);
+      if (el.classList.contains("bag-link__count")) el.hidden = n === 0;
+    });
+    document.querySelectorAll("[data-bag-count]").forEach((el) => {
+      el.textContent = n > 0 ? `${n} item${n === 1 ? "" : "s"}` : "";
+    });
   };
   syncBadges();
   window.addEventListener("august:cart-changed", syncBadges);

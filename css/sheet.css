@@ -491,10 +491,18 @@ body.sheet-open .page-scroll {
 }
 
 /* Two buttons side by side in a sheet footer */
+/* Two equal buttons side by side; they stack when there isn't room. */
 .sheet__footer .btn-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 10px;
+}
+
+.sheet__footer .btn-row > * {
+  min-width: 0;
+  padding-inline: 8px;
+  text-align: center;
+  white-space: normal;
 }
 
 /* ── Profile sheet content atoms (mobile-only) ─────────────── */
@@ -521,14 +529,6 @@ body.sheet-open .page-scroll {
   font-weight: 600;
   letter-spacing: 0.6px;
   flex-shrink: 0;
-  object-fit: cover;
-}
-
-/* Demo pfp in the signed-out sheet hero */
-.profile-sheet__hero-pfp {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
   object-fit: cover;
 }
 

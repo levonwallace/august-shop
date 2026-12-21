@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="css/pages.css" />
     <link rel="stylesheet" href="css/profile.css" />
     <link rel="stylesheet" href="css/sheet.css" />
+    <link rel="stylesheet" href="css/bag.css" />
     <link rel="stylesheet" href="css/tabbar.css" />
     <link rel="stylesheet" href="css/segmented.css" />
     <link rel="stylesheet" href="css/search.css" />
@@ -50,7 +51,7 @@
           <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" data-nav-toggle>Menu</button>
           <a class="wordmark" href="index.html">August</a>
           <div class="header-mobile__actions">
-            <img class="avatar" src="assets/avatar-demo.jpg" width="33" height="33" alt="" />
+            <span class="avatar avatar-initials" hidden></span>
             <a href="cart.html" aria-label="Bag"><img class="icon-bag" src="assets/icon-bag.svg" alt="" /></a>
           </div>
         </div>
@@ -76,7 +77,7 @@
             </label>
             <div class="util-actions">
               <a href="cart.html" aria-label="Bag"><img class="icon-bag" src="assets/icon-bag.svg" alt="" /></a>
-              <img class="avatar" src="assets/avatar-demo.jpg" width="33" height="33" alt="" />
+              <span class="avatar avatar-initials" hidden></span>
             </div>
           </div>
         </div>
@@ -207,7 +208,7 @@
             <button type="button" class="segmented__segment" role="radio" aria-checked="false" data-value="11">11</button>
             <button type="button" class="segmented__segment" role="radio" aria-checked="false" data-value="12">12</button>
           </div>
-          <button type="button" class="btn btn--primary btn--block" data-sheet-open="atb-sheet">Add to bag — $125.00</button>
+          <button type="button" class="btn btn--primary btn--block" data-pdp-atb>Add to bag — $125.00</button>
           <p class="buy-box__note">Free local pickup in Madison  ·  Ships nationwide</p>
           <div class="ask-ai">
             <input class="ask-ai__input" type="text" value="Ask anything about this product" readonly />
@@ -344,6 +345,7 @@
     <script src="js/pdp.js"></script>
     <script src="js/main.js"></script>
     <script src="js/sheet.js"></script>
+    <script src="js/cart-drawer.js"></script>
     <script src="js/segmented.js"></script>
     <script src="js/profile.js"></script>
     <script src="js/offer.js"></script>

@@ -336,7 +336,6 @@
       if (a === "signout") {
         try {
           localStorage.removeItem("august_user");
-          localStorage.setItem("august_signed_out", "1");
         } catch {}
       }
       location.href = to;
@@ -545,29 +544,6 @@
       qtyInput.value = Math.max(1, next);
     });
 
-    const sheet = document.getElementById("atb-sheet");
-    const sheetTitle = sheet?.querySelector(".sheet-confirm__title");
-    const sheetSub = sheet?.querySelector(".sheet-confirm__sub");
-    const sheetThumb = sheet?.querySelector(".sheet-confirm__thumb img");
-    const sheetErr = sheet?.querySelector("[data-atb-error]");
-    const sheetBadge = sheet?.querySelector("[data-atb-badge]");
-    const badgeText = sheetBadge?.textContent;
-    const sheetFree = sheet?.querySelector("[data-atb-free]");
-    const paintSheetFree = () => {
-      if (!sheetFree || !window.AugustCart) return;
-      const limit = Number(sheetFree.dataset.limit) / 100 || 0;
-      const subtotal = window.AugustCart.subtotal ? window.AugustCart.subtotal() : 0;
-      const left = Math.max(0, limit - subtotal);
-      const text = sheetFree.querySelector("[data-atb-free-text]");
-      if (text) {
-        text.textContent =
-          left > 0
-            ? (sheetFree.dataset.message || "Spend ||amount|| more for free shipping").replace("||amount||", money(left))
-            : sheetFree.dataset.done || "You’ve unlocked free shipping";
-      }
-      sheetFree.style.setProperty("--pct", (limit > 0 ? Math.min(100, (subtotal / limit) * 100) : 100) + "%");
-    };
-
     /* Line-item properties and the selling plan travel with the add, exactly
        as a normal form post would send them. */
     const lineExtras = () => {
@@ -588,38 +564,34 @@
       if (cartStyle === "compatible") return;
       e.preventDefault();
       const v = findVariant();
-      if (!v || !v.available) return;
-      if (cartStyle === "page") {
-        try {
-          const extras = lineExtras();
-          await window.AugustCart.addVariant(v.id, Math.max(1, parseInt(qtyInput?.value, 10) || 1), extras.properties, extras.sellingPlan);
-          location.href = boot.routes?.cart || "/cart";
-        } catch (err) {
-          if (atb) atb.textContent = err?.message || "Couldn't add — try again";
-        }
-        return;
-      }
+      if (!v || !v.available || atb?.disabled) return;
       const qty = Math.max(1, parseInt(qtyInput?.value, 10) || 1);
-      if (sheetErr) sheetErr.hidden = true;
-      if (sheetBadge) sheetBadge.textContent = "Adding…";
+      const label = atb?.textContent;
+      if (atb) atb.disabled = true;
       try {
-        const Cart = window.AugustCart;
-        if (!Cart?.addVariant) throw new Error("Cart unavailable");
+        if (!window.AugustCart?.addVariant) throw new Error("Cart unavailable");
         const extras = lineExtras();
-        await Cart.addVariant(v.id, qty, extras.properties, extras.sellingPlan);
-        if (sheetBadge) sheetBadge.textContent = badgeText || "Added to bag";
-        if (sheetTitle) sheetTitle.textContent = pdp.title;
-        if (sheetSub) {
-          const bits = [pdp.brand, v.title !== "Default Title" ? v.title : "", qty > 1 ? `× ${qty}` : "", money(v.price)].filter(Boolean);
-          sheetSub.textContent = bits.join(" · ");
+        await window.AugustCart.addVariant(v.id, qty, extras.properties, extras.sellingPlan);
+        if (cartStyle === "page") {
+          location.href = boot.routes?.cart || "/cart";
+          return;
         }
-        if (sheetThumb && (v.img || pdp.img)) sheetThumb.src = v.img || pdp.img;
-        paintSheetFree();
+        // Centered card → "View cart" opens the drawer (cart-drawer.js).
+        window.AugustBag?.added?.({
+          title: pdp.title,
+          brand: pdp.brand,
+          variant: v.title,
+          price: v.price,
+          img: v.img || pdp.img,
+          qty,
+        });
       } catch (err) {
-        if (sheetBadge) sheetBadge.textContent = "Couldn't add";
-        if (sheetErr) {
-          sheetErr.textContent = err?.message || "Something went wrong — try again.";
-          sheetErr.hidden = false;
+        if (cartStyle !== "page" && window.AugustBag?.failed) window.AugustBag.failed(err?.message);
+        else if (atb) atb.textContent = err?.message || "Couldn't add — try again";
+      } finally {
+        if (atb) {
+          atb.disabled = false;
+          if (cartStyle !== "page") atb.textContent = label;
         }
       }
     });
@@ -631,6 +603,12 @@
   const wireCart = () => {
     const root = document.querySelector("[data-cart-fulfill]");
     if (!root) return;
+    // Persist Ship as the default when the cart has no fulfillment attribute yet.
+    const active = root.querySelector(".is-active")?.getAttribute("data-value");
+    const attrs = window.AugustBootstrap?.cart?.attributes || {};
+    if (!attrs.fulfillment && active === "ship") {
+      window.AugustCart?.setAttributes?.({ fulfillment: "ship" }).catch(() => {});
+    }
     root.addEventListener("segmented:change", (e) => {
       const value = e.detail?.value === "ship" ? "ship" : "pickup";
       window.AugustCart?.setAttributes?.({ fulfillment: value }).catch(() => {});

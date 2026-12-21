@@ -4,7 +4,7 @@
       "type": "cart",
       "settings": {
         "bg": "palette--light bg--neutral",
-        "width": "wrapper",
+        "width": "wrapper--full",
         "padding_top": 10,
         "padding_bottom": 10
       }
@@ -54,7 +54,7 @@
       "settings": {
         "text_color": "text--neutral",
         "bg": "palette--light bg--neutral",
-        "width": "wrapper",
+        "width": "wrapper--full",
         "padding_top": 0,
         "padding_bottom": 0
       }

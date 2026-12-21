@@ -139,6 +139,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!user) return;
 
     set("[data-account-name-display]", user.name);
+    const who = String(user.name || user.email || "?").trim().split(/\s+/);
+    set("[data-account-initials]", who.slice(0, 2).map((w) => w[0]).join("").toUpperCase());
     set("[data-account-email]", user.email);
     if (user.createdAt || !window.AugustBootstrap?.live) set("[data-account-since]", monthYear(user.createdAt));
 

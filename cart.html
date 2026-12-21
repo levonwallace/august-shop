@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="css/pages.css" />
     <link rel="stylesheet" href="css/profile.css" />
     <link rel="stylesheet" href="css/sheet.css" />
+    <link rel="stylesheet" href="css/bag.css" />
     <link rel="stylesheet" href="css/tabbar.css" />
     <link rel="stylesheet" href="css/segmented.css" />
     <link rel="stylesheet" href="css/search.css" />
@@ -46,7 +47,7 @@
           <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav" data-nav-toggle>Menu</button>
           <a class="wordmark" href="index.html">August</a>
           <div class="header-mobile__actions">
-            <img class="avatar" src="assets/avatar-demo.jpg" width="33" height="33" alt="" />
+            <span class="avatar avatar-initials" hidden></span>
             <a href="cart.html" aria-label="Bag"><img class="icon-bag" src="assets/icon-bag.svg" alt="" /></a>
           </div>
         </div>
@@ -72,7 +73,7 @@
             </label>
             <div class="util-actions">
               <a href="cart.html" aria-label="Bag"><img class="icon-bag" src="assets/icon-bag.svg" alt="" /></a>
-              <img class="avatar" src="assets/avatar-demo.jpg" width="33" height="33" alt="" />
+              <span class="avatar avatar-initials" hidden></span>
             </div>
           </div>
         </div>
@@ -196,15 +197,15 @@
           <aside class="cart-summary" data-cart-summary>
             <div class="segmented segmented--compact cart-fulfill" data-segmented data-cart-fulfill role="radiogroup" aria-label="Fulfillment">
               <span class="segmented__thumb" aria-hidden="true"></span>
-              <button class="segmented__segment is-active" type="button" role="radio" aria-checked="true" data-value="pickup">Pickup</button>
-              <button class="segmented__segment" type="button" role="radio" aria-checked="false" data-value="ship">Ship</button>
+              <button class="segmented__segment" type="button" role="radio" aria-checked="false" data-value="pickup">Pickup</button>
+              <button class="segmented__segment is-active" type="button" role="radio" aria-checked="true" data-value="ship">Ship</button>
             </div>
-            <p class="cart-fulfill__note" data-cart-fulfill-note>Ready at 414 State St. Usually same day.</p>
+            <p class="cart-fulfill__note" data-cart-fulfill-note>1–2 business days from 414 State St.</p>
             <div class="summary-row">
               <span>Subtotal</span><span data-cart-subtotal>$0.00</span>
             </div>
             <div class="summary-row summary-row--muted">
-              <span data-cart-ship-label>Pickup</span><span data-cart-ship-value>Free</span>
+              <span data-cart-ship-label>Shipping</span><span data-cart-ship-value>At checkout</span>
             </div>
             <div class="summary-row summary-row--muted">
               <span>Tax</span><span>At checkout</span>
@@ -264,6 +265,7 @@
     <script src="js/shopify.js"></script>
     <script src="js/main.js"></script>
     <script src="js/sheet.js"></script>
+    <script src="js/cart-drawer.js"></script>
     <script src="js/segmented.js"></script>
     <script src="js/cart.js"></script>
     <script src="js/profile.js"></script>

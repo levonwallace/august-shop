@@ -45,10 +45,6 @@
     confirm in a sheet. page: add, then go to the bag. compatible: a plain form
     post (for apps that need the standard cart flow).
   endcomment
-  assign ajax_cart = true
-  if settings.cart_style == 'page' or settings.cart_style == 'compatible'
-    assign ajax_cart = false
-  endif
   assign extended = ''
 -%}
 
@@ -218,7 +214,7 @@
 
               {%- when 'add-buttons' -%}
                 <div class="buy-box__block buy-box__buttons" style="--pb: {{ bs.padding_bottom }}px" {{ block.shopify_attributes }}>
-                  <button type="submit" class="btn btn--primary btn--block" {% if ajax_cart %}data-sheet-open="atb-sheet" {% endif %}data-pdp-atb data-label="{{ atb_label | escape }}" data-soldout="{{ soldout_label | escape }}"{% if preorder %} data-preorder="true"{% endif %}{% unless variant.available %} disabled{% endunless %}>
+                  <button type="submit" class="btn btn--primary btn--block" data-pdp-atb data-label="{{ atb_label | escape }}" data-soldout="{{ soldout_label | escape }}"{% if preorder %} data-preorder="true"{% endif %}{% unless variant.available %} disabled{% endunless %}>
                     {%- if variant.available -%}{{ atb_label }} — {{ variant.price | money }}{%- else -%}{{ soldout_label }}{%- endif -%}
                   </button>
                   {%- if bs.enable_payment_button and preorder == false -%}

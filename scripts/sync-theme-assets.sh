@@ -13,7 +13,7 @@ cp -f "$root"/js/*.js "$dest/"
 # Chrome / fallback imagery referenced with `| asset_url` in Liquid.
 # Product, brand-banner and AUX artwork come from Shopify (collections,
 # section image pickers, blog featured images), not from here.
-for f in favicon.svg icon-bag.svg footer-logo.svg avatar-demo.jpg og-image.jpg; do
+for f in favicon.svg icon-bag.svg footer-logo.svg og-image.jpg; do
   if [[ -f "$root/assets/$f" ]]; then
     cp -f "$root/assets/$f" "$dest/"
   fi

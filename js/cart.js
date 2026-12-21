@@ -62,8 +62,8 @@
     };
 
     const onDown = (e) => {
-      // Ignore if pointing at an action button
-      if (e.target.closest(".cart-swipe__action")) return;
+      // Ignore action buttons, qty stepper, and links so those stay easy to use
+      if (e.target.closest(".cart-swipe__action, .cart-line__qty, a, input, button")) return;
       startX = e.clientX;
       startY = e.clientY;
       currentX = 0;
@@ -217,31 +217,16 @@
       </button>
     </div>`;
 
-  let fulfill = "pickup";
+  let fulfill = "ship";
 
   /* Theme: Theme settings → Cart decide what a line shows (vendor, quantity
-     stepper). The prototype keeps its original markup. */
+     stepper); the prototype shows both. */
   const cartOpts = () => window.AugustBootstrap?.options?.cart || null;
   const esc = (v) =>
     String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const lineHtml = (item, product, index) => {
-    const opts = cartOpts();
-    if (!opts) {
-      return `
-    <div class="cart-swipe" data-cart-swipe data-cart-index="${index}">
-      ${ACTIONS_HTML}
-      <div class="cart-swipe__row cart-line">
-        <div class="cart-line__thumb"><img src="${product.img}" alt="" /></div>
-        <div class="cart-line__info">
-          <div class="cart-line__brand">${product.brand}</div>
-          <div class="cart-line__title">${product.title}</div>
-          <div class="cart-line__meta">${item.size} · Qty ${item.qty}</div>
-        </div>
-        <div class="cart-line__price">${window.AugustCatalog.money(product.price * item.qty)}</div>
-      </div>
-    </div>`;
-    }
+    const opts = cartOpts() || { showQuantity: true, showVendor: true };
     const price = Number(item.price ?? product.price) || 0;
     const meta = [item.size, opts.showQuantity ? "" : `Qty ${item.qty}`].filter(Boolean).join(" · ");
     const promoNote = { gift: "Gift promotion eligible", excluded: "Excluded from promotions", eligible: "Promotion eligible" }[
@@ -252,9 +237,9 @@
       (promoNote ? `<div class="cart-line__meta cart-line__promo-note">${promoNote}</div>` : "");
     const title = item.url ? `<a href="${esc(item.url)}">${esc(product.title)}</a>` : esc(product.title);
     const qty = opts.showQuantity
-      ? `<div class="cart-line__qty">
+      ? `<div class="cart-line__qty" data-cart-qty-wrap>
             <button type="button" data-cart-qty="-1" aria-label="Decrease quantity">−</button>
-            <span>${item.qty}</span>
+            <input class="cart-line__qty-input" type="number" inputmode="numeric" min="1" max="99" step="1" value="${item.qty}" aria-label="Quantity" data-cart-qty-input>
             <button type="button" data-cart-qty="1" aria-label="Increase quantity">+</button>
           </div>`
       : "";
@@ -282,7 +267,7 @@
     const items = window.AugustCart.items();
     const empty = document.querySelector("[data-cart-empty]");
     const layout = document.querySelector(".cart-layout");
-    const countLabel = document.querySelector("[data-cart-count]");
+    const countLabel = document.querySelector(".cart-page__count");
 
     if (empty) empty.hidden = items.length > 0;
     if (layout) layout.hidden = items.length === 0;
@@ -400,7 +385,7 @@
 
       const main = document.querySelector(".cart-page");
       const layout = document.querySelector(".cart-layout");
-      const countLabel = document.querySelector("[data-cart-count]");
+      const countLabel = document.querySelector(".cart-page__count");
       if (layout) layout.hidden = true;
       if (countLabel) countLabel.textContent = "";
 
@@ -419,10 +404,19 @@
     });
   };
 
+  const applyQty = (sw, next) => {
+    const item = window.AugustCart?.items?.()[Number(sw?.getAttribute("data-cart-index"))];
+    if (!item || !window.AugustCart?.setQuantity) return;
+    const qty = Math.max(0, Math.min(99, Number(next) || 0));
+    if (qty === 0) removeItem(sw);
+    else Promise.resolve(window.AugustCart.setQuantity(item.key ?? Number(sw.getAttribute("data-cart-index")), qty)).catch(() => {});
+  };
+
   document.addEventListener("DOMContentLoaded", () => {
     const fulfillRoot = document.querySelector("[data-cart-fulfill]");
     if (fulfillRoot) {
-      fulfill = fulfillRoot.querySelector(".is-active")?.getAttribute("data-value") === "ship" ? "ship" : "pickup";
+      // Ship is the default when no fulfillment preference is stored yet.
+      fulfill = fulfillRoot.querySelector(".is-active")?.getAttribute("data-value") === "pickup" ? "pickup" : "ship";
       fulfillRoot.addEventListener("segmented:change", (e) => {
         fulfill = e.detail?.value === "ship" ? "ship" : "pickup";
         paintSummary();
@@ -431,13 +425,12 @@
     renderCart();
     wireCheckout();
 
-    // Theme: the Ajax cart changed somewhere else (quick add, upsell) — repaint
-    if (window.AugustBootstrap?.live) {
-      window.addEventListener("august:cart-changed", () => {
-        if (document.querySelector(".cart-swipe.is-removing, .cart-swipe.is-dragging")) return;
-        renderCart();
-      });
-    }
+    // The cart changed (stepper, drawer, quick add, upsell) — repaint
+    window.addEventListener("august:cart-changed", () => {
+      if (document.querySelector(".cart-swipe.is-removing, .cart-swipe.is-dragging")) return;
+      if (document.activeElement?.matches?.("[data-cart-qty-input]")) return;
+      renderCart();
+    });
 
     // Delegated action clicks
     document.addEventListener("click", (e) => {
@@ -445,11 +438,7 @@
       if (qtyBtn) {
         const sw = qtyBtn.closest("[data-cart-swipe]");
         const item = window.AugustCart?.items?.()[Number(sw?.getAttribute("data-cart-index"))];
-        if (item && window.AugustCart.setQuantity) {
-          const next = Math.max(0, item.qty + Number(qtyBtn.getAttribute("data-cart-qty")));
-          if (next === 0) removeItem(sw);
-          else window.AugustCart.setQuantity(item.key, next).catch(() => {});
-        }
+        if (item) applyQty(sw, item.qty + Number(qtyBtn.getAttribute("data-cart-qty")));
         return;
       }
       const removeBtn = e.target.closest("[data-cart-remove]");
@@ -467,6 +456,20 @@
       // Tap outside any open swipe → close them
       if (!e.target.closest(".cart-swipe.is-open")) {
         closeAll();
+      }
+    });
+
+    // Typed quantity: commit on Enter / blur
+    document.addEventListener("change", (e) => {
+      const input = e.target.closest?.("[data-cart-qty-input]");
+      if (!input) return;
+      applyQty(input.closest("[data-cart-swipe]"), input.value);
+    });
+    document.addEventListener("keydown", (e) => {
+      const input = e.target.closest?.("[data-cart-qty-input]");
+      if (input && e.key === "Enter") {
+        e.preventDefault();
+        input.blur(); // fires "change" above
       }
     });
 

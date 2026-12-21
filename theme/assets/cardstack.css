@@ -71,6 +71,25 @@
   transform: none;
 }
 
+/* Mobile: titled brand banners sit top left, just under the header.
+   .has-align is the theme's flex layout, the rest is positioned. */
+@media (max-width: 900px) {
+  .card-stack__card--brand .brand-banner--full:not(.has-align) .brand-banner__content {
+    top: calc(var(--chrome-top) + 8px);
+    bottom: auto;
+  }
+
+  .card-stack__card--brand .brand-banner--full.has-align:has(.brand-banner__title) {
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .card-stack__card--brand .brand-banner--full.has-align:has(.brand-banner__title) .brand-banner__content {
+    align-items: flex-start;
+  }
+}
+
 /* ── Card states (set by JS) ──────────────────────────────── */
 
 /* Active / front card */

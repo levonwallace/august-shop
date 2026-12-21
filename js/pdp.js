@@ -108,23 +108,22 @@ document.addEventListener("DOMContentLoaded", async () => {
       .join("");
   }
 
-  /* ── Add to bag ──────────────────────────────────────────── */
-  const atbBtn = document.querySelector('[data-sheet-open="atb-sheet"]');
+  /* ── Add to bag → centered card (cart-drawer.js) ─────────── */
+  const atbBtn = document.querySelector("[data-pdp-atb], [data-sheet-open='atb-sheet']");
   if (atbBtn) {
+    atbBtn.removeAttribute("data-sheet-open");
     atbBtn.textContent = `Add to bag — ${money(product.price)}`;
-    atbBtn.addEventListener("click", () => {
+    atbBtn.addEventListener("click", (e) => {
+      e.preventDefault();
       const size = seg?.querySelector(".is-active")?.getAttribute("data-value") || sizes[0];
       window.AugustCart.add(product.id, size);
-
-      const thumb = document.querySelector(".sheet-confirm__thumb img");
-      const title = document.querySelector(".sheet-confirm__title");
-      const sub = document.querySelector(".sheet-confirm__sub");
-      if (thumb) {
-        thumb.src = product.img;
-        thumb.alt = product.title;
-      }
-      if (title) title.textContent = product.title;
-      if (sub) sub.innerHTML = `${product.brand} &middot; Size ${size} &middot; ${money(product.price)}`;
+      window.AugustBag?.added?.({
+        title: product.title,
+        brand: product.brand,
+        variant: `Size ${size}`,
+        price: product.price,
+        img: product.img,
+      });
     });
   }
 });

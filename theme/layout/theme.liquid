@@ -200,6 +200,7 @@
     {{ 'account.css' | asset_url | stylesheet_tag }}
     {{ 'theme-live.css' | asset_url | stylesheet_tag }}
     {{ 'sections.css' | asset_url | stylesheet_tag }}
+    {{ 'bag.css' | asset_url | stylesheet_tag }}
     {% render 'css-variables' %}
 
     {{ content_for_header }}
@@ -513,6 +514,7 @@
     <script src="{{ 'sections.js' | asset_url }}" defer></script>
     <script src="{{ 'main.js' | asset_url }}" defer></script>
     <script src="{{ 'sheet.js' | asset_url }}" defer></script>
+    <script src="{{ 'cart-drawer.js' | asset_url }}" defer></script>
     <script src="{{ 'segmented.js' | asset_url }}" defer></script>
     <script src="{{ 'profile.js' | asset_url }}" defer></script>
     <script src="{{ 'sc-player.js' | asset_url }}" defer></script>

@@ -46,6 +46,19 @@
   },
   "august": {
     "_about": "Deliberate differences from the live theme's saved values, asked for by August / Scissor Studio. Applied after the live updates.",
+    "templates/cart.json": {
+      "main": {
+        "_note": "Bag page: full width on desktop.",
+        "settings": {
+          "width": "wrapper--full"
+        }
+      },
+      "1686265097c95bae67": {
+        "settings": {
+          "width": "wrapper--full"
+        }
+      }
+    },
     "templates/index.json": {
       "product-grid": {
         "_note": "New Arrivals: two rows of four on desktop (live shows one).",
@@ -57,6 +70,27 @@
         "_note": "OFF-WHITE: two rows of four on desktop (live shows one).",
         "settings": {
           "rows": 2
+        }
+      },
+      "56235b6b-59db-41e1-8054-9e8c4287bedb": {
+        "_note": "Brand banners: no Shop Now button, the whole banner is the link.",
+        "blocks": {
+          "template--18783017435411__56235b6b-59db-41e1-8054-9e8c4287bedb-1682915328782a5bf6-0": { "settings": { "link_text": "" } },
+          "template--18783017435411__56235b6b-59db-41e1-8054-9e8c4287bedb-1682915328782a5bf6-1": { "settings": { "link_text": "" } },
+          "e6a81891-bc6e-4bbc-82e5-d22076d90031": { "settings": { "link_text": "" } },
+          "e25a1203-4fa5-40ba-9b30-074fb8ab294f": { "settings": { "link_text": "" } },
+          "301abd30-2135-4ff3-9e97-5446d211d3f9": { "settings": { "link_text": "" } }
+        }
+      },
+      "d3d5f242-e760-44db-b8c5-ade0709052a7": {
+        "_note": "Slideshow banners: same, including the switched-off slides.",
+        "blocks": {
+          "151c34ad-70a5-408b-a0d6-5406f92f541c": { "settings": { "link_text": "" } },
+          "template--18783017435411__d3d5f242-e760-44db-b8c5-ade0709052a7-1682898198199c1ee2-0": { "settings": { "link_text": "" } },
+          "bdff5ae6-842d-4103-b9f9-331a36bc65f3": { "settings": { "link_text": "" } },
+          "template--18783017435411__d3d5f242-e760-44db-b8c5-ade0709052a7-1682898198199c1ee2-1": { "settings": { "link_text": "" } },
+          "341d4005-9f38-438d-b590-9c9b123ecf8d": { "settings": { "link_text": "" } },
+          "88f3d6d1-d759-4d96-b512-281e6da6822d": { "settings": { "link_text": "" } }
         }
       }
     }

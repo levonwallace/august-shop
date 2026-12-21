@@ -831,7 +831,7 @@
           }
         ],
         "default": "drawer",
-        "info": "Popup and Drawer: adding a product opens the added-to-bag sheet and the bag updates without a reload. Page: adding goes straight to the bag. App compatible page: the product form posts to the cart the standard way, for apps that need it."
+        "info": "Drawer and Popup: adding a product shows the added-to-bag card; View cart or the bag icon opens the drawer. Page: adding goes straight to the bag. App compatible page: the product form posts to the cart the standard way, for apps that need it."
       },
       {
         "type": "checkbox",
@@ -871,7 +871,7 @@
         "type": "checkbox",
         "id": "show_free_shipping_message",
         "label": "Show free shipping message",
-        "default": false
+        "default": true
       },
       {
         "type": "textarea",
@@ -1194,7 +1194,7 @@
         "type": "image_picker",
         "id": "avatar_default",
         "label": "Default avatar",
-        "info": "Shown in the header and on the account page."
+        "info": "Shown to signed-in shoppers in the header and on the account page. Leave empty to show their initials."
       },
       {
         "type": "header",

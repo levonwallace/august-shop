@@ -24,10 +24,6 @@
     assign use_icons = true
     assign header_sticky = 'sticky'
   endif
-  assign avatar_src = 'avatar-demo.jpg' | asset_url
-  if settings.avatar_default != blank
-    assign avatar_src = settings.avatar_default | image_url: width: 66
-  endif
   assign panel_blocks = section.blocks | where: 'type', 'mega_panel'
   assign promo_blocks = section.blocks | where: 'type', 'promo'
   assign toolbar = section.blocks | where: 'type', 'toolbar' | first
@@ -138,6 +134,14 @@
     assign header_class = header_class | append: ' is-transparent'
   endif
 -%}
+{%- comment %} Hidden until profile.js confirms a signed-in shopper {% endcomment -%}
+{%- capture avatar_html -%}
+  {%- if settings.avatar_default != blank -%}
+    <img class="avatar" src="{{ settings.avatar_default | image_url: width: 66 }}" width="33" height="33" alt="" hidden>
+  {%- else -%}
+    <span class="avatar avatar-initials" hidden></span>
+  {%- endif -%}
+{%- endcapture -%}
 {%- capture logo_html -%}
   {%- if s.logo != blank -%}
     <img class="wordmark__img" src="{{ s.logo | image_url: width: 600 }}" alt="{{ s.logo.alt | default: shop.name | escape }}" width="{{ s.logo.width }}" height="{{ s.logo.height }}">
@@ -223,9 +227,12 @@
     <a class="wordmark" href="{{ routes.root_url }}"{% if logo_style != blank %} style="{{ logo_style | strip }}"{% endif %}>{{ logo_html }}</a>
     <div class="header-mobile__actions">
       {%- if enable_account and shop.customer_accounts_enabled -%}
-        <img class="avatar" src="{{ avatar_src }}" width="33" height="33" alt="">
+        {{ avatar_html }}
       {%- endif -%}
-      <a href="{{ routes.cart_url }}" aria-label="Bag"><img class="icon-bag" src="{{ 'icon-bag.svg' | asset_url }}" alt="" width="600" height="600"></a>
+      <a class="bag-link" href="{{ routes.cart_url }}" aria-label="Bag"{% if settings.cart_style == 'drawer' %} data-bag-open{% endif %}>
+        <img class="icon-bag" src="{{ 'icon-bag.svg' | asset_url }}" alt="" width="600" height="600">
+        <span class="bag-link__count" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span>
+      </a>
     </div>
   </div>
 
@@ -259,15 +266,18 @@
       {%- endif -%}
       <div class="util-actions">
         {%- if use_icons -%}
-          <a href="{{ routes.cart_url }}" aria-label="Bag"><img class="icon-bag" src="{{ 'icon-bag.svg' | asset_url }}" alt="" width="600" height="600"></a>
+          <a class="bag-link" href="{{ routes.cart_url }}" aria-label="Bag"{% if settings.cart_style == 'drawer' %} data-bag-open{% endif %}>
+            <img class="icon-bag" src="{{ 'icon-bag.svg' | asset_url }}" alt="" width="600" height="600">
+            <span class="bag-link__count" data-cart-count{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span>
+          </a>
           {%- if enable_account and shop.customer_accounts_enabled -%}
-            <img class="avatar" src="{{ avatar_src }}" width="33" height="33" alt="">
+            {{ avatar_html }}
           {%- endif -%}
         {%- else -%}
           {%- if enable_account and shop.customer_accounts_enabled -%}
             <a class="util-text" href="{{ routes.account_url }}">{% if customer %}Account{% else %}Sign in{% endif %}</a>
           {%- endif -%}
-          <a class="util-text" href="{{ routes.cart_url }}">Bag (<span data-cart-count>{{ cart.item_count }}</span>)</a>
+          <a class="util-text" href="{{ routes.cart_url }}"{% if settings.cart_style == 'drawer' %} data-bag-open{% endif %}>Bag (<span data-cart-count>{{ cart.item_count }}</span>)</a>
         {%- endif -%}
       </div>
     </div>

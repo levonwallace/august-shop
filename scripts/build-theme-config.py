@@ -94,7 +94,7 @@ AUGUST_GROUPS = [
         "name": "August — Brand",
         "settings": [
             {"type": "image_picker", "id": "og_image", "label": "Social share image", "info": "1200×630. Used when a page has no image of its own."},
-            {"type": "image_picker", "id": "avatar_default", "label": "Default avatar", "info": "Shown in the header and on the account page."},
+            {"type": "image_picker", "id": "avatar_default", "label": "Default avatar", "info": "Shown to signed-in shoppers in the header and on the account page. Leave empty to show their initials."},
             H("Accents", "The August palette used by the chrome, bag and account pages. Section colors come from the Color group above."),
             {"type": "color", "id": "color_muted", "label": "Muted text", "default": "#6b6b66"},
             {"type": "color", "id": "color_link", "label": "Link / cobalt", "default": "#2b55a8"},
@@ -222,6 +222,12 @@ AUGUST_VALUES = {
     "offer_delay": 1500,
     "og_image": "shopify://shop_images/AUGUST-logo_Friz_Quadrata_526a41c6-ee41-4ba4-ad76-f1a926d7296c.png",
     "social_soundcloud_link": "https://soundcloud.com/augustshop",
+    # Cart drawer: open on the right with item count + free-shipping progress.
+    "cart_style": "drawer",
+    "cart_show_quantity": True,
+    "show_free_shipping_message": True,
+    "message": "Spend ||amount|| more for free shipping",
+    "free_shipping_limit": "225",  # matches the announcement banner
 }
 
 
@@ -263,7 +269,7 @@ def main():
                 s["info"] = "Menu links to the sale collection, and sale prices."
             if s.get("id") == "cart_style":
                 s["default"] = "drawer"
-                s["info"] = "Popup and Drawer: adding a product opens the added-to-bag sheet and the bag updates without a reload. Page: adding goes straight to the bag. App compatible page: the product form posts to the cart the standard way, for apps that need it."
+                s["info"] = "Drawer and Popup: adding a product shows the added-to-bag card; View cart or the bag icon opens the drawer. Page: adding goes straight to the bag. App compatible page: the product form posts to the cart the standard way, for apps that need it."
         if group.get("name") == "Social media":
             idx = next(i for i, s in enumerate(settings) if s.get("id") == "social_snapchat_link") + 1
             settings[idx:idx] = [

@@ -254,6 +254,31 @@
   .page--home[data-home-mode="everything"] .card-stack .home-grid .product-card {
     display: flex;
   }
+
+  /* Headline on one line, under the first row (moved there by profile.js) */
+  .home-grid[data-everything-grid] > .home-lockup {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: baseline;
+    gap: 0.22em;
+    margin: 6px 0;
+    font-size: clamp(40px, 4.8vw, 64px);
+    line-height: 1.08;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .home-grid[data-everything-grid] > .home-lockup > .home-lockup__word {
+    padding-right: 0;
+    font-size: 1em;
+    letter-spacing: inherit;
+  }
+
+  /* Don't leave a gap where the headline used to be */
+  .page--home[data-home-mode="everything"] .home-copy:not(:has(> .home-lockup, > .feed-toggle)) {
+    display: none;
+  }
 }
 
 /* Mobile Everything: keep the strip, now filled with real product cards */

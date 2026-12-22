@@ -13,6 +13,7 @@
      • Cart: writes the pickup/ship choice to a cart attribute
      • Auth buttons (data-profile-action) → Shopify account routes
      • Search Enter / chips → /search?q=
+     • Redo chat launcher sits above the mobile tab bar so Profile stays tappable
 
    liquid:asset keep */
 (() => {
@@ -615,10 +616,42 @@
     });
   };
 
+  /* Redo mounts its launcher in a shadow root, so page CSS cannot move it.
+     On phones the closed bubble sits on the Profile tab; lift that wrap
+     above the dock. The open panel is fullscreen and keeps its own layout. */
+  const liftRedoChat = () => {
+    const STYLE_ID = "august-redo-chat-lift";
+    const css =
+      "@media (max-width: 900px) {" +
+      "#redo-chat-widget-container > div {" +
+      "bottom: calc(var(--widget-bottom, 0px) + var(--tabbar-top, 68px) + 12px) !important;" +
+      "}" +
+      "}";
+
+    const apply = () => {
+      const root = document.getElementById("redo-chat-widget")?.shadowRoot;
+      if (!root) return false;
+      if (!root.getElementById(STYLE_ID)) {
+        const style = document.createElement("style");
+        style.id = STYLE_ID;
+        style.textContent = css;
+        root.appendChild(style);
+      }
+      return true;
+    };
+
+    if (apply()) return;
+    const obs = new MutationObserver(() => {
+      if (apply()) obs.disconnect();
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  };
+
   const start = () => {
     scan(document.documentElement);
     wirePdp();
     wireCart();
+    liftRedoChat();
   };
 
   if (document.readyState === "loading") {

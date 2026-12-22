@@ -4,7 +4,7 @@
   collection · product limit · title · heading alignment (left / centered) ·
   progress bar (hidden / mobile / desktop / both) · products per row on
   desktop / tablet / mobile (fractions peek the next card) · background ·
-  width · padding.
+  width · padding. The title links to the collection.
 {% endcomment %}
 {%- liquid
   assign s = section.settings
@@ -14,10 +14,7 @@
   <div class="sx-w wrapper--full">
     {%- if s.title != blank -%}
       <div class="sx-head{% if s.align_text == 'title-center' %} sx-head--center{% endif %}">
-        <h2 class="sx-title sx-shelf__title">{{ s.title }}</h2>
-        {%- if shelf != blank and s.align_text != 'title-center' -%}
-          <a class="sx-head__link" href="{{ shelf.url }}">View all →</a>
-        {%- endif -%}
+        {%- render 'sx-head-title', title: s.title, url: shelf.url, tag: 'h2', class: 'sx-title sx-shelf__title' -%}
       </div>
     {%- endif -%}
     {%- if shelf != blank and shelf.products.size > 0 -%}

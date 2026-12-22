@@ -3,8 +3,8 @@
 
   title · blog · number of posts · progress bar · posts per row (desktop /
   tablet / mobile) · image ratio · author / tags / date / excerpt / read
-  more · background · text color · "View all" button + style · width ·
-  padding.
+  more · background · text color · width · padding.
+  The title links to the blog.
 {% endcomment %}
 {%- liquid
   assign s = section.settings
@@ -14,8 +14,7 @@
   <div class="sx-w {{ s.width }}">
     {%- if s.title != blank -%}
       <div class="sx-head">
-        <h2 class="sx-heading">{{ s.title }}</h2>
-        {%- if source != blank and s.show_view_all == false -%}<a class="sx-head__link" href="{{ source.url }}">View all →</a>{%- endif -%}
+        {%- render 'sx-head-title', title: s.title, url: source.url, tag: 'h2', class: 'sx-heading' -%}
       </div>
     {%- endif -%}
     {%- if source != blank and source.articles_count > 0 -%}
@@ -24,9 +23,6 @@
           {%- render 'sx-post-card', article: article, ratio: s.wh_ratio, show_author: s.show_author, show_tags: s.show_tags, show_date: s.show_date, show_preview: s.show_preview, show_link: s.show_link -%}
         {%- endfor -%}
       </div>
-      {%- if s.show_view_all -%}
-        <div class="sx-viewall">{% render 'sx-button', label: 'View all', url: source.url, color: 'btn--neutral', style: s.button_style %}</div>
-      {%- endif -%}
     {%- else -%}
       <p class="sx-empty">Choose a blog to show its latest posts.</p>
     {%- endif -%}

@@ -6,8 +6,8 @@
   On the card-stack home a short card still hides the second row.
 
   title · collection · products per row (desktop) × rows · mobile layout
-  (one or two per row) · background palette · "View all" button ·
-  width · padding.
+  (one or two per row) · background palette · width · padding.
+  The title links to the collection.
 {% endcomment %}
 {%- liquid
   assign s = section.settings
@@ -19,10 +19,7 @@
   <div class="sx-w wrapper--full">
     {%- if s.title != blank -%}
       <div class="sx-head">
-        <h2 class="sx-title sx-shelf__title">{{ s.title }}</h2>
-        {%- if shelf != blank -%}
-          <a class="sx-head__link{% if s.show_view_all %} sx-head__link--card{% endif %}" href="{{ shelf.url }}">View all →</a>
-        {%- endif -%}
+        {%- render 'sx-head-title', title: s.title, url: shelf.url, tag: 'h2', class: 'sx-title sx-shelf__title' -%}
       </div>
     {%- endif -%}
     {%- if shelf != blank and shelf.products.size > 0 -%}
@@ -33,11 +30,6 @@
           {%- render 'product-card', product: product, class: card_class -%}
         {%- endfor -%}
       </div>
-      {%- if s.show_view_all -%}
-        <div class="sx-viewall">
-          {%- render 'sx-button', label: 'View all', url: shelf.url, color: 'btn--neutral', style: 'btn--outline' -%}
-        </div>
-      {%- endif -%}
       {% render 'catalog-json', products: shelf.products, limit: limit, lite: true %}
     {%- else -%}
       <p class="sx-empty">{% if shelf == blank %}Choose a collection for this grid in the theme editor.{% else %}No products in {{ shelf.title }} yet.{% endif %}</p>

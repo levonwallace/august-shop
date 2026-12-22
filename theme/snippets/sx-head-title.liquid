@@ -1,0 +1,22 @@
+{% comment %}
+  Section title. When `url` is set the title is the link — chevron included —
+  and it goes where the old "View all" control went.
+
+  {% render 'sx-head-title', title: s.title, url: shelf.url, tag: 'h2', class: 'sx-title sx-shelf__title' %}
+{% endcomment %}
+{%- liquid
+  assign heading_tag = tag | default: 'h2'
+  assign heading_class = class | default: 'sx-heading'
+-%}
+<{{ heading_tag }} class="{{ heading_class }}">
+  {%- if url != blank -%}
+    <a class="sx-head__title" href="{{ url }}">
+      <span class="sx-head__label">{{ title | escape }}</span>
+      <svg class="sx-head__chevron" viewBox="0 0 10 16" fill="none" aria-hidden="true" focusable="false">
+        <path d="M2 1.5 8.5 8 2 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  {%- else -%}
+    {{ title | escape }}
+  {%- endif -%}
+</{{ heading_tag }}>

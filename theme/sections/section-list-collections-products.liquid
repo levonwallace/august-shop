@@ -36,8 +36,7 @@
             -%}
             <div class="sx-shelf"{% if forloop.first %} {{ block.shopify_attributes }}{% endif %}>
               <div class="sx-head">
-                <h3 class="sx-heading">{{ shelf_title }}</h3>
-                {%- if bs.link_text != blank -%}<a class="sx-head__link" href="{{ item.url }}">{{ bs.link_text }} →</a>{%- endif -%}
+                {%- render 'sx-head-title', title: shelf_title, url: item.url, tag: 'h3', class: 'sx-heading' -%}
               </div>
               <div class="{{ row_class }}" data-shelf style="--cols-d: {{ s.grid }}; --cols-t: {{ s.grid | at_most: 3 }}; --cols-m: {{ s.grid_small }}">
                 {%- for product in item.products limit: limit -%}
@@ -60,8 +59,7 @@
             -%}
             <div class="sx-shelf" {{ block.shopify_attributes }}>
               <div class="sx-head">
-                <h3 class="sx-heading">{{ shelf_title }}</h3>
-                {%- if bs.link_text != blank -%}<a class="sx-head__link" href="{{ item.url }}">{{ bs.link_text }} →</a>{%- endif -%}
+                {%- render 'sx-head-title', title: shelf_title, url: item.url, tag: 'h3', class: 'sx-heading' -%}
               </div>
               <div class="{{ row_class }}" data-shelf style="--cols-d: {{ s.grid }}; --cols-t: {{ s.grid | at_most: 3 }}; --cols-m: {{ s.grid_small }}">
                 {%- for product in item.products limit: limit -%}

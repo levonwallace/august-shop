@@ -509,10 +509,6 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
     } else {
       profileSheetBody.innerHTML = `
-        <div class="profile-sheet__hero">
-          <p class="profile-sheet__hero-title">Account</p>
-          <p class="profile-sheet__hero-sub">Save a feed, track orders.</p>
-        </div>
         <button class="btn btn--primary btn--block profile-sheet__cta" type="button" data-profile-action="create">Create account</button>
         <button class="btn btn--ghost btn--block" type="button" data-profile-action="signin">Sign in</button>
         <div class="sheet-section">

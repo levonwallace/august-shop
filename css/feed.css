@@ -54,15 +54,18 @@
   transform: rotate(11deg);
 }
 
-/* ── Similar-after-like tray ───── */
+/* ── Similar-after-like modal ─────
+   Sized in layout px like the sheets, so it reads as a normal modal once
+   the desktop zoom (base.css) is applied. Centred on desktop, docked above
+   the tab bar on mobile. */
 .swipe-more {
   position: fixed;
   inset: 0;
   z-index: 85;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding: 16px 16px calc(var(--footer-inset, 24px) + var(--footer-h, 48px) + 16px);
+  padding: 32px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
@@ -88,47 +91,53 @@
 .swipe-more__panel {
   position: relative;
   z-index: 1;
-  width: min(100%, 340px);
-  padding: 12px 12px 10px;
-  border-radius: 18px;
+  width: min(100%, 720px);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 24px 18px;
+  border-radius: 24px;
   background: #fff;
   border: 0.5px solid rgba(15, 15, 15, 0.12);
-  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.38);
-  transform: translateY(10px);
-  transition: transform 0.22s ease;
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.34);
+  transform: translateY(12px) scale(0.985);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .swipe-more.is-open .swipe-more__panel {
-  transform: translateY(0);
+  transform: none;
 }
 
 .swipe-more__bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 14px;
+  margin-bottom: 18px;
 }
 
 .swipe-more__title {
   margin: 0;
   flex: 1;
-  font-size: 13px;
+  min-width: 0;
+  font-size: 18px;
   font-weight: 600;
-  letter-spacing: 0.1px;
+  letter-spacing: -0.2px;
+  line-height: 1.25;
   color: var(--color-ink);
 }
 
 .swipe-more__shop {
-  font-size: 11px;
+  flex: 0 0 auto;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.1px;
   color: var(--color-link);
 }
 
 .swipe-more__close {
   flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -139,6 +148,11 @@
   cursor: pointer;
 }
 
+.swipe-more__close svg {
+  width: 13px;
+  height: 13px;
+}
+
 .swipe-more__close:active {
   background: rgba(15, 15, 15, 0.12);
 }
@@ -146,13 +160,13 @@
 .swipe-more__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 16px;
 }
 
 .swipe-more__card {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 10px;
   min-width: 0;
   color: inherit;
 }
@@ -160,7 +174,6 @@
 .swipe-more__card img {
   width: 100%;
   aspect-ratio: 1;
-  max-height: 92px;
   object-fit: contain;
   border-radius: var(--radius-card);
   border: 0.5px solid rgba(15, 15, 15, 0.1);
@@ -168,8 +181,8 @@
 }
 
 .swipe-more__card span {
-  font-size: 10px;
-  line-height: 1.3;
+  font-size: 14px;
+  line-height: 1.35;
   color: var(--color-ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -179,13 +192,26 @@
 
 .swipe-more__liked {
   display: block;
-  margin-top: 10px;
-  padding-top: 8px;
+  margin-top: 18px;
+  padding-top: 16px;
   border-top: 0.5px solid rgba(15, 15, 15, 0.08);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--color-link);
   text-align: center;
+}
+
+@media (hover: hover) {
+  .swipe-more__close:hover {
+    background: rgba(15, 15, 15, 0.1);
+  }
+
+  .swipe-more__shop:hover,
+  .swipe-more__liked:hover,
+  .swipe-more__card:hover span {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -375,15 +401,45 @@
 
 @media (max-width: 900px) {
   .swipe-more {
+    align-items: flex-end;
     padding: 12px 12px calc(var(--tabbar-top, 68px) + 12px);
   }
 
   .swipe-more__panel {
-    width: min(100%, 300px);
+    width: min(100%, 480px);
+    padding: 16px 16px 14px;
+    border-radius: 20px;
   }
 
-  .swipe-more__card img {
-    max-height: 78px;
+  .swipe-more__bar {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .swipe-more__title {
+    font-size: 16px;
+  }
+
+  .swipe-more__shop {
+    font-size: 13px;
+  }
+
+  .swipe-more__grid {
+    gap: 10px;
+  }
+
+  .swipe-more__card {
+    gap: 7px;
+  }
+
+  .swipe-more__card span {
+    font-size: 12px;
+  }
+
+  .swipe-more__liked {
+    margin-top: 14px;
+    padding-top: 12px;
+    font-size: 13px;
   }
 }
 

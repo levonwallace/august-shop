@@ -549,43 +549,6 @@ body.sheet-open .page-scroll {
   margin: 0;
 }
 
-.profile-sheet__hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 12px 24px;
-  text-align: center;
-}
-
-.profile-sheet__hero-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: rgba(15, 15, 15, 0.05);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-ink);
-  margin-bottom: 4px;
-}
-
-.profile-sheet__hero-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--color-ink);
-  letter-spacing: -0.2px;
-  margin: 0;
-}
-
-.profile-sheet__hero-sub {
-  font-size: 13px;
-  color: var(--color-muted);
-  line-height: 1.4;
-  max-width: 320px;
-  margin: 0 0 8px;
-}
-
 /* Sign-out row in profile sheet */
 .profile-sheet__signout {
   margin-top: 20px;

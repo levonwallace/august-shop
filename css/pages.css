@@ -301,9 +301,18 @@
 }
 
 .product-grid {
+  --shelf-max-cols: 6;
+  --shelf-min-card: 210px;
+  --gap: 24px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 28px 24px;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(
+      min(100%, max(var(--shelf-min-card), calc((100% - (var(--shelf-max-cols) - 1) * var(--gap)) / var(--shelf-max-cols)))),
+      1fr
+    )
+  );
+  gap: 28px var(--gap);
 }
 
 /* —— PDP —— */
@@ -1447,8 +1456,8 @@ span.account-head__avatar {
   }
 
   .product-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px 12px;
+    --gap: 12px;
+    gap: 16px var(--gap);
   }
 
   .footer-links {

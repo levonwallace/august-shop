@@ -61,15 +61,26 @@
     },
     "templates/index.json": {
       "product-grid": {
-        "_note": "New Arrivals: two rows of four on desktop (live shows one).",
+        "_note": "New Arrivals: full width, two rows, up to six columns on desktop.",
         "settings": {
-          "rows": 2
+          "grid": 6,
+          "rows": 2,
+          "width": "wrapper--full"
         }
       },
       "2c1fa85e-0e56-416c-8559-a18394675a5a": {
-        "_note": "OFF-WHITE: two rows of four on desktop (live shows one).",
+        "_note": "OFF-WHITE: full width, two rows, up to six columns on desktop.",
         "settings": {
-          "rows": 2
+          "grid": 6,
+          "rows": 2,
+          "width": "wrapper--full"
+        }
+      },
+      "5065a033-8a00-4b3e-81f8-f3f99cdf104e": {
+        "_note": "EIGHT & BOB slider: full width, six products visible on a wide desktop.",
+        "settings": {
+          "grid_large": 6,
+          "width": "wrapper--full"
         }
       },
       "56235b6b-59db-41e1-8054-9e8c4287bedb": {

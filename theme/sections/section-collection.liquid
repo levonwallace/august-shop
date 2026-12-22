@@ -1,9 +1,9 @@
 {% comment %}
   Product grid — a titled grid from one collection.
 
-  On the card-stack home a grid alone on its card is sized to fit the card:
-  up to two rows on desktop (more rows scroll inside the card), the first
-  row's products on phones and on windows too short for two rows.
+  The row uses the full page width. Desktop fills up to six columns and
+  drops columns as the window narrows. Phones scroll the products sideways.
+  On the card-stack home a short card still hides the second row.
 
   title · collection · products per row (desktop) × rows · mobile layout
   (one or two per row) · background palette · "View all" button ·
@@ -12,10 +12,11 @@
 {%- liquid
   assign s = section.settings
   assign shelf = s.collection
-  assign limit = s.grid | times: s.rows
+  assign shelf_cols = s.grid | at_least: 6
+  assign limit = shelf_cols | times: s.rows
 -%}
-<div class="sx sx-shelf sx-shelf--fit {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px; --shelf-cols: {{ s.grid }}; --shelf-rows-set: {{ s.rows | at_most: 2 }}">
-  <div class="sx-w {{ s.width }}">
+<div class="sx sx-shelf sx-shelf--fit {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px; --shelf-cols: {{ shelf_cols }}; --shelf-rows-set: {{ s.rows | at_most: 2 }}">
+  <div class="sx-w wrapper--full">
     {%- if s.title != blank -%}
       <div class="sx-head">
         <h2 class="sx-title sx-shelf__title">{{ s.title }}</h2>
@@ -25,10 +26,10 @@
       </div>
     {%- endif -%}
     {%- if shelf != blank and shelf.products.size > 0 -%}
-      <div class="sx-row sx-shelf__grid" data-shelf style="--cols-d: {{ s.grid }}; --cols-t: {{ s.grid | at_most: 3 }}; --cols-m: {{ s.grid_mobile | default: 2 }}">
+      <div class="sx-row sx-shelf__grid is-mobile-slider" data-shelf style="--cols-d: {{ shelf_cols }}; --cols-t: {{ shelf_cols | at_most: 4 }}; --cols-m: 1.5">
         {%- for product in shelf.products limit: limit -%}
           {%- assign card_class = '' -%}
-          {%- if forloop.index > s.grid -%}{%- assign card_class = 'sx-shelf__extra' -%}{%- endif -%}
+          {%- if forloop.index > shelf_cols -%}{%- assign card_class = 'sx-shelf__extra' -%}{%- endif -%}
           {%- render 'product-card', product: product, class: card_class -%}
         {%- endfor -%}
       </div>
@@ -63,10 +64,10 @@
       "type": "range",
       "id": "grid",
       "min": 1,
-      "max": 4,
+      "max": 6,
       "step": 1,
       "label": "Products per row (desktop)",
-      "default": 3
+      "default": 6
     },
     {
       "type": "range",

@@ -388,6 +388,12 @@
     "set": {
       "class": "shopify-section-plp"
     },
+    "update_settings": {
+      "grid_large": {
+        "max": 6,
+        "default": 6
+      }
+    },
     "add_settings": [
       {
         "before": "width",
@@ -476,6 +482,12 @@
   "collection-no-usf": {
     "set": {
       "class": "shopify-section-plp"
+    },
+    "update_settings": {
+      "grid_large": {
+        "max": 6,
+        "default": 6
+      }
     },
     "add_settings": [
       {
@@ -1231,6 +1243,14 @@
   "customer-order": {
     "set": {
       "name": "Order"
+    }
+  },
+  "section-collection": {
+    "update_settings": {
+      "grid": {
+        "max": 6,
+        "default": 6
+      }
     }
   },
   "section-one": {

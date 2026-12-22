@@ -11,7 +11,7 @@
   assign shelf = s.collection
 -%}
 <div class="sx sx-shelf sx-shelf--fit {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px; --shelf-cols: {{ s.grid_large }}">
-  <div class="sx-w {{ s.width }}">
+  <div class="sx-w wrapper--full">
     {%- if s.title != blank -%}
       <div class="sx-head{% if s.align_text == 'title-center' %} sx-head--center{% endif %}">
         <h2 class="sx-title sx-shelf__title">{{ s.title }}</h2>

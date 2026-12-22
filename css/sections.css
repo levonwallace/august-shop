@@ -1277,6 +1277,41 @@ img.sx-banner__media,
 .sx-shelf__grid .product-card--desktop {
   display: flex;
 }
+/* Product shelves use the full page. Columns follow the available width,
+   up to six on a wide desktop, then drop as the window narrows. Phones
+   turn the same row into a side scroll. */
+.sx-shelf > .sx-w {
+  max-width: none;
+}
+.sx-shelf .sx-row {
+  --shelf-max-cols: 6;
+  --shelf-min-card: 210px;
+  --shelf-col-min: max(
+    var(--shelf-min-card),
+    calc((100% - (var(--shelf-max-cols) - 1) * var(--gap)) / var(--shelf-max-cols))
+  );
+}
+.sx-shelf .sx-row:not(.sx-row--slider) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--shelf-col-min)), 1fr));
+}
+.sx-shelf .sx-row--slider {
+  --cols: 6;
+}
+@media (max-width: 1319px) {
+  .sx-shelf .sx-row--slider {
+    --cols: 5;
+  }
+}
+@media (max-width: 1099px) {
+  .sx-shelf .sx-row--slider {
+    --cols: 4;
+  }
+}
+@media (max-width: 900px) {
+  .sx-shelf .sx-row:not(.sx-row--slider) {
+    --cols: 1.5;
+  }
+}
 /* A shelf opens with a real title, not a small label. */
 .sx-shelf .sx-head {
   align-items: baseline;
@@ -1317,57 +1352,21 @@ img.sx-banner__media,
 .sx-shelf--fit > .sx-w {
   --shelf-rows: var(--shelf-rows-set, 1);
 }
-@media (max-width: 900px) {
-  /* Phones: the first row's products only. */
-  .card-stack .home-flow.is-single .sx-shelf__extra {
-    display: none;
-  }
-  .card-stack .home-flow.is-single .sx-shelf--fit > .sx-w {
-    --shelf-rows: 1;
-  }
-}
 /* A card too short for two rows of a readable size shows one. */
-@container (max-height: 920px) {
-  .home-flow.is-single .sx-shelf__extra {
-    display: none;
-  }
-  .home-flow.is-single .sx-shelf--fit > .sx-w {
-    --shelf-rows: 1;
-  }
-}
 @media (min-width: 901px) {
+  @container (max-height: 920px) {
+    .home-flow.is-single .sx-shelf__extra {
+      display: none;
+    }
+    .home-flow.is-single .sx-shelf--fit > .sx-w {
+      --shelf-rows: 1;
+    }
+  }
   .home-flow.is-single .sx-shelf--fit .sx-head__link--card {
     display: inline;
   }
   .home-flow.is-single .sx-shelf--fit .sx-viewall {
     display: none;
-  }
-  /* Keep the chosen columns on narrow desktop windows; the tiles shrink. */
-  .home-flow.is-single .sx-shelf--fit .sx-row {
-    --cols: var(--cols-d, 4);
-  }
-  .home-flow.is-single .sx-shelf--fit > .sx-w {
-    --shelf-row-gap: calc(max(var(--sx-gutter), 12px) * 1.4);
-    --shelf-col: max(
-      150px,
-      calc(
-        (
-            (
-                100cqh - var(--chrome-top) - var(--footer-inset, 24px) - var(--footer-h, 48px) - 48px -
-                  var(--sx-pt, 36px) - var(--sx-pb, 36px) - 76px - var(--shelf-row-gap) * (var(--shelf-rows) - 1)
-              ) / var(--shelf-rows) - 116px
-          ) * 0.91
-      )
-    );
-    --shelf-fit: calc(
-      var(--shelf-col) * var(--shelf-cols, 4) + var(--sx-gutter) * (var(--shelf-cols, 4) - 1) + var(--sx-outer) * 2
-    );
-  }
-  .home-flow.is-single .sx-shelf--fit > .sx-w.wrapper {
-    max-width: min(calc(var(--sx-site-width) * var(--sx-w-k, 1) + var(--sx-outer) * 2), var(--shelf-fit));
-  }
-  .home-flow.is-single .sx-shelf--fit > .sx-w.wrapper--full {
-    max-width: var(--shelf-fit);
   }
 }
 
@@ -2971,19 +2970,15 @@ a.sx-gallery__item {
     grid-template-columns: minmax(0, 1fr);
   }
   .product-grid.cols-d-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --shelf-max-cols: 2;
   }
-  .product-grid.cols-d-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .product-grid.cols-d-4 {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .product-grid.cols-d-3,
+  .product-grid.cols-d-4,
+  .product-grid.cols-d-6 {
+    --shelf-max-cols: 6;
   }
   .product-grid.cols-d-5 {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .product-grid.cols-d-6 {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    --shelf-max-cols: 5;
   }
 }
 @media (max-width: 900px) {
@@ -3853,6 +3848,19 @@ body[class*="default--"] .page {
 .sx-w .plp-grid-wrap {
   padding-left: 0;
   padding-right: 0;
+}
+/* Full width (wrapper--none) drops the section gutter so banners can bleed.
+   Listing and product pages still need a small side inset, or cards sit on
+   the viewport edge and clip. */
+.sx-w.wrapper--none .pdp-main,
+.sx-w.wrapper--none .pdp-extended,
+.sx-w.wrapper--none .cart-page,
+.sx-w.wrapper--none .account-page,
+.sx-w.wrapper--none .plp-intro,
+.sx-w.wrapper--none .plp-grid-wrap,
+.sx-w.wrapper--none .sx-collection-head {
+  padding-left: var(--sx-outer);
+  padding-right: var(--sx-outer);
 }
 .sx-html,
 .sx-text {

@@ -7,7 +7,7 @@
 {% endcomment %}
 {%- assign s = section.settings -%}
 <div class="sx sx-shelf sx-shelf--fit {{ s.bg }}" style="--sx-pt: {{ s.padding_top }}px; --sx-pb: {{ s.padding_bottom }}px; --shelf-cols: {{ s.grid_large }}">
-  <div class="sx-w {{ s.width }}" data-sx-tabs>
+  <div class="sx-w wrapper--full" data-sx-tabs>
     <div class="sx-head">
       {%- if s.title != blank -%}<h2 class="sx-title sx-shelf__title">{{ s.title }}</h2>{%- endif -%}
       {%- if section.blocks.size > 1 -%}

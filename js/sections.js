@@ -667,7 +667,7 @@
     const grid = $("[data-product-grid][data-cols]");
     if (!grid) return;
     const saved = store.get(LAYOUT_KEY, {});
-    const base = Number(grid.getAttribute("data-cols")) || 4;
+    const base = Math.max(Number(grid.getAttribute("data-cols")) || 4, 6);
     const setCols = (prefix, n) => {
       Array.from(grid.classList)
         .filter((c) => c.indexOf(prefix) === 0)
@@ -676,7 +676,7 @@
     };
     if ($("[data-layout]")) {
       const roomy = saved.desktop === "roomy";
-      setCols("cols-d-", roomy ? Math.max(2, base - 1) : base);
+      setCols("cols-d-", roomy ? 5 : base);
       $$("[data-layout]").forEach((btn) => {
         if (btn.closest("[data-announce]")) return;
         const on = btn.getAttribute("data-layout") === (roomy ? "roomy" : "default");

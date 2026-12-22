@@ -1467,7 +1467,7 @@
         "id": "offer_delay",
         "label": "Delay",
         "min": 500,
-        "max": 10000,
+        "max": 9500,
         "step": 500,
         "unit": "ms",
         "default": 1500

@@ -153,7 +153,7 @@ AUGUST_GROUPS = [
             {"type": "text", "id": "offer_code", "label": "Discount code", "default": "CLUB10", "info": "Create the matching code under Discounts."},
             {"type": "text", "id": "offer_success", "label": "Success message", "default": "Success! Use code CLUB10 to save 10%."},
             {"type": "text", "id": "offer_fine", "label": "Fine print", "default": "One use · new subscribers"},
-            {"type": "range", "id": "offer_delay", "label": "Delay", "min": 500, "max": 10000, "step": 500, "unit": "ms", "default": 1500},
+            {"type": "range", "id": "offer_delay", "label": "Delay", "min": 500, "max": 9500, "step": 500, "unit": "ms", "default": 1500},
         ],
     },
     {

@@ -1,0 +1,13 @@
+{% comment %}
+  Outputs "skip" when this menu link is the Events blog and Theme settings →
+  Catalog → Show events is off. Callers drop the link; the menu item itself
+  stays in Shopify so it returns when the setting is turned back on.
+
+    {% capture events_skip %}{% render 'skip-events', link: link %}{% endcapture %}
+    {% if events_skip contains 'skip' %}{% continue %}{% endif %}
+{% endcomment %}
+{%- unless settings.show_events -%}
+  {%- assign events_key = link.title | handleize -%}
+  {%- assign events_url = blogs[settings.events_blog].url -%}
+  {%- if events_key == 'events' or link.url == events_url or link.url contains '/blogs/events' -%}skip{%- endif -%}
+{%- endunless -%}

@@ -333,3 +333,18 @@ a.account-head__settings {
 .shopify-section-apps {
   display: block;
 }
+
+/* Klaviyo's GET 10% OFF teaser docks to the viewport bottom and covers the
+   mobile tab bar. Lift it to the same clearance as the Redo chat bubble,
+   and stop it short of that button so the two sit on one row. */
+@media (max-width: 900px) {
+  [class*="kl-teaser-"] {
+    bottom: calc(var(--tabbar-top, 68px) + 12px) !important;
+    left: 16px !important;
+    right: calc(20px + 64px + 12px) !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+}

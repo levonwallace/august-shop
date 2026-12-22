@@ -93,6 +93,7 @@
     "objects_collection": "objects",
     "aux_blog": "august-aux",
     "events_blog": "events",
+    "show_events": false,
     "inn_blog": "august-inn",
     "soundcloud_map": "078=1982757851\n077=1963030907\n076=1942371275",
     "store_name": "August Shop",

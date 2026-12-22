@@ -1,6 +1,6 @@
 {% comment %}
-  August AUX — the radio card: the mix archive (3×3 grid with pages), the
-  now-playing bar, upcoming events and the newsletter signup.
+  August AUX — the radio card: the mix archive (one row of tiles with pages),
+  the now-playing bar, upcoming events and the newsletter signup.
 
   Mixes and events come from the blogs chosen in Theme settings → Catalog
   (AUX mixes blog, Events blog). radiocard.js re-renders the grid from
@@ -24,7 +24,7 @@
 
       <section class="radio-hero">
         <div class="radio-hero__header">
-          <span class="radio-hero__badge"><span class="radio-hero__live-dot"></span>{{ s.badge }}</span>
+          <h2 class="radio-hero__badge"><span class="radio-hero__live-dot"></span>{{ s.badge }}</h2>
           {%- if s.tagline != blank -%}
             <p class="radio-hero__tagline">{{ s.tagline }}</p>
           {%- endif -%}
@@ -33,7 +33,7 @@
           {%- endif -%}
         </div>
 
-        {%- comment %} 3×3 mix grid + pagination — radiocard.js re-renders from AugustBootstrap.mixes {% endcomment -%}
+        {%- comment %} One-row mix grid + pagination — radiocard.js re-renders from AugustBootstrap.mixes {% endcomment -%}
         <div class="aux-grid" data-aux-grid>
           {%- for article in aux_blog.articles limit: 9 -%}
             <a class="radio-cover aux-tile" href="{{ article.url }}" aria-label="{{ article.title | escape }}">
@@ -86,7 +86,7 @@
         </div>
       </section>
 
-      {%- if s.show_events -%}
+      {%- if settings.show_events and s.show_events -%}
       <hr class="radio-card__divider">
       <section class="aux-events">
         <div class="aux-events__head">
@@ -152,7 +152,7 @@
     { "type": "text", "id": "submit_email", "label": "Submission email", "info": "Defaults to the store email." },
     { "type": "text", "id": "archive_label", "label": "Archive link label", "default": "Full archive" },
     { "type": "header", "content": "Events" },
-    { "type": "checkbox", "id": "show_events", "label": "Show events", "default": true },
+    { "type": "checkbox", "id": "show_events", "label": "Show events", "default": true, "info": "Also requires Theme settings → Catalog → Show events." },
     { "type": "text", "id": "events_heading", "label": "Heading", "default": "Events" },
     { "type": "text", "id": "events_all_label", "label": "All events label", "default": "All events" },
     { "type": "header", "content": "Newsletter" },

@@ -14,6 +14,8 @@
   <div class="subfooter__links">
     <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}{% if s.credit != blank %} | {{ s.credit }}{% endif %}</span>
     {%- for link in s.footer_secondary_linklist.links -%}
+      {%- capture events_skip -%}{%- render 'skip-events', link: link -%}{%- endcapture -%}
+      {%- if events_skip contains 'skip' -%}{%- continue -%}{%- endif -%}
       <a href="{{ link.url }}">{{ link.title }}</a>
     {%- endfor -%}
   </div>

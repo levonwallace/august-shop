@@ -60,6 +60,12 @@
     if key == 'shop-by-color'
       continue
     endif
+    capture events_skip
+      render 'skip-events', link: link
+    endcapture
+    if events_skip contains 'skip'
+      continue
+    endif
     assign position = forloop.index | append: ''
     assign has_panel = false
     if link.links.size > 0
@@ -92,6 +98,12 @@
   for link in nav_menu.links
     assign key = link.title | handleize
     if key == 'shop-by-color'
+      continue
+    endif
+    capture events_skip
+      render 'skip-events', link: link
+    endcapture
+    if events_skip contains 'skip'
       continue
     endif
     if key == first_key
@@ -212,6 +224,8 @@
       {%- if ts.show_menu_desktop and ts.secondary_linklist.links.size > 0 -%}
         <nav class="header-toolbar__links" aria-label="Secondary">
           {%- for link in ts.secondary_linklist.links -%}
+            {%- capture events_skip -%}{%- render 'skip-events', link: link -%}{%- endcapture -%}
+            {%- if events_skip contains 'skip' -%}{%- continue -%}{%- endif -%}
             <a href="{{ link.url }}">{{ link.title }}</a>
           {%- endfor -%}
         </nav>
@@ -244,6 +258,8 @@
         {%- for link in nav_menu.links -%}
           {%- assign key = link.title | handleize -%}
           {%- if key == 'shop-by-color' -%}{%- continue -%}{%- endif -%}
+          {%- capture events_skip -%}{%- render 'skip-events', link: link -%}{%- endcapture -%}
+          {%- if events_skip contains 'skip' -%}{%- continue -%}{%- endif -%}
           {%- if panel_key_list contains key -%}
             <button type="button" aria-expanded="false" data-mega-trigger="{{ key }}"{% if link.active or link.child_active %} class="is-active"{% endif %}>{% render 'nav-label', title: link.title %}</button>
           {%- else -%}
@@ -292,6 +308,8 @@
           {%- for link in nav_menu.links -%}
             {%- assign key = link.title | handleize -%}
             {%- if key == 'shop-by-color' -%}{%- continue -%}{%- endif -%}
+            {%- capture events_skip -%}{%- render 'skip-events', link: link -%}{%- endcapture -%}
+            {%- if events_skip contains 'skip' -%}{%- continue -%}{%- endif -%}
             {%- if panel_key_list contains key -%}
               <button type="button" aria-expanded="false" data-mega-trigger="{{ key }}">{% render 'nav-label', title: link.title %}</button>
             {%- endif -%}
@@ -361,13 +379,19 @@
       {%- for link in mobile_menu.links -%}
         {%- assign key = link.title | handleize -%}
         {%- if key == 'shop-by-color' -%}{%- continue -%}{%- endif -%}
+        {%- capture events_skip -%}{%- render 'skip-events', link: link -%}{%- endcapture -%}
+        {%- if events_skip contains 'skip' -%}{%- continue -%}{%- endif -%}
         <a href="{{ link.url }}"{% if panel_key_list contains key %} data-mobile-dir="{{ key }}"{% endif %}{% if link.active %} class="is-active"{% endif %}>{% render 'nav-label', title: link.title %}</a>
       {%- endfor -%}
       {%- for link in s.mobile_extra_menu.links -%}
+        {%- capture events_skip -%}{%- render 'skip-events', link: link -%}{%- endcapture -%}
+        {%- if events_skip contains 'skip' -%}{%- continue -%}{%- endif -%}
         <a href="{{ link.url }}">{% render 'nav-label', title: link.title %}</a>
       {%- endfor -%}
       {%- if toolbar and toolbar.settings.show_menu_mobile -%}
         {%- for link in toolbar.settings.secondary_linklist.links -%}
+          {%- capture events_skip -%}{%- render 'skip-events', link: link -%}{%- endcapture -%}
+          {%- if events_skip contains 'skip' -%}{%- continue -%}{%- endif -%}
           <a href="{{ link.url }}">{% render 'nav-label', title: link.title %}</a>
         {%- endfor -%}
       {%- endif -%}
@@ -445,6 +469,8 @@
     {%- for link in nav_menu.links -%}
       {%- assign key = link.title | handleize -%}
       {%- if key == 'shop-by-color' -%}{%- continue -%}{%- endif -%}
+      {%- capture events_skip -%}{%- render 'skip-events', link: link -%}{%- endcapture -%}
+      {%- if events_skip contains 'skip' -%}{%- continue -%}{%- endif -%}
       {%- assign position = forloop.index | append: '' -%}
       {%- if panel_key_list contains key -%}
         {%- liquid

@@ -1343,6 +1343,13 @@
         "label": "Events blog"
       },
       {
+        "type": "checkbox",
+        "id": "show_events",
+        "label": "Show events",
+        "default": false,
+        "info": "Shows the Events menu link and the Events list on the Radio card. Leave this off while you are not running events. The blog and its posts stay in place."
+      },
+      {
         "type": "page",
         "id": "inn_page",
         "label": "August Inn page",

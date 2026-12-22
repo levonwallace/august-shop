@@ -392,6 +392,7 @@
     },
     "cols": {
       "type": "section-columns",
+      "disabled": true,
       "blocks": {
         "column-1": {
           "type": "text_block",
@@ -557,7 +558,7 @@
     "d3d5f242-e760-44db-b8c5-ade0709052a7",
     "5065a033-8a00-4b3e-81f8-f3f99cdf104e",
     "cols",
-    "double",
-    "home_radio"
+    "home_radio",
+    "double"
   ]
 }

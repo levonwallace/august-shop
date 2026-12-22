@@ -1,8 +1,8 @@
 /* August — AUGUST AUX card (Card 4)
-   3×3 paginated mix grid mirroring august-shop.com/blogs/august-aux.
-   Playback goes through js/sc-player.js: SoundCloud tracks play via a
-   hidden Widget iframe behind this custom UI (no SC branding); mixes
-   without a track id fall back to their direct audio file. */
+   One-row paginated mix grid. Playback goes through js/sc-player.js:
+   SoundCloud tracks play via a hidden Widget iframe behind this custom UI
+   (no SC branding); mixes without a track id fall back to their direct
+   audio file. */
 document.addEventListener("DOMContentLoaded", () => {
   const radioCard = document.querySelector(".card-stack__card--radio");
   if (!radioCard || !window.AugustAux) return;
@@ -27,8 +27,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const MIXES = window.AugustAux.MIXES;
   if (!MIXES.length) return; // theme: AUX blog not configured yet — keep Liquid markup
 
-  const PAGE_SIZE = 9;
-  const PAGES = Math.ceil(MIXES.length / PAGE_SIZE);
+  const columnCount = () => {
+    if (!gridEl) return 3;
+    const cols = getComputedStyle(gridEl).gridTemplateColumns.split(" ").filter(Boolean);
+    return Math.max(1, cols.length);
+  };
+  // One row of tiles, matching however many columns the grid currently has.
+  let pageSize = columnCount();
+  const pageCount = () => Math.max(1, Math.ceil(MIXES.length / pageSize));
 
   let page = 0;
   // Episode numbers repeat across series (AUX NIGHT 001 ×2) — select by
@@ -40,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ── Rendering ───────────────────────────────────────────── */
   const renderGrid = () => {
     if (!gridEl) return;
-    const slice = MIXES.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+    const slice = MIXES.slice(page * pageSize, page * pageSize + pageSize);
     gridEl.innerHTML = slice
       .map((m) => `
       <a class="radio-cover aux-tile${keyOf(m) === selectedKey ? " is-active" : ""}" href="${hrefOf(m)}" data-aux-no="${keyOf(m)}" aria-label="August ${m.series || "AUX"} ${m.no} — ${m.name}">
@@ -54,7 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const renderPages = () => {
     if (!pagesEl) return;
     let html = "";
-    for (let i = 0; i < PAGES; i++) {
+    for (let i = 0; i < pageCount(); i++) {
       html += `<button class="aux-page${i === page ? " is-active" : ""}" type="button" data-aux-page="${i}" aria-label="Page ${i + 1}"${i === page ? ' aria-current="page"' : ""}>${i + 1}</button>`;
     }
     pagesEl.innerHTML = html;
@@ -211,7 +217,7 @@ document.addEventListener("DOMContentLoaded", () => {
     e.stopPropagation();
     const v = btn.getAttribute("data-aux-page");
     if (v === "prev") page = Math.max(0, page - 1);
-    else if (v === "next") page = Math.min(PAGES - 1, page + 1);
+    else if (v === "next") page = Math.min(pageCount() - 1, page + 1);
     else page = Number(v);
     renderGrid();
     renderPages();
@@ -261,8 +267,19 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ── Init ────────────────────────────────────────────────── */
+  const syncPageSize = () => {
+    const next = columnCount();
+    if (next === pageSize) return;
+    const first = page * pageSize;
+    pageSize = next;
+    page = Math.min(Math.floor(first / pageSize), pageCount() - 1);
+    renderGrid();
+    renderPages();
+  };
+  window.addEventListener("resize", syncPageSize);
   renderGrid();
   renderPages();
+  requestAnimationFrame(syncPageSize);
   // The bar's static markup names an older mix — point it at the newest
   // one (which may have just arrived from the SoundCloud feed).
   if (titleEl) {

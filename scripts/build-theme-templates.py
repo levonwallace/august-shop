@@ -7,7 +7,7 @@ has today (sections, their order, every saved setting, app blocks).
   python3 scripts/build-theme-templates.py [path/to/live/theme/export]
 
 What is added on top of the live files:
-  · templates/index.json      the August home intro first, the AUX radio last
+  · templates/index.json      the August home intro first, AUX radio, Shop Info last
   · config/settings_data.json   the header (a static section) with the
     mega-menu panels and mobile promo tiles
   · sections/group-footer.json  footer bar copy, site credit, mobile tab bar
@@ -257,7 +257,11 @@ def main():
                 sections.update(data["sections"])
                 sections["home_radio"] = HOME_RADIO
                 data["sections"] = sections
-                data["order"] = ["home_intro"] + data["order"] + ["home_radio"]
+                order = ["home_intro"] + data["order"] + ["home_radio"]
+                # Shop Info is its own last card, after AUX.
+                if "double" in order:
+                    order = [k for k in order if k != "double"] + ["double"]
+                data["order"] = order
             dump(os.path.join(out_templates, rel), normalise("templates/" + rel, data))
             count += 1
 

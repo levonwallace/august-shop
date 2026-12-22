@@ -83,6 +83,10 @@
           "width": "wrapper--full"
         }
       },
+      "cols": {
+        "_note": "Latest Sounds: off the Eight & Bob home card. AUX is its own card.",
+        "disabled": true
+      },
       "56235b6b-59db-41e1-8054-9e8c4287bedb": {
         "_note": "Brand banners: no Shop Now button, the whole banner is the link.",
         "blocks": {

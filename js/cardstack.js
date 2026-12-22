@@ -226,6 +226,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const WHEEL_THRESHOLD = 80;   // fresh gesture
   const WHEEL_REPEAT = 260;     // continued scroll in the same stream
   const WHEEL_GAP_MS = 140;     // pause that separates gestures
+  const END_WHEEL = 104;        // last card, forward — a touch more travel
+  const END_WHEEL_REPEAT = 320;
 
   stack.addEventListener("wheel", (e) => {
     wakeDots();
@@ -262,7 +264,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     wheelAccum += e.deltaY;
 
-    const needed = flippedThisStream ? WHEEL_REPEAT : WHEEL_THRESHOLD;
+    // Last card, scrolling forward: a slightly longer wheel so the wrap
+    // back to the first card feels like the end of the list.
+    const leavingEnd = active === total - 1 && wheelAccum > 0;
+    const needed = leavingEnd
+      ? (flippedThisStream ? END_WHEEL_REPEAT : END_WHEEL)
+      : (flippedThisStream ? WHEEL_REPEAT : WHEEL_THRESHOLD);
     if (Math.abs(wheelAccum) < needed) return;
 
     const dir = wheelAccum;
@@ -285,6 +292,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let startY = 0;
   let startX = 0;
   let dy = 0;
+  let rawDragY = 0;
   let dragging = false;
   let dragScroller = null;
   let horizontal = false;
@@ -294,6 +302,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const COMMIT_DIST = 90;       // px — commit gesture past this
   const COMMIT_VEL = 0.55;      // px/ms
   const RUBBER_MAX = 220;       // saturate drag past ~viewport height/4
+  /* Last card, swiping forward: mild extra travel + drag friction so the
+     wrap back to the first card feels like the end of the list. Still
+     easy to complete on purpose — not a hard stop. */
+  const END_COMMIT_DIST = 112;
+  const END_COMMIT_VEL = 0.68;
+  const END_DRAG = 0.84;        // card follows the finger a little less
+  const END_EDGE_SWIPE = 72;    // vs EDGE_SWIPE 56 on scrollable cards
+
+  const leavingEnd = (goingNext) => goingNext && active === total - 1;
 
   // Rubber-band tapering — as drag magnitude grows, additional motion shrinks
   const rubberBand = (val) => {
@@ -372,6 +389,7 @@ document.addEventListener("DOMContentLoaded", () => {
     startY = e.clientY;
     startX = e.clientX;
     dy = 0;
+    rawDragY = 0;
     dragging = true;
     horizontal = false;
     startTime = performance.now();
@@ -416,7 +434,11 @@ document.addEventListener("DOMContentLoaded", () => {
       try { stack.setPointerCapture(e.pointerId); } catch {}
     }
 
+    rawDragY = rawDy;
     dy = rubberBand(rawDy);
+    // Finger moving up (rawDy < 0) advances. On the last card that wrap
+    // feels slightly heavier so the end of the list is noticeable.
+    if (leavingEnd(rawDy < 0)) dy *= END_DRAG;
     applyDrag(-dy); // drag UP is negative dy → progress positive (advance)
     // preventDefault to keep browser from scrolling; only if pointer is captured
     if (stack.hasPointerCapture && stack.hasPointerCapture(e.pointerId)) {
@@ -440,11 +462,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     try { stack.releasePointerCapture(e.pointerId); } catch {}
     const dt = Math.max(1, performance.now() - startTime);
-    const velocity = -dy / dt; // px/ms, positive = swiping up
-    const delta = -dy;
+    // Commit against the finger travel, not the resisted visual drag, so
+    // the last-card friction is felt without making the gesture sticky.
+    const fingerDy = rubberBand(rawDragY);
+    const velocity = -fingerDy / dt; // px/ms, positive = swiping up
+    const delta = -fingerDy;
+    const nextDist = leavingEnd(true) ? END_COMMIT_DIST : COMMIT_DIST;
+    const nextVel = leavingEnd(true) ? END_COMMIT_VEL : COMMIT_VEL;
 
     let commit = null;
-    if (delta > COMMIT_DIST || velocity > COMMIT_VEL) commit = "next";
+    if (delta > nextDist || velocity > nextVel) commit = "next";
     else if (delta < -COMMIT_DIST || velocity < -COMMIT_VEL) commit = "prev";
 
     releaseDrag(commit, velocity);
@@ -520,8 +547,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const atTop = scroller.scrollTop <= 1;
       const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
 
-      // Swipe up while pinned to the bottom → next card
-      if (dy < -EDGE_SWIPE && atBottom && atBottomAtStart) {
+      // Swipe up while pinned to the bottom → next card.
+      // Last card asks for a slightly longer pull before wrapping.
+      const edge = leavingEnd(dy < 0) ? END_EDGE_SWIPE : EDGE_SWIPE;
+      if (dy < -edge && atBottom && atBottomAtStart) {
         consumed = true;
         e.preventDefault();
         next();

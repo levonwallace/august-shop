@@ -136,6 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const user = load();
     if (gate) gate.hidden = !!user;
     if (dash) dash.hidden = !user;
+    page.classList.toggle("account-page--auth", !user);
     if (!user) return;
 
     set("[data-account-name-display]", user.name);

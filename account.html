@@ -181,15 +181,70 @@
       </header>
 
       <div class="page-scroll">
-      <main class="account-page" id="main">
+      <main class="account-page account-page--auth" id="main">
 
-        <!-- Signed out: gate with the same auth actions as everywhere else -->
-        <div class="account-gate" data-account-signed-out hidden>
-          <div class="glass-panel account-gate__card">
-            <h1>Your August account</h1>
-            <p class="account-gate__why">Save a feed, track orders.</p>
-            <button class="btn btn--primary btn--block" type="button" data-profile-action="create">Create account</button>
-            <button class="btn btn--ghost btn--block" type="button" data-profile-action="signin">Sign in</button>
+        <!-- Signed out: same split auth layout as the header flow -->
+        <div class="account-gate account-gate--auth is-signin" data-account-signed-out data-account-auth hidden>
+          <div class="auth-shell">
+            <aside class="auth-brand">
+              <img class="auth-brand__media" src="assets/banner-asics.jpg" alt="" />
+              <div class="auth-brand__scrim" aria-hidden="true"></div>
+              <div class="auth-brand__copy">
+                <p class="auth-brand__kicker">August</p>
+                <p class="auth-brand__title">Save a feed, track orders.</p>
+                <ul class="auth-brand__points">
+                  <li>A homepage that follows what you like</li>
+                  <li>Orders and pickup in one place</li>
+                  <li>Drops and events, if you want them</li>
+                </ul>
+                <p class="auth-brand__store">414 State St, Madison, WI</p>
+              </div>
+            </aside>
+            <div class="auth-panel">
+              <div class="auth-panel__inner">
+                <div class="auth-tabs" role="tablist" aria-label="Sign in or create account">
+                  <button type="button" class="auth-tab is-active" role="tab" aria-selected="true" data-auth-mode="signin">Sign in</button>
+                  <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-mode="create">Create account</button>
+                </div>
+                <h1 data-auth-title>Sign in</h1>
+                <p class="auth-panel__lede">Save a feed, track orders.</p>
+                <form class="profile-form" data-profile-form>
+                  <div class="auth-row profile-field--name">
+                    <label class="profile-field">
+                      <span>First name</span>
+                      <input type="text" name="first_name" autocomplete="given-name" />
+                    </label>
+                    <label class="profile-field">
+                      <span>Last name</span>
+                      <input type="text" name="last_name" autocomplete="family-name" />
+                    </label>
+                  </div>
+                  <label class="profile-field">
+                    <span>Email</span>
+                    <input type="email" name="email" required autocomplete="email" autocapitalize="off" spellcheck="false" />
+                    <span class="profile-field__msg" hidden></span>
+                  </label>
+                  <label class="profile-field">
+                    <span>Password</span>
+                    <span class="profile-field__control">
+                      <input type="password" name="password" required minlength="8" autocomplete="current-password" />
+                      <button class="profile-field__reveal" type="button" data-password-toggle aria-pressed="false" aria-label="Show password">Show</button>
+                    </span>
+                    <span class="profile-field__hint" data-auth-hint hidden>At least 8 characters</span>
+                    <span class="profile-field__msg" hidden></span>
+                  </label>
+                  <label class="pref-toggle profile-field--name">
+                    <input type="checkbox" name="accepts_marketing" value="true" />
+                    <span class="pref-toggle__track"><span class="pref-toggle__thumb"></span></span>
+                    Drops, events, and the occasional offer by email
+                  </label>
+                  <p class="profile-form__error" data-profile-error hidden></p>
+                  <button class="btn btn--primary btn--block profile-form__submit" type="submit" data-profile-submit>Sign in</button>
+                </form>
+                <p class="auth-switch" data-auth-switch>New here? <button type="button" data-auth-mode="create">Create an account</button></p>
+                <p class="auth-footnote">By continuing, you agree to August's <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+              </div>
+            </div>
           </div>
         </div>
 

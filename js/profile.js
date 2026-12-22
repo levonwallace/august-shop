@@ -14,6 +14,111 @@
 document.addEventListener("DOMContentLoaded", () => {
   const STORAGE_KEY = "august_user";
 
+  /* Password reveal + inline field states for Shopify auth pages and
+     the prototype sign-in / create-account forms. */
+  const fieldMessage = (input) => {
+    if (!input || input.disabled || input.type === "hidden" || input.type === "checkbox") return "";
+    const value = (input.value || "").trim();
+    if (input.required && !value) {
+      if (input.type === "email") return "Enter your email.";
+      if (input.type === "password") return "Enter your password.";
+      return "This field is required.";
+    }
+    if (input.type === "email" && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      return "Enter a valid email.";
+    }
+    const min = Number(input.getAttribute("minlength") || 0);
+    if (input.type === "password" && min && value && value.length < min) {
+      return `Use at least ${min} characters.`;
+    }
+    return "";
+  };
+
+  const setFieldState = (input, show) => {
+    const field = input.closest(".profile-field");
+    if (!field) return "";
+    const text = fieldMessage(input);
+    const bad = !!(show && text);
+    field.classList.toggle("is-invalid", bad);
+    input.setAttribute("aria-invalid", bad ? "true" : "false");
+    const msg = field.querySelector(".profile-field__msg");
+    if (msg) {
+      msg.hidden = !bad;
+      msg.textContent = bad ? text : "";
+    }
+    return text;
+  };
+
+  const armAuthForms = (root) => {
+    (root || document).querySelectorAll("[data-auth-form], [data-profile-form]").forEach((form) => {
+      form.setAttribute("novalidate", "");
+    });
+  };
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-password-toggle]");
+    if (!btn) return;
+    const input = btn.parentElement?.querySelector("input");
+    if (!input) return;
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.textContent = show ? "Hide" : "Show";
+    btn.setAttribute("aria-pressed", String(show));
+    btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  });
+
+  document.addEventListener(
+    "blur",
+    (e) => {
+      const input = e.target;
+      if (!(input instanceof HTMLInputElement)) return;
+      if (!input.closest("[data-auth-form], [data-profile-form]")) return;
+      input.dataset.touched = "1";
+      setFieldState(input, true);
+    },
+    true
+  );
+
+  document.addEventListener("input", (e) => {
+    const input = e.target;
+    if (!(input instanceof HTMLInputElement) || input.dataset.touched !== "1") return;
+    if (!input.closest("[data-auth-form], [data-profile-form]")) return;
+    setFieldState(input, true);
+  });
+
+  document.addEventListener(
+    "submit",
+    (e) => {
+      const form = e.target.closest("[data-auth-form]");
+      if (!form) return;
+      let firstBad = null;
+      form.querySelectorAll("input").forEach((input) => {
+        const text = setFieldState(input, true);
+        if (!firstBad && text) firstBad = input;
+      });
+      const pw = form.querySelector('[name="customer[password]"]');
+      const confirm = form.querySelector('[name="customer[password_confirmation]"]');
+      if (pw && confirm && pw.value !== confirm.value) {
+        const field = confirm.closest(".profile-field");
+        const msg = field?.querySelector(".profile-field__msg");
+        field?.classList.add("is-invalid");
+        confirm.setAttribute("aria-invalid", "true");
+        if (msg) {
+          msg.hidden = false;
+          msg.textContent = "Passwords need to match.";
+        }
+        if (!firstBad) firstBad = confirm;
+      }
+      if (firstBad) {
+        e.preventDefault();
+        firstBad.focus();
+      }
+    },
+    true
+  );
+
+  armAuthForms();
+
   /* Shopify port: customer + metafields namespace `august`
        homepage          type json     { enabled, department, category, saleOnly }
        preferred_brands  type json     ["Vans", "Hoka"]
@@ -222,6 +327,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const avatarEls = document.querySelectorAll(".avatar");
   if (!avatarEls.length) return;
 
+
   /* Theme: the header slot is an <img.avatar> only when the merchant set
      settings.avatar_default. Otherwise signed-in shoppers get initials. */
   const AVATAR_SRC = document.querySelector("img.avatar")?.getAttribute("src") || "";
@@ -262,39 +368,73 @@ document.addEventListener("DOMContentLoaded", () => {
       <!-- Backdrop for modals -->
       <div class="profile-backdrop" data-profile-backdrop hidden></div>
 
-      <!-- Auth modal — one card, two modes. No wizard. -->
+      <!-- Auth modal — split panel, two modes. No wizard. -->
       <div class="profile-modal profile-modal--auth is-signin" data-profile-modal hidden>
         <div class="profile-modal__card profile-modal__card--auth">
           <button class="profile-modal__close" type="button" data-profile-modal-close aria-label="Close">
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
           </button>
-
-          <p class="auth-wordmark">August</p>
-          <p class="profile-modal__sub">Save a feed, track orders.</p>
-
-          <div class="auth-tabs" role="tablist" aria-label="Sign in or create account">
-            <button type="button" class="auth-tab is-active" role="tab" aria-selected="true" data-auth-mode="signin">Sign in</button>
-            <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-mode="create">Create account</button>
+          <div class="auth-shell auth-shell--modal">
+            <aside class="auth-brand">
+              ${window.AugustBootstrap?.live ? "" : `<img class="auth-brand__media" src="assets/banner-asics.jpg" alt="" />`}
+              <div class="auth-brand__scrim" aria-hidden="true"></div>
+              <div class="auth-brand__copy">
+                <p class="auth-brand__kicker">August</p>
+                <p class="auth-brand__title">Save a feed, track orders.</p>
+                <ul class="auth-brand__points">
+                  <li>A homepage that follows what you like</li>
+                  <li>Orders and pickup in one place</li>
+                  <li>Drops and events, if you want them</li>
+                </ul>
+                <p class="auth-brand__store">414 State St, Madison, WI</p>
+              </div>
+            </aside>
+            <div class="auth-panel">
+              <div class="auth-panel__inner">
+                <div class="auth-tabs" role="tablist" aria-label="Sign in or create account">
+                  <button type="button" class="auth-tab is-active" role="tab" aria-selected="true" data-auth-mode="signin">Sign in</button>
+                  <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-mode="create">Create account</button>
+                </div>
+                <h1 class="auth-panel__title" data-auth-title>Sign in</h1>
+                <p class="auth-panel__lede">Save a feed, track orders.</p>
+                <form class="profile-form" data-profile-form>
+                  <div class="auth-row profile-field--name">
+                    <label class="profile-field">
+                      <span>First name</span>
+                      <input type="text" name="first_name" autocomplete="given-name" />
+                    </label>
+                    <label class="profile-field">
+                      <span>Last name</span>
+                      <input type="text" name="last_name" autocomplete="family-name" />
+                    </label>
+                  </div>
+                  <label class="profile-field">
+                    <span>Email</span>
+                    <input type="email" name="email" required autocomplete="email" autocapitalize="off" spellcheck="false" />
+                    <span class="profile-field__msg" hidden></span>
+                  </label>
+                  <label class="profile-field">
+                    <span>Password</span>
+                    <span class="profile-field__control">
+                      <input type="password" name="password" required minlength="8" autocomplete="current-password" />
+                      <button class="profile-field__reveal" type="button" data-password-toggle aria-pressed="false" aria-label="Show password">Show</button>
+                    </span>
+                    <span class="profile-field__hint" data-auth-hint hidden>At least 8 characters</span>
+                    <span class="profile-field__msg" hidden></span>
+                  </label>
+                  <label class="pref-toggle profile-field--name">
+                    <input type="checkbox" name="accepts_marketing" value="true" />
+                    <span class="pref-toggle__track"><span class="pref-toggle__thumb"></span></span>
+                    Drops, events, and the occasional offer by email
+                  </label>
+                  <p class="profile-form__error" data-profile-error hidden></p>
+                  <button class="btn btn--primary btn--block profile-form__submit" type="submit" data-profile-submit>Sign in</button>
+                </form>
+                <p class="auth-switch" data-auth-switch>New here? <button type="button" data-auth-mode="create">Create an account</button></p>
+                <p class="auth-footnote">By continuing, you agree to August's <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+              </div>
+            </div>
           </div>
-
-          <form class="profile-form" data-profile-form>
-            <label class="profile-field profile-field--name">
-              <span>Name</span>
-              <input type="text" name="name" autocomplete="name" />
-            </label>
-            <label class="profile-field">
-              <span>Email</span>
-              <input type="email" name="email" required autocomplete="email" />
-            </label>
-            <label class="profile-field">
-              <span>Password</span>
-              <input type="password" name="password" required minlength="8" autocomplete="current-password" />
-            </label>
-            <p class="profile-form__error" data-profile-error hidden></p>
-            <button class="btn btn--primary btn--block profile-form__submit" type="submit" data-profile-submit>Sign in</button>
-          </form>
-
-          <p class="auth-footnote">By continuing, you agree to August's <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
         </div>
       </div>
 
@@ -494,6 +634,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const openModal = (el) => {
     closeDrop();
+    if (window.Sheet?.isOpen?.("profile-sheet")) window.Sheet.close("profile-sheet");
     backdrop.hidden = false;
     el.hidden = false;
     requestAnimationFrame(() => {
@@ -513,26 +654,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ── Auth mode (sign in ↔ create) ───────────────────────── */
 
-  const form = $("[data-profile-form]");
-  const nameField = form.querySelector('[name="name"]');
-  const pwField = form.querySelector('[name="password"]');
-  const submitBtn = $("[data-profile-submit]");
+  const authForms = () => $$("[data-profile-form]");
   let authMode = "signin";
 
   const setAuthMode = (mode) => {
     authMode = mode;
     const create = mode === "create";
     modal.classList.toggle("is-signin", !create);
+    document.querySelector("[data-account-auth]")?.classList.toggle("is-signin", !create);
     $$("[data-auth-mode]").forEach((tab) => {
+      if (tab.getAttribute("role") !== "tab") return;
       const active = tab.getAttribute("data-auth-mode") === mode;
       tab.classList.toggle("is-active", active);
       tab.setAttribute("aria-selected", String(active));
     });
-    if (nameField) nameField.required = create;
-    if (pwField) pwField.setAttribute("autocomplete", create ? "new-password" : "current-password");
-    if (submitBtn) submitBtn.textContent = create ? "Create account" : "Sign in";
-    const err = $("[data-profile-error]");
-    if (err) err.hidden = true;
+    $$("[data-auth-title]").forEach((el) => {
+      el.textContent = create ? "Create account" : "Sign in";
+    });
+    $$("[data-auth-hint]").forEach((el) => {
+      el.hidden = !create;
+    });
+    $$("[data-auth-switch]").forEach((el) => {
+      el.innerHTML = create
+        ? 'Already have an account? <button type="button" data-auth-mode="signin">Sign in</button>'
+        : 'New here? <button type="button" data-auth-mode="create">Create an account</button>';
+    });
+    authForms().forEach((form) => {
+      form.querySelectorAll('[name="first_name"], [name="last_name"]').forEach((input) => {
+        input.required = create && input.name === "first_name";
+      });
+      const pwField = form.querySelector('[name="password"]');
+      if (pwField) pwField.setAttribute("autocomplete", create ? "new-password" : "current-password");
+      const submitBtn = form.querySelector("[data-profile-submit]");
+      if (submitBtn) submitBtn.textContent = create ? "Create account" : "Sign in";
+      const err = form.querySelector("[data-profile-error]");
+      if (err) err.hidden = true;
+    });
   };
 
   document.addEventListener("click", (e) => {
@@ -549,6 +706,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (a === "create" || a === "signin") {
       setAuthMode(a === "create" ? "create" : "signin");
+      const inline = document.querySelector("[data-account-signed-out]:not([hidden]) [data-profile-form]");
+      if (inline) {
+        inline.querySelector(a === "create" ? '[name="first_name"]' : '[name="email"]')?.focus();
+        return;
+      }
       openModal(modal);
     }
     if (a === "signout") {
@@ -561,49 +723,74 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ── Submit — save and close. No wizard, no fanfare. ────── */
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const fd = new FormData(form);
-    const name = (fd.get("name") || "").trim();
-    const email = (fd.get("email") || "").trim();
-    const pw = fd.get("password") || "";
+  authForms().forEach((form) => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const first = (fd.get("first_name") || "").trim();
+      const last = (fd.get("last_name") || "").trim();
+      const name = [first, last].filter(Boolean).join(" ");
+      const email = (fd.get("email") || "").trim();
+      const pw = fd.get("password") || "";
 
-    const err = $("[data-profile-error]");
-    const fail = (msg) => {
-      err.textContent = msg;
-      err.hidden = false;
-    };
+      const err = form.querySelector("[data-profile-error]");
+      const fail = (msg) => {
+        err.textContent = msg;
+        err.hidden = false;
+      };
 
-    if (authMode === "create" && !name) return fail("Enter your name.");
-    if (!email || !email.includes("@")) return fail("Enter a valid email.");
-    if (pw.length < 8) return fail("Password needs at least 8 characters.");
-    err.hidden = true;
+      let firstBad = null;
+      form.querySelectorAll("input").forEach((input) => {
+        const text = setFieldState(input, true);
+        if (!firstBad && text) firstBad = input;
+      });
+      if (authMode === "create" && !first) {
+        const input = form.querySelector('[name="first_name"]');
+        if (input) {
+          input.closest(".profile-field")?.classList.add("is-invalid");
+          if (!firstBad) firstBad = input;
+        }
+        fail("Enter your first name.");
+      }
+      if (firstBad) {
+        firstBad.focus();
+        return;
+      }
 
-    const existing = load();
-    if (authMode === "signin" && existing && existing.email === email) {
-      // Prototype: existing account, keep profile as-is
-    } else {
-      // Prototype: sign-in without an account just creates one quietly
-      const displayName = name || email.split("@")[0].replace(/[._-]+/g, " ");
-      save({ ...defaults(), name: displayName, email, createdAt: Date.now() });
-    }
+      if (authMode === "create" && !name) return fail("Enter your name.");
+      if (!email || !email.includes("@")) return fail("Enter a valid email.");
+      if (pw.length < 8) return fail("Password needs at least 8 characters.");
+      err.hidden = true;
 
-    render();
-    closeModal(modal);
-    form.reset();
-    if (document.querySelector(".page--home")) location.reload();
+      const existing = load();
+      if (authMode === "signin" && existing && existing.email === email) {
+        // Prototype: existing account, keep profile as-is
+      } else {
+        // Prototype: sign-in without an account just creates one quietly
+        const displayName = name || email.split("@")[0].replace(/[._-]+/g, " ");
+        save({ ...defaults(), name: displayName, email, createdAt: Date.now() });
+      }
+
+      render();
+      closeModal(modal);
+      form.reset();
+      if (document.querySelector(".page--home")) location.reload();
+    });
   });
+
+  armAuthForms();
+  setAuthMode("signin");
 
   /* ── Close buttons ──────────────────────────────────────── */
 
   $("[data-profile-modal-close]")?.addEventListener("click", () => {
     closeModal(modal);
-    form.reset();
+    authForms().forEach((form) => form.reset());
   });
 
   backdrop?.addEventListener("click", () => {
     closeModal(modal);
-    form.reset();
+    authForms().forEach((form) => form.reset());
   });
 
   /* ── Homepage takeover ────────────────────────────────────

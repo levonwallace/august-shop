@@ -108,6 +108,17 @@ a.account-head__settings {
 .account-gate__card .auth-tabs {
   margin-bottom: 12px;
 }
+.auth-panel .profile-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 0;
+}
+.auth-panel .profile-field input {
+  width: 100%;
+}
+.auth-panel .profile-form__error {
+  margin: 0;
+}
 .profile-form__ok {
   margin: 0;
   font-size: 13px;

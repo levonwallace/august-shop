@@ -1687,6 +1687,107 @@ img.sx-banner__media,
   }
 }
 
+/* ── Shop Info (last home card) ──────────────────────────── */
+.shop-info__media {
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: #f4f2ec;
+}
+.shop-info__media img {
+  display: block;
+  width: 100%;
+  height: min(42vh, 420px);
+  object-fit: cover;
+  object-position: center 62%;
+}
+.shop-info__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px 72px;
+  align-items: start;
+  padding: 36px 8px 8px;
+}
+.shop-info__details .sx-rte {
+  max-width: 36em;
+}
+.shop-info__newsletter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.shop-info__newsletter .sx-title {
+  margin-bottom: 4px;
+}
+.shop-info__newsletter .aux-newsletter__sub {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-muted, #6b6b6b);
+  margin: 0;
+  max-width: 36em;
+}
+.shop-info__newsletter .aux-newsletter__form {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+  margin-top: 6px;
+}
+.shop-info__newsletter .aux-newsletter__form input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 15, 15, 0.14);
+  background: #fafaf9;
+  color: var(--color-ink, #0f0f0f);
+  font-size: 14px;
+  outline: none;
+}
+.shop-info__newsletter .aux-newsletter__form input::placeholder {
+  color: var(--color-placeholder, #9a9a9a);
+}
+.shop-info__newsletter .aux-newsletter__form input:focus {
+  border-color: rgba(15, 15, 15, 0.4);
+  background: #fff;
+}
+.shop-info__newsletter .aux-newsletter__form button {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-ink, #0f0f0f);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .shop-info__newsletter .aux-newsletter__form button:hover {
+    background: var(--color-ink-soft, #2a2a2a);
+  }
+}
+.shop-info__newsletter .aux-newsletter__form button:active {
+  transform: scale(0.97);
+}
+@media (max-width: 900px) {
+  .shop-info__media img {
+    height: 320px;
+    object-position: center;
+  }
+  .shop-info__cols {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding: 28px 4px 72px;
+  }
+  .shop-info__newsletter .aux-newsletter__form input {
+    font-size: 16px;
+  }
+}
+
 /* ── Bricks (Image with text / Custom content) ───────────── */
 .sx-bricks {
   display: grid;

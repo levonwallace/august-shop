@@ -476,59 +476,6 @@
         "padding_bottom": 20
       }
     },
-    "double": {
-      "type": "section-double",
-      "blocks": {
-        "image": {
-          "type": "image",
-          "settings": {
-            "image": "shopify://shop_images/Screenshot_2026-07-20_at_2.39.32_PM.png",
-            "overlay_opacity": 0,
-            "overlay_color": "#000000",
-            "enable_overlay_text": false,
-            "kicker": "",
-            "title": "",
-            "richtext": "",
-            "text_align": "align--middle-center",
-            "text_color": "text--white",
-            "link_text": "",
-            "link": "",
-            "button_color": "btn--white",
-            "button_style": "btn"
-          }
-        },
-        "text": {
-          "type": "text",
-          "settings": {
-            "kicker": "",
-            "title": "Shop Info",
-            "text": "<p><strong>August</strong><br/>414 State St. Madison, WI 53703</p><p><strong>Hours<br/></strong>Monday – Friday: 12PM – 7PM<br/>Saturday: 11PM – 7PM<br/>Sunday: 12PM – 5PM </p><p><strong>Customer Service / Order Inquiries<br/></strong>Please contact us via email:<br/><a href=\"mailto:info@august-shop.com\" target=\"_blank\" title=\"mailto:info@august-shop.com\">info@august-shop.com</a> <br/><a href=\"mailto:orders@august-shop.com\" target=\"_blank\" title=\"mailto:orders@august-shop.com\">orders@august-shop.com<br/></a>CS Hours: 12PM – 7PM Central Time</p>",
-            "font_size": 2,
-            "text_columns": 1,
-            "align_text": "text-left",
-            "button_text": "",
-            "button_url": "",
-            "button_color": "btn--neutral",
-            "button_style": "btn-text-thick-line",
-            "text_color": "text--neutral",
-            "bg_color": "#fefefe"
-          }
-        }
-      },
-      "block_order": [
-        "image",
-        "text"
-      ],
-      "settings": {
-        "height": "use_screen_two_thirds",
-        "brick_gutter": 0,
-        "borders": false,
-        "bg_color": "",
-        "width": "wrapper",
-        "padding_top": 20,
-        "padding_bottom": 20
-      }
-    },
     "home_radio": {
       "type": "home-radio",
       "settings": {
@@ -536,10 +483,18 @@
         "tagline": "A digital space where we curate SoundCloud mixes and Spotify playlists featuring selections created by our staff as well as DJs from Madison and around the world.",
         "submit_text": "Want to be featured?",
         "submit_email": "info@august-shop.com",
-        "archive_label": "Full archive",
+        "archive_label": "View Full Archive",
         "show_events": true,
         "events_heading": "Events",
-        "events_all_label": "All events",
+        "events_all_label": "All events"
+      }
+    },
+    "home_shop_info": {
+      "type": "home-shop-info",
+      "settings": {
+        "image": "shopify://shop_images/Screenshot_2026-07-20_at_2.39.32_PM.png",
+        "title": "Shop Info",
+        "text": "<p><strong>August</strong><br/>414 State St. Madison, WI 53703</p><p><strong>Hours<br/></strong>Monday – Friday: 12PM – 7PM<br/>Saturday: 11PM – 7PM<br/>Sunday: 12PM – 5PM </p><p><strong>Customer Service / Order Inquiries<br/></strong>Please contact us via email:<br/><a href=\"mailto:info@august-shop.com\" target=\"_blank\" title=\"mailto:info@august-shop.com\">info@august-shop.com</a> <br/><a href=\"mailto:orders@august-shop.com\" target=\"_blank\" title=\"mailto:orders@august-shop.com\">orders@august-shop.com<br/></a>CS Hours: 12PM – 7PM Central Time</p>",
         "show_newsletter": true,
         "newsletter_heading": "Newsletter",
         "newsletter_sub": "Join to get special offers, free giveaways, and exclusive drops.",
@@ -559,6 +514,6 @@
     "5065a033-8a00-4b3e-81f8-f3f99cdf104e",
     "cols",
     "home_radio",
-    "double"
+    "home_shop_info"
   ]
 }

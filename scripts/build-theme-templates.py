@@ -8,6 +8,7 @@ has today (sections, their order, every saved setting, app blocks).
 
 What is added on top of the live files:
   · templates/index.json      the August home intro first, AUX radio, Shop Info last
+                              (live image + hours, with the newsletter signup)
   · config/settings_data.json   the header (a static section) with the
     mega-menu panels and mobile promo tiles
   · sections/group-footer.json  footer bar copy, site credit, mobile tab bar
@@ -76,10 +77,19 @@ HOME_RADIO = {
         "tagline": "A digital space where we curate SoundCloud mixes and Spotify playlists featuring selections created by our staff as well as DJs from Madison and around the world.",
         "submit_text": "Want to be featured?",
         "submit_email": "info@august-shop.com",
-        "archive_label": "Full archive",
+        "archive_label": "View Full Archive",
         "show_events": True,
         "events_heading": "Events",
         "events_all_label": "All events",
+    },
+}
+
+HOME_SHOP_INFO = {
+    "type": "home-shop-info",
+    "settings": {
+        "image": "shopify://shop_images/Screenshot_2026-07-20_at_2.39.32_PM.png",
+        "title": "Shop Info",
+        "text": "<p><strong>August</strong><br/>414 State St. Madison, WI 53703</p><p><strong>Hours<br/></strong>Monday – Friday: 12PM – 7PM<br/>Saturday: 11PM – 7PM<br/>Sunday: 12PM – 5PM </p><p><strong>Customer Service / Order Inquiries<br/></strong>Please contact us via email:<br/><a href=\"mailto:info@august-shop.com\" target=\"_blank\" title=\"mailto:info@august-shop.com\">info@august-shop.com</a> <br/><a href=\"mailto:orders@august-shop.com\" target=\"_blank\" title=\"mailto:orders@august-shop.com\">orders@august-shop.com<br/></a>CS Hours: 12PM – 7PM Central Time</p>",
         "show_newsletter": True,
         "newsletter_heading": "Newsletter",
         "newsletter_sub": "Join to get special offers, free giveaways, and exclusive drops.",
@@ -256,11 +266,22 @@ def main():
                 sections = {"home_intro": HOME_INTRO}
                 sections.update(data["sections"])
                 sections["home_radio"] = HOME_RADIO
+                shop_info = dict(HOME_SHOP_INFO)
+                shop_info["settings"] = dict(HOME_SHOP_INFO["settings"])
+                live_shop = sections.get("double") or {}
+                live_blocks = live_shop.get("blocks") or {}
+                live_image = ((live_blocks.get("image") or {}).get("settings") or {}).get("image")
+                live_text = (live_blocks.get("text") or {}).get("settings") or {}
+                if live_image:
+                    shop_info["settings"]["image"] = live_image
+                if live_text.get("title"):
+                    shop_info["settings"]["title"] = live_text["title"]
+                if live_text.get("text"):
+                    shop_info["settings"]["text"] = live_text["text"]
+                sections.pop("double", None)
+                sections["home_shop_info"] = shop_info
                 data["sections"] = sections
-                order = ["home_intro"] + data["order"] + ["home_radio"]
-                # Shop Info is its own last card, after AUX.
-                if "double" in order:
-                    order = [k for k in order if k != "double"] + ["double"]
+                order = ["home_intro"] + [k for k in data["order"] if k != "double"] + ["home_radio", "home_shop_info"]
                 data["order"] = order
             dump(os.path.join(out_templates, rel), normalise("templates/" + rel, data))
             count += 1

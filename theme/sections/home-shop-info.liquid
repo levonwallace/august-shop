@@ -1,0 +1,91 @@
+{% comment %}
+  Shop Info — the last home card: store photo, hours / contact, and the
+  newsletter signup.
+
+  Desktop: photo on top, then Shop Info on the left and the newsletter on
+  the right. Mobile: photo, shop info, newsletter at the bottom.
+
+  Card-stack layout: its own last card. Scrolling layout: a band at the
+  end of the home page.
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+-%}
+<div class="shop-info" data-card-label="{{ s.title | default: 'Shop Info' | escape }}">
+  <div class="sx" style="--sx-pt: 20px; --sx-pb: 20px">
+    <div class="sx-w wrapper">
+      {%- if s.image != blank -%}
+        <div class="shop-info__media">
+          <img
+            src="{{ s.image | image_url: width: 2000 }}"
+            srcset="{{ s.image | image_url: width: 800 }} 800w, {{ s.image | image_url: width: 1400 }} 1400w, {{ s.image | image_url: width: 2000 }} 2000w"
+            sizes="(min-width: 901px) min(1200px, 100vw), 100vw"
+            alt="{{ s.image.alt | default: s.title | escape }}"
+            width="{{ s.image.width }}"
+            height="{{ s.image.height }}"
+            loading="lazy"
+          >
+        </div>
+      {%- endif -%}
+
+      <div class="shop-info__cols">
+        <div class="shop-info__details">
+          {%- if s.title != blank -%}
+            <h2 class="sx-title sx-fs sx-fs--tight" style="--fs: 6">{{ s.title }}</h2>
+          {%- endif -%}
+          {%- if s.text != blank -%}
+            <div class="sx-rte sx-fs" style="--fs: 2">{{ s.text }}</div>
+          {%- endif -%}
+        </div>
+
+        {%- unless s.show_newsletter == false -%}
+          <section class="shop-info__newsletter aux-newsletter">
+            {%- if s.newsletter_heading != blank -%}
+              <h2 class="sx-title sx-fs sx-fs--tight" style="--fs: 6">{{ s.newsletter_heading }}</h2>
+            {%- endif -%}
+            {%- if s.newsletter_sub != blank -%}
+              <p class="aux-newsletter__sub">{{ s.newsletter_sub }}</p>
+            {%- endif -%}
+            {%- form 'customer', id: 'shop-info-newsletter', class: 'aux-newsletter__form' -%}
+              {%- if form.posted_successfully? -%}
+                <p class="aux-newsletter__done" role="status">{{ s.newsletter_success }}</p>
+              {%- else -%}
+                <input type="hidden" name="contact[tags]" value="newsletter">
+                <input type="email" name="contact[email]" placeholder="{{ s.newsletter_placeholder }}" aria-label="Email" autocomplete="email" required>
+                <button type="submit">{{ s.newsletter_button }}</button>
+                {%- if form.errors -%}
+                  <p class="aux-newsletter__error" role="alert">{{ form.errors | default_errors }}</p>
+                {%- endif -%}
+              {%- endif -%}
+            {%- endform -%}
+          </section>
+        {%- endunless -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Shop Info",
+  "tag": "section",
+  "class": "shopify-section--home-shop-info",
+  "limit": 1,
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Shop Info" },
+    { "type": "richtext", "id": "text", "label": "Shop info", "default": "<p><strong>August</strong><br/>414 State St. Madison, WI 53703</p>" },
+    { "type": "header", "content": "Newsletter" },
+    { "type": "checkbox", "id": "show_newsletter", "label": "Show newsletter", "default": true },
+    { "type": "text", "id": "newsletter_heading", "label": "Heading", "default": "Newsletter" },
+    { "type": "text", "id": "newsletter_sub", "label": "Subheading", "default": "Join to get special offers, free giveaways, and exclusive drops." },
+    { "type": "text", "id": "newsletter_placeholder", "label": "Placeholder", "default": "Email" },
+    { "type": "text", "id": "newsletter_button", "label": "Button", "default": "Join" },
+    { "type": "text", "id": "newsletter_success", "label": "Success message", "default": "Joined ✓ — see you in the inbox." }
+  ],
+  "presets": [
+    { "name": "Shop Info", "category": "August" }
+  ],
+  "enabled_on": { "templates": ["index"] }
+}
+{% endschema %}

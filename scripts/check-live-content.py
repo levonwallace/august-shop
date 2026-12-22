@@ -54,7 +54,7 @@ PAGES = [
     ("/404-check", "404"),
 ]
 # Sections that only exist in the new theme.
-AUGUST_ONLY = {"home-intro", "home-radio", "tabbar"}
+AUGUST_ONLY = {"home-intro", "home-radio", "home-shop-info", "tabbar"}
 # Saved by the live theme, never printed by its Liquid — not a difference.
 NOT_RENDERED_ON_LIVE = {
     ("section-featured-images", "mobile_image"),
@@ -260,6 +260,10 @@ def main():
         # Static sections (the header) are saved in theme settings.
         in_groups |= set((load(THEME / "config" / "settings_data.json")["current"].get("sections") or {}).keys())
         for key in live:
+            # Live Shop Info is the "double" image+text block; August rebuilds it
+            # as home-shop-info (photo, hours, newsletter).
+            if key == "double" and "home_shop_info" in data.get("sections", {}):
+                continue
             if key not in seen and key not in in_groups and key != "marquee":
                 issues.append(f"{label} · {key}: on the live page, not in the theme template")
     print("checked: " + ", ".join(checked))

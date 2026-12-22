@@ -33,8 +33,18 @@ document.addEventListener("DOMContentLoaded", () => {
     return Math.max(1, cols.length);
   };
   // One row of tiles, matching however many columns the grid currently has.
+  // The card itself only pages through the first three rows; the rest lives
+  // on the full archive.
+  const MAX_PAGES = 3;
   let pageSize = columnCount();
-  const pageCount = () => Math.max(1, Math.ceil(MIXES.length / pageSize));
+  const pageCount = () => Math.min(MAX_PAGES, Math.max(1, Math.ceil(MIXES.length / pageSize)));
+  const archiveLink = radioCard.querySelector("[data-aux-archive]");
+  const archiveHref =
+    archiveLink?.getAttribute("href") ||
+    archiveLink?.getAttribute("data-aux-archive") ||
+    window.AugustBootstrap?.urls?.aux ||
+    "aux.html";
+  const archiveLabel = (archiveLink?.textContent || "").trim() || "View Full Archive";
 
   let page = 0;
   // Episode numbers repeat across series (AUX NIGHT 001 ×2) — select by
@@ -62,6 +72,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let html = "";
     for (let i = 0; i < pageCount(); i++) {
       html += `<button class="aux-page${i === page ? " is-active" : ""}" type="button" data-aux-page="${i}" aria-label="Page ${i + 1}"${i === page ? ' aria-current="page"' : ""}>${i + 1}</button>`;
+    }
+    if (archiveHref) {
+      const href = String(archiveHref).replace(/"/g, "&quot;");
+      const label = String(archiveLabel).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+      html += `<a class="aux-archive__all" href="${href}">${label}</a>`;
     }
     pagesEl.innerHTML = html;
   };
@@ -277,6 +292,9 @@ document.addEventListener("DOMContentLoaded", () => {
     renderPages();
   };
   window.addEventListener("resize", syncPageSize);
+  if (gridEl && typeof ResizeObserver === "function") {
+    new ResizeObserver(syncPageSize).observe(gridEl);
+  }
   renderGrid();
   renderPages();
   requestAnimationFrame(syncPageSize);

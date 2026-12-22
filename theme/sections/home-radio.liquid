@@ -1,6 +1,6 @@
 {% comment %}
-  August AUX — the radio card: the mix archive (one row of tiles with pages),
-  the now-playing bar, upcoming events and the newsletter signup.
+  August AUX — the radio card: the mix archive (one row of tiles, three pages),
+  the now-playing bar and upcoming events.
 
   Mixes and events come from the blogs chosen in Theme settings → Catalog
   (AUX mixes blog, Events blog). radiocard.js re-renders the grid from
@@ -44,10 +44,11 @@
           {%- endfor -%}
         </div>
         <nav class="aux-pages-wrap" aria-label="Archive pages">
-          <div class="aux-pages" data-aux-pages></div>
-          {%- if aux_blog.url != blank -%}
-            <a class="aux-archive__all" href="{{ aux_blog.url }}">{{ s.archive_label }}</a>
-          {%- endif -%}
+          <div class="aux-pages" data-aux-pages>
+            {%- if aux_blog.url != blank -%}
+              <a class="aux-archive__all" href="{{ aux_blog.url }}" data-aux-archive>{{ s.archive_label }}</a>
+            {%- endif -%}
+          </div>
         </nav>
 
         <div class="radio-hero__now-playing" data-radio-bar>
@@ -112,28 +113,6 @@
       </section>
       {%- endif -%}
 
-      {%- if s.show_newsletter -%}
-      <hr class="radio-card__divider">
-      <section class="aux-newsletter">
-        <h2 class="radio-newsletter__heading">{{ s.newsletter_heading }}</h2>
-        {%- if s.newsletter_sub != blank -%}
-          <p class="aux-newsletter__sub">{{ s.newsletter_sub }}</p>
-        {%- endif -%}
-        {%- form 'customer', id: 'aux-newsletter', class: 'aux-newsletter__form' -%}
-          {%- if form.posted_successfully? -%}
-            <p class="aux-newsletter__done" role="status">{{ s.newsletter_success }}</p>
-          {%- else -%}
-            <input type="hidden" name="contact[tags]" value="newsletter">
-            <input type="email" name="contact[email]" placeholder="{{ s.newsletter_placeholder }}" aria-label="Email" autocomplete="email" required>
-            <button type="submit">{{ s.newsletter_button }}</button>
-            {%- if form.errors -%}
-              <p class="aux-newsletter__error" role="alert">{{ form.errors | default_errors }}</p>
-            {%- endif -%}
-          {%- endif -%}
-        {%- endform -%}
-      </section>
-      {%- endif -%}
-
     </div>
   </div>
 </div>
@@ -150,18 +129,11 @@
     { "type": "textarea", "id": "tagline", "label": "Tagline", "default": "SoundCloud mixes and Spotify playlists curated by our staff and DJs from Madison and around the world." },
     { "type": "text", "id": "submit_text", "label": "Submission line", "default": "Want to be featured?" },
     { "type": "text", "id": "submit_email", "label": "Submission email", "info": "Defaults to the store email." },
-    { "type": "text", "id": "archive_label", "label": "Archive link label", "default": "Full archive" },
+    { "type": "text", "id": "archive_label", "label": "Archive link label", "default": "View Full Archive" },
     { "type": "header", "content": "Events" },
     { "type": "checkbox", "id": "show_events", "label": "Show events", "default": true, "info": "Also requires Theme settings → Catalog → Show events." },
     { "type": "text", "id": "events_heading", "label": "Heading", "default": "Events" },
-    { "type": "text", "id": "events_all_label", "label": "All events label", "default": "All events" },
-    { "type": "header", "content": "Newsletter" },
-    { "type": "checkbox", "id": "show_newsletter", "label": "Show newsletter", "default": true },
-    { "type": "text", "id": "newsletter_heading", "label": "Heading", "default": "Newsletter" },
-    { "type": "text", "id": "newsletter_sub", "label": "Subheading", "default": "Drops, events, and the occasional offer." },
-    { "type": "text", "id": "newsletter_placeholder", "label": "Placeholder", "default": "Email" },
-    { "type": "text", "id": "newsletter_button", "label": "Button", "default": "Join" },
-    { "type": "text", "id": "newsletter_success", "label": "Success message", "default": "Joined ✓ — see you in the inbox." }
+    { "type": "text", "id": "events_all_label", "label": "All events label", "default": "All events" }
   ],
   "presets": [
     { "name": "August AUX (radio)", "category": "August" }
